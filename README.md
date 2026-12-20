@@ -1,11 +1,28 @@
 # Pyroplan 27
 
-Web-App fürs Pyroteam (Silvester 2026/27). Läuft auf dem iPhone über Safari: Teilen → „Zum Home-Bildschirm“.
+Web-App für ein Bauteam: Aufbauplan eines Feuerwerks mit 3D-Ansicht je Station, Zündschnur-Längen, Visco-Rechner, Zuschnittliste, Tipps und einem Countdown für die Show. Läuft auf dem Handy und nach dem ersten Öffnen ohne Netz.
 
-Private Inhalte (Einkaufsliste, Musik) kommen nur verschlüsselt in dieses öffentliche Projekt.
+Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
 
-## Für die Weiterentwicklung
+## Aufbau
 
-- Läuft als statische Seite über GitHub Pages (Branch `main`, Ordner `/`): https://paulo23x.github.io/pyroplan27/
-- `sw.js` liefert sofort die gespeicherte Version und lädt im Hintergrund die neue (stale-while-revalidate). Dateien, die offline da sein müssen, in `SHELL` aufnehmen.
-- Private Inhalte (Einkaufsliste, Musik, Shop-Bilder) nur verschlüsselt einchecken, nie im Klartext.
+- `index.html`, `assets/app.js`: Rahmen mit den fünf Bereichen Aufbau, Material, Show, Wissen, Kasse.
+- `assets/views/`: je Bereich eine Ansicht. `assets/scene.js` zeichnet die 3D-Bilder (three.js liegt in `assets/vendor/`).
+- `data/plan.json`: der Plan (Stationen, Teile, Zündleitungen, Zeiten). Erzeugt von `tools/build_data.py`.
+- `img/teile/`: Bilder der Teile, aus den 3D-Modellen gerechnet.
+- `audio/`: Tonspur mit Ansagen und Countdown.
+- `sw.js`: Offline-Speicher. Erzeugt von `tools/build_sw.py`.
+
+## Geschützte Inhalte
+
+Dieses Projekt ist öffentlich. Einkauf, Budget und die Tonspur mit Musik liegen deshalb nur verschlüsselt hier (`data/kasse.bin`, `media/`): AES-256-GCM, der Schlüssel entsteht per PBKDF2 aus dem Passwort und wird erst auf dem Gerät gebildet. `data/locks.json` enthält die verpackten Schlüssel, keine Passwörter.
+
+`tools/seal.py` verschließt die Inhalte. Klartext, Passwörter und Schlüssel liegen außerhalb des Projekts und gehören nie hinein.
+
+## Nach einer Änderung
+
+1. Bei geändertem Plan: `python3 tools/build_data.py`
+2. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
+3. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
+
+Die Handys holen die neue Version beim nächsten Öffnen mit Netz und melden „Neue Version ist da“.

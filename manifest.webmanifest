@@ -1,15 +1,16 @@
 {
   "name": "Pyroplan 27",
   "short_name": "Pyroplan 27",
-  "description": "Team-App fürs Silvesterfeuerwerk 2026/27: Countdown, Aufbauplan, Einkaufsliste.",
+  "description": "Aufbauplan fürs Feuerwerk: Stationen, Zündschnur-Längen, Visco-Rechner und Countdown.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#080c20",
-  "theme_color": "#080c20",
+  "orientation": "portrait",
+  "background_color": "#15181b",
+  "theme_color": "#15181b",
   "icons": [
-    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"}
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
 }

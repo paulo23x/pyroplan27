@@ -1,0 +1,175 @@
+// Rahmen der App: Bereiche unten, Kopfzeile, Wechsel zwischen den Ansichten.
+import { $, esc, store, html } from './lib.js';
+import { icon } from './icons.js';
+import { loadPlan } from './data.js';
+
+const TABS = [
+  ['plan', 'Aufbau', 'plan'],
+  ['material', 'Material', 'material'],
+  ['show', 'Show', 'show'],
+  ['wissen', 'Wissen', 'wissen'],
+  ['kasse', 'Kasse', 'kasse'],
+];
+const VIEWS = {
+  plan: () => import('./views/plan.js'),
+  station: () => import('./views/station.js'),
+  material: () => import('./views/material.js'),
+  show: () => import('./views/show.js'),
+  wissen: () => import('./views/wissen.js'),
+  kasse: () => import('./views/kasse.js'),
+};
+export const VERSION = '1.0';
+
+const top = $('#top'), view = $('#view'), tabs = $('#tabs');
+let cleanup = null, token = 0;
+
+/* ---------- Kopfzeile ---------- */
+export function setTop({ title, sub, back, big, right } = {}) {
+  top.className = big ? 'big' : '';
+  top.innerHTML = html`
+    ${back ? `<a class="iconbtn back" href="${back}" aria-label="Zurück">${icon('back')}</a>` : ''}
+    <h1>${title || ''}${sub ? `<span class="sub">${sub}</span>` : ''}</h1>
+    ${right || ''}`;
+}
+
+/* ---------- Blatt von unten ---------- */
+export function openSheet({ title, body, onMount }) {
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  const sheet = document.createElement('div'); sheet.className = 'sheet'; sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true');
+  sheet.innerHTML = html`<div class="sheet-grip"></div>
+    <div class="sheet-head"><h2>${title}</h2><button class="iconbtn" data-close aria-label="Schließen">${icon('close')}</button></div>
+    <div class="sheet-body">${body}</div>`;
+  document.body.append(scrim, sheet);
+  const close = () => {
+    scrim.classList.remove('in'); sheet.classList.remove('in');
+    setTimeout(() => { scrim.remove(); sheet.remove(); }, 260);
+    window.removeEventListener('hashchange', close);
+  };
+  scrim.addEventListener('click', close);
+  sheet.querySelector('[data-close]').addEventListener('click', close);
+  window.addEventListener('hashchange', close);
+  requestAnimationFrame(() => { scrim.classList.add('in'); sheet.classList.add('in'); });
+  if (onMount) onMount(sheet, close);
+  return close;
+}
+
+export function toast(text, action, fn, ms = 4200, keep = false) {
+  const el = document.createElement('div'); el.className = 'toast'; el.setAttribute('role', 'status');
+  if (keep) el.dataset.keep = '1';                 // bleibt auch beim Wechsel der Ansicht stehen
+  el.textContent = text;
+  if (action) { const b = document.createElement('button'); b.textContent = action; b.addEventListener('click', () => { fn(); el.remove(); }); el.append(b); }
+  document.body.append(el);
+  requestAnimationFrame(() => el.classList.add('in'));
+  if (ms) setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); }, ms);
+}
+
+/* ---------- Darstellung ---------- */
+export function applyTheme(t) {
+  if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+  const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.content = bg;
+}
+
+/** Fragt den Offline-Speicher, ob alle Dateien da sind. */
+function offlineState() {
+  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
+  if (!sw) return Promise.resolve(null);
+  return new Promise(res => {
+    const ch = new MessageChannel(), t = setTimeout(() => res(null), 2000);
+    ch.port1.onmessage = e => { clearTimeout(t); res(e.data); };
+    sw.postMessage('status', [ch.port2]);
+  });
+}
+
+export function openSettings() {
+  const cur = store.get('theme', 'auto');
+  const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  openSheet({
+    title: 'Einstellungen',
+    body: html`
+      <p class="small muted">Darstellung</p>
+      <div class="choice" id="set-theme">${[['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
+      <p class="small muted" style="margin:6px 0 18px">Hell für draußen bei Tageslicht, dunkel für den Abend.</p>
+      ${standalone ? '' : `<div class="note"><b>Als App aufs Handy:</b> in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Danach läuft alles auch ohne Netz.</div>`}
+      <button class="opt" id="set-reset" type="button"><span class="opt-main">Abgehakte Schritte zurücksetzen<small>Haken bei Schritten und Zuschnitt auf diesem Gerät löschen</small></span>${icon('reset')}</button>
+      <p class="small muted" style="margin-top:16px" id="set-off"></p>
+      <p class="small muted" style="margin-top:6px">Pyroplan 27, Version ${VERSION}. Haken, Messwerte und geöffnete Schlösser bleiben nur auf diesem Gerät.</p>`,
+    onMount(sheet, close) {
+      offlineState().then(s => {
+        const el = sheet.querySelector('#set-off'); if (!el) return;
+        el.textContent = !s ? 'Ohne Netz: Der Speicher ist noch nicht bereit. Die App einmal mit Netz schließen und wieder öffnen.'
+          : s.have >= s.need ? 'Ohne Netz nutzbar: Alles ist auf diesem Handy gespeichert.'
+          : `Ohne Netz: Es fehlen noch ${s.need - s.have} von ${s.need} Dateien. Mit Netz kurz geöffnet lassen.`;
+      });
+      sheet.querySelector('#set-theme').addEventListener('click', e => {
+        const b = e.target.closest('button'); if (!b) return;
+        store.set('theme', b.dataset.v); applyTheme(b.dataset.v);
+        sheet.querySelectorAll('#set-theme button').forEach(x => x.setAttribute('aria-pressed', x === b));
+        route(true);
+      });
+      sheet.querySelector('#set-reset').addEventListener('click', () => {
+        const old = store.get('done', {});
+        store.set('done', {});
+        close(); route(true);
+        toast('Alle Haken gelöscht.', 'Rückgängig', () => { store.set('done', old); route(true); }, 6000);
+      });
+    },
+  });
+}
+
+/* ---------- Wechsel der Ansicht ---------- */
+function parse() {
+  const parts = location.hash.replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  return parts.length ? parts : ['plan'];
+}
+
+async function route(force) {
+  const parts = parse(), tab = TABS.some(t => t[0] === parts[0]) ? parts[0] : 'plan';
+  const name = tab === 'plan' && parts[1] ? 'station' : tab;
+  const my = ++token;
+  tabs.querySelectorAll('a').forEach(a => a.toggleAttribute('aria-current', false));
+  const cur = tabs.querySelector(`a[data-tab="${tab}"]`); if (cur) cur.setAttribute('aria-current', 'page');
+  if (cleanup) { try { cleanup(); } catch (e) { console.error(e); } cleanup = null; }
+  document.querySelectorAll('.toast:not([data-keep])').forEach(t => t.remove());
+  view.className = ''; view.scrollTop = 0;
+  try {
+    const [mod] = await Promise.all([VIEWS[name](), loadPlan()]);
+    if (my !== token) return;
+    view.innerHTML = '';
+    cleanup = (await mod.mount({ view, params: parts.slice(1), setTop, force })) || null;
+    if (my !== token && cleanup) { cleanup(); cleanup = null; }
+  } catch (e) {
+    console.error(e);
+    setTop({ title: 'Pyroplan 27' });
+    view.innerHTML = `<p class="note warn" style="margin-top:24px"><b>Das hat nicht geklappt.</b> ${esc(navigator.onLine ? 'Bitte die App neu öffnen.' : 'Für das erste Laden braucht die App einmal Netz.')}</p>`;
+  }
+}
+
+/** Aktuelle Ansicht neu aufbauen (z. B. nach dem Entsperren). */
+export const refresh = () => route(true);
+
+tabs.innerHTML = TABS.map(([id, label, ic]) => `<a href="#/${id}" data-tab="${id}">${icon(ic)}<span>${label}</span></a>`).join('');
+window.addEventListener('hashchange', () => route());
+applyTheme(store.get('theme', 'auto'));
+if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(store.get('theme', 'auto')); route(true); });
+route();
+
+// Alle Bereiche kurz nach dem Start vorladen: Danach braucht kein Wechsel mehr das Netz,
+// und eine neue Version kann sich nicht mitten in der Nutzung mit der alten mischen.
+setTimeout(() => { for (const load of Object.values(VIEWS)) load().catch(() => {}); }, 1500);
+
+/* ---------- Ohne Netz nutzbar ---------- */
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  const hadWorker = !!navigator.serviceWorker.controller;   // beim ersten Installieren gibt es nichts zu melden
+  let told = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadWorker || told) return;
+    told = true;
+    const tell = () => {
+      if ($('#app').classList.contains('live')) { setTimeout(tell, 20000); return; }   // nicht mitten in der Show
+      toast('Neue Version ist da.', 'Neu laden', () => location.reload(), 12000, true);
+    };
+    tell();
+  });
+  navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Speicher weiter */ });
+}

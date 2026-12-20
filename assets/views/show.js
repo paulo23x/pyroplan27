@@ -1,0 +1,266 @@
+// Show: Countdown bis zum nächsten Drücken, im Takt mit der Tonspur im Ohr.
+// Die Uhr des Handys gibt den Takt vor (die Musikanlage läuft unabhängig davon in Echtzeit),
+// der Ton wird daran ausgerichtet. Der Lauf übersteht auch einen Wechsel der Ansicht.
+import { P } from '../data.js';
+import { $, $$, html, de, mmss, store, clamp } from '../lib.js';
+import { icon } from '../icons.js';
+import { openSheet, toast } from '../app.js';
+import * as vault from '../crypto.js';
+
+const E = { state: 'idle', probe: false, t0: 0, armAt: 0, timer: 0, audio: null, url: null, kind: null, loading: null, wake: null, lastFix: 0, finished: false };
+let ui = null;      // Zeichenfläche, solange die Ansicht offen ist
+const app = () => document.getElementById('app');
+const opt = {
+  get who() { return store.get('who', 0); },             // 0 = beide Sender, sonst 1 oder 2
+  get track() { return store.get('track', 'ansagen'); },   // ansagen | musik
+  get sound() { return store.get('sound', true); },
+};
+const HINT_OPEN = 'Mit Musik läuft die Showmusik leise mit. So hört ihr sofort, ob Ohr und Anlage gleich laufen.';
+const now = () => (Date.now() - E.t0) / 1000;
+const pad2 = n => String(n).padStart(2, '0');
+const hms = s => { s = Math.ceil(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + pad2(m) : m) + ':' + pad2(s % 60); };
+const clockT = ms => { const d = new Date(ms); return `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}`; };
+
+/* ---------- Ton ---------- */
+function loadAudio() {
+  const want = opt.track === 'musik' && vault.has('team') ? 'musik' : 'ansagen';
+  if (E.audio && E.kind === want) return Promise.resolve(E.audio);
+  if (E.loading && E.loading.kind === want) return E.loading.p;
+  const p = (async () => {
+    let buf = null;
+    if (want === 'musik') {
+      try { buf = await vault.open('team', await vault.fileOf('musik')); }
+      catch (e) { store.set('track', 'ansagen'); toast('Die Tonspur mit Musik ließ sich nicht öffnen. Es laufen die Ansagen.'); }
+    }
+    const kind = buf ? 'musik' : 'ansagen';
+    if (!buf) buf = await (await fetch('audio/regie_ansagen.mp3')).arrayBuffer();
+    if (E.audio) E.audio.pause();
+    if (E.url) URL.revokeObjectURL(E.url);
+    E.url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
+    E.audio = new Audio(E.url); E.audio.preload = 'auto'; E.kind = kind; E.loading = null;
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* nicht überall vorhanden */ }
+    return E.audio;
+  })();
+  E.loading = { kind: want, p };
+  p.catch(() => { E.loading = null; });
+  return p;
+}
+const soundFailed = () => toast('Der Ton ließ sich nicht starten. Der Countdown läuft ohne Ton weiter.');
+/** Muss direkt im Antippen laufen: danach darf das Handy den Ton auch später von selbst starten. */
+function unlockAudio() {
+  const a = E.audio; if (!a || !opt.sound) return;
+  const p = a.play(); if (p) p.then(() => { if (E.state !== 'run') { a.pause(); a.currentTime = 0; } }).catch(() => {});
+}
+function playFrom(t) {
+  if (!opt.sound) return;
+  const go = a => { if (E.state !== 'run') return; try { a.currentTime = Math.max(0, t == null ? now() : t); } catch (e) { /* noch nicht bereit */ } const p = a.play(); if (p) p.catch(soundFailed); };
+  if (E.audio && !E.loading) go(E.audio); else loadAudio().then(go).catch(soundFailed);
+}
+/** Hält den Ton an der Uhr: nach einer Unterbrechung (Anruf, Ohrhörer getrennt) wieder an die richtige Stelle. */
+function syncAudio() {
+  const a = E.audio; if (!a || E.state !== 'run') return;
+  if (!opt.sound) { if (!a.paused) a.pause(); return; }
+  const t = now(); if (t >= P.regie.len || a.seeking || Date.now() - E.lastFix < 2500) return;
+  if (a.paused) { E.lastFix = Date.now(); a.currentTime = t; const p = a.play(); if (p) p.catch(() => {}); }
+  else if (Math.abs(a.currentTime - t) > 0.4) { E.lastFix = Date.now(); a.currentTime = t + 0.08; }
+}
+
+/* ---------- Bildschirm wach halten ---------- */
+async function keepAwake() {
+  try { if ('wakeLock' in navigator && !(E.wake && !E.wake.released)) E.wake = await navigator.wakeLock.request('screen'); } catch (e) { /* dann kann der Bildschirm ausgehen */ }
+}
+function letSleep() { if (E.wake) { E.wake.release().catch(() => {}); E.wake = null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && E.state !== 'idle') { keepAwake(); syncAudio(); } });
+
+/* ---------- Ablauf ---------- */
+function setLive(on) { app().classList.toggle('live', on); }
+function start(t0, probe) {
+  clearInterval(E.timer);
+  E.state = 'run'; E.probe = !!probe; E.t0 = t0; E.finished = false; E.lastFix = Date.now();
+  setLive(true); keepAwake(); playFrom();
+  E.timer = setInterval(() => { if (now() >= P.regie.len) stop(true); else syncAudio(); }, 400);
+  if (ui) ui.enter();
+}
+function stop(finished) {
+  clearInterval(E.timer); E.timer = 0;
+  if (E.audio) { E.audio.pause(); try { E.audio.currentTime = 0; } catch (e) { /* egal */ } }
+  letSleep(); setLive(false);
+  E.state = 'idle'; E.finished = !!finished;
+  if (ui) ui.enter();
+}
+function arm(at) {
+  clearInterval(E.timer);
+  E.state = 'armed'; E.armAt = at; E.finished = false;
+  setLive(true); keepAwake();
+  E.timer = setInterval(() => { if (Date.now() >= E.armAt) start(E.armAt, false); }, 30);
+  if (ui) ui.enter();
+}
+
+/* ---------- Ansicht ---------- */
+export async function mount({ view, setTop }) {
+  const R = P.regie, END = R.len, C = 2 * Math.PI * 46;
+  const cues = R.cues.map(c => ({ t: c.t, keys: c.keys.split('') }));
+  const senderOf = k => P.KEY[k].sender;
+  const firstBeat = R.lead + P.KEY[cues[0].keys[0]].acc;       // Sekunden vom Start bis zum ersten Schlag
+  let raf = 0, alive = true, sure = 0;
+
+  setTop({ title: 'Show', big: true, sub: 'Countdown bis zum nächsten Drücken', right: `<button class="iconbtn" id="show-opt" aria-label="Optionen">${icon('gear')}</button>` });
+  view.className = 'fixed';
+  view.innerHTML = html`<div class="regie">
+    <div class="ring-wrap"><div class="ring" id="ring">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46" fill="none" stroke-width="3"/><circle class="arc" id="arc" cx="50" cy="50" r="46" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
+      <div class="ring-in"><div class="ring-keys" id="rkeys"></div><div class="ring-time" id="rtime"></div><div class="ring-label" id="rlabel"></div></div>
+    </div></div>
+    <div class="hands"><div class="hand" id="hand1"><small>Links · Sender 1</small><b></b></div><div class="hand" id="hand2"><small>Rechts · Sender 2</small><b></b></div></div>
+    <div class="timeline"><div class="tl"><i id="tlbar" style="width:0"></i></div>
+      ${cues.map(c => `<span class="tk" style="left:${(c.t / END * 100).toFixed(2)}%">${c.keys.map(k => `<span class="key sm" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('')}</span>`)}
+    </div>
+    <div class="regie-meta"><span id="rclock"></span><span id="rmark"></span></div>
+    <div class="regie-ctl" id="ctl"></div>
+  </div>`;
+  const ring = $('#ring', view), arc = $('#arc', view), rkeys = $('#rkeys', view), rtime = $('#rtime', view), rlabel = $('#rlabel', view);
+  const hands = { 1: $('#hand1', view), 2: $('#hand2', view) }, tlbar = $('#tlbar', view), rclock = $('#rclock', view), rmark = $('#rmark', view), ctl = $('#ctl', view);
+
+  const mine = c => !opt.who || c.keys.some(k => senderOf(k) === opt.who);
+  const myKeys = c => (opt.who ? c.keys.filter(k => senderOf(k) === opt.who) : c.keys);
+  const caps = keys => keys.map(k => `<span class="key xl" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('');
+  const markAt = t => { const m = t - R.lead; if (m < 0) return 'Vorlauf, gleich startet die Musik'; let name = ''; for (const [mt, n] of P.marks) if (m >= mt) name = n; return name; };
+  const setKeys = ks => { const sig = ks.join(''); if (rkeys.dataset.sig !== sig) { rkeys.dataset.sig = sig; rkeys.innerHTML = caps(ks); } };
+  const handTxt = (s, txt, cls) => { const h = hands[s]; if (h.dataset.c !== cls) { h.dataset.c = cls; h.className = 'hand' + (cls ? ' ' + cls : '') + (opt.who && opt.who !== s ? ' off' : ''); } const b = h.lastElementChild; if (b.textContent !== txt) b.textContent = txt; };
+
+  function controls() {
+    sure = 0;
+    if (E.state === 'run' && E.probe) ctl.innerHTML = `<button class="btn line" type="button" id="jump">Zur nächsten Taste</button><button class="btn" type="button" id="stop">${icon('stop')}Stopp</button>`;
+    else if (E.state === 'run') ctl.innerHTML = `<button class="btn line" type="button" id="stop">${icon('stop')}Stopp</button>`;
+    else if (E.state === 'armed') ctl.innerHTML = `<button class="btn line" type="button" id="stop">Abbrechen</button>`;
+    else ctl.innerHTML = `<button class="btn" type="button" id="start">${icon('play')}Auf „los“ starten</button><button class="btn line" type="button" id="probe">Probelauf</button>`;
+  }
+  function idle() {
+    const c = cues.find(mine);
+    ring.className = 'ring'; arc.style.strokeDashoffset = C; rkeys.dataset.sig = '';
+    if (E.finished) { rkeys.innerHTML = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Fertig. Beide Sender ausschalten.'; }
+    else { setKeys(myKeys(c)); rtime.innerHTML = `${Math.round(c.t)}<small> s</small>`; rlabel.textContent = 'vom Start bis zum ersten Drücken'; }
+    for (const s of [1, 2]) { const n = cues.find(x => x.keys.some(k => senderOf(k) === s)), key = n.keys.find(k => senderOf(k) === s); hands[s].dataset.c = '?'; handTxt(s, `${key} · Knopf ${P.KEY[key].knopf}`, ''); }
+    tlbar.style.width = '0'; rclock.textContent = `0:00 / ${mmss(END)}`;
+    rmark.textContent = !opt.sound ? 'Ohne Ton' : opt.track === 'musik' && vault.has('team') ? 'Tonspur mit Musik' : 'Tonspur nur Ansagen';
+  }
+  function paint() {
+    raf = 0; if (!alive) return;
+    if (E.state === 'armed') {
+      const left = Math.max(0, (E.armAt - Date.now()) / 1000);
+      ring.className = 'ring'; arc.style.strokeDashoffset = C * clamp(left / 60, 0, 1);
+      setKeys(myKeys(cues.find(mine)));
+      rtime.innerHTML = left >= 60 ? hms(left) : `${Math.ceil(left)}<small> s</small>`;
+      rlabel.textContent = 'bis zum Start um ' + clockT(E.armAt);
+      rmark.textContent = 'Scharf geschaltet';
+    } else if (E.state === 'run') {
+      const t = Math.min(now(), END), i = cues.findIndex(c => mine(c) && t < c.t + R.beep), c = cues[i];
+      tlbar.style.width = (t / END * 100).toFixed(2) + '%';
+      rclock.textContent = `${mmss(Math.floor(t))} / ${mmss(END)}`; rmark.textContent = (E.probe ? 'Probelauf · ' : '') + markAt(t);
+      if (!c) {
+        ring.className = 'ring'; arc.style.strokeDashoffset = 0; rkeys.innerHTML = ''; rkeys.dataset.sig = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Alle Tasten gedrückt.';
+      } else {
+        const prev = cues.slice(0, i).reverse().find(mine), tp = prev ? prev.t + R.beep : 0, left = c.t - t;
+        setKeys(myKeys(c));
+        if (left <= 0) {
+          ring.className = 'ring press'; arc.style.strokeDashoffset = C * clamp(1 + left / R.beep, 0, 1);
+          rtime.textContent = 'DRÜCKEN'; rlabel.textContent = 'halten, bis der Ton endet';
+        } else {
+          ring.className = 'ring' + (left <= 3 ? ' hot' : ''); arc.style.strokeDashoffset = C * (1 - clamp(left / (c.t - tp), 0, 1));
+          rtime.innerHTML = left < 10 ? `${Math.floor(left)}<small>,${Math.floor(left * 10) % 10} s</small>` : left < 60 ? `${Math.ceil(left)}<small> s</small>` : mmss(left);
+          rlabel.textContent = 'bis zum Drücken';
+        }
+      }
+      for (const s of [1, 2]) {
+        const n = cues.find(x => t < x.t + R.beep && x.keys.some(k => senderOf(k) === s));
+        if (!n) { handTxt(s, 'fertig', ''); continue; }
+        const key = n.keys.find(k => senderOf(k) === s), left = n.t - t;
+        handTxt(s, left <= 0 ? `${key} drücken` : `${key} · Knopf ${P.KEY[key].knopf} · ${left < 60 ? Math.ceil(left) + ' s' : mmss(left)}`, left <= 0 ? 'now' : left <= 8 ? 'next' : '');
+      }
+    } else return;
+    raf = requestAnimationFrame(paint);
+  }
+  ui = { enter() { controls(); cancelAnimationFrame(raf); raf = 0; if (E.state === 'idle') idle(); else { rkeys.dataset.sig = ''; hands[1].dataset.c = hands[2].dataset.c = '?'; paint(); } $('#show-opt').hidden = E.state !== 'idle'; } };
+  ui.enter();
+  if (opt.sound) loadAudio().catch(() => {});
+
+  function options() {
+    const teamOpen = vault.has('team'), who = opt.who, track = opt.track === 'musik' && teamOpen ? 'musik' : 'ansagen';
+    openSheet({
+      title: 'Optionen',
+      body: html`
+        <p class="small muted">Wer drückt mit diesem Handy?</p>
+        <div class="choice" id="o-who">${[[0, 'Beide Sender'], [1, 'Sender 1'], [2, 'Sender 2']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${who === v}">${l}</button>`).join('')}</div>
+        <p class="small muted" style="margin-top:16px">Tonspur im Ohr</p>
+        <div class="choice" id="o-track"><button type="button" data-v="ansagen" aria-pressed="${track === 'ansagen'}">Nur Ansagen</button><button type="button" data-v="musik" aria-pressed="${track === 'musik'}">Mit Musik</button></div>
+        <p class="small muted" style="margin:6px 0 10px" id="o-hint">${teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.'}</p>
+        <form class="pw" id="o-pw" autocomplete="off" hidden><input type="password" placeholder="Team-Passwort" aria-label="Team-Passwort" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="btn sm" type="submit">Öffnen</button></form>
+        <p class="err" id="o-err" role="alert" hidden></p>
+        <button class="opt" type="button" role="switch" aria-checked="${opt.sound}" id="o-sound"><span class="opt-main">Ton abspielen<small>Ansagen, Countdown und Piepton über Ohrhörer</small></span><span class="switch"></span></button>
+        <h3 class="h2">Start zur Uhrzeit</h3>
+        <p class="small muted">Das Handy startet von selbst, ${de(firstBeat, 0)} s vor dem ersten Schlag. Die Musik an der Anlage muss im selben Moment starten.</p>
+        <label class="field" style="margin-top:12px"><span>Erster Schlag um</span><input id="o-time" type="time" value="${store.get('beat', '00:00')}"></label>
+        <div class="result" style="margin-top:14px"><span>Start („los“)</span><b id="o-start"></b></div>
+        <button class="btn" type="button" id="o-arm" style="margin-top:14px">Scharf schalten</button>
+        <h3 class="h2">So läuft es</h3>
+        <div class="article"><ol class="do">
+          <li>Ohrhörer rein, Lautstärke prüfen. Die App hält den Bildschirm wach.</li>
+          <li>Auf „los“ tippen, im selben Moment startet die Musik an der Anlage. Die ersten ${de(R.lead, 0)} s sind Vorlauf.</li>
+          <li>Der Ring läuft bis zum nächsten Drücken. Bei „DRÜCKEN“ und beim Piepton den Knopf drücken und halten, bis der Ton endet.</li>
+          <li>Nur drücken, wenn der Sperrbereich frei ist.</li>
+        </ol></div>`,
+      onMount(sheet, close) {
+        const inp = $('#o-time', sheet), out = $('#o-start', sheet);
+        const startAt = () => { const [h, m] = (inp.value || '00:00').split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); let at = d.getTime() - firstBeat * 1000; if (at < Date.now() - 500) at += 864e5; return at; };
+        const show = () => { out.textContent = clockT(startAt()) + ' Uhr'; };
+        inp.addEventListener('input', show); show();
+        const pw = $('#o-pw', sheet), err = $('#o-err', sheet);
+        const setTrack = v => { store.set('track', v); $$('#o-track button', sheet).forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); loadAudio().catch(() => {}); if (ui) ui.enter(); };
+        pw.addEventListener('submit', async e => {
+          e.preventDefault();
+          const field = $('input', pw), btn = $('button', pw);
+          if (!field.value.trim() || btn.disabled) return;
+          btn.disabled = true; err.hidden = true;
+          try { await vault.unlock(field.value); } catch (x) { /* ohne Netz: Meldung unten */ }
+          btn.disabled = false;
+          if (vault.has('team')) { pw.hidden = true; $('#o-hint', sheet).textContent = HINT_OPEN; setTrack('musik'); toast('Tonspur mit Musik ist frei.'); }
+          else { err.hidden = false; err.textContent = navigator.onLine ? 'Das Passwort passt nicht.' : 'Für das erste Öffnen braucht die App einmal Netz.'; field.select(); }
+        });
+        sheet.addEventListener('click', e => {
+          const w = e.target.closest('#o-who button');
+          if (w) { store.set('who', +w.dataset.v); $$('#o-who button', sheet).forEach(b => b.setAttribute('aria-pressed', b === w)); if (ui) ui.enter(); return; }
+          const tr = e.target.closest('#o-track button');
+          if (tr) {
+            if (tr.dataset.v === 'musik' && !vault.has('team')) { pw.hidden = false; $('input', pw).focus(); return; }
+            setTrack(tr.dataset.v); return;
+          }
+          const so = e.target.closest('#o-sound');
+          if (so) { store.set('sound', !opt.sound); so.setAttribute('aria-checked', opt.sound); if (opt.sound) loadAudio().catch(() => {}); if (ui) ui.enter(); return; }
+          if (e.target.closest('#o-arm')) { store.set('beat', inp.value || '00:00'); unlockAudio(); const at = startAt(); close(); arm(at); }
+        });
+      },
+    });
+  }
+
+  const onClick = e => {
+    if (e.target.closest('#start')) { start(Date.now(), false); return; }
+    if (e.target.closest('#probe')) { start(Date.now(), true); return; }
+    const st = e.target.closest('#stop');
+    if (st) {
+      if (E.state === 'run' && !E.probe && !sure) {      // mitten in der Show: erst nachfragen
+        sure = setTimeout(() => { if (alive && E.state === 'run') controls(); }, 4000);
+        st.classList.remove('line'); st.classList.add('danger'); st.textContent = 'Wirklich stoppen? Noch einmal tippen';
+        return;
+      }
+      clearTimeout(sure); stop(false); return;
+    }
+    if (e.target.closest('#jump')) {
+      const t = now(), c = cues.find(x => mine(x) && x.t - 8 > t);
+      if (c) { E.t0 = Date.now() - (c.t - 8) * 1000; E.lastFix = 0; syncAudio(); }
+    }
+  };
+  view.addEventListener('click', onClick);
+  $('#show-opt').addEventListener('click', options);
+
+  return () => { alive = false; ui = null; cancelAnimationFrame(raf); clearTimeout(sure); view.removeEventListener('click', onClick); };
+}
