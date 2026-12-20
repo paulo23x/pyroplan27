@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pyroplan 27</title>
+<meta name="description" content="Team-App fürs Silvesterfeuerwerk 2026/27">
+<meta name="theme-color" content="#080c20">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pyroplan 27">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+  :root { --bg:#080c20; --card:#121833; --line:#232c52; --text:#eef1ff; --mute:#9aa3c7; --gold:#ffc65a; --ok:#5fd68a; --warn:#ffb057; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--text); font:16px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust:100%; }
+  body { min-height:100vh; padding:calc(env(safe-area-inset-top) + 20px) 18px calc(env(safe-area-inset-bottom) + 24px); }
+  header { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+  header img { width:58px; height:58px; border-radius:14px; box-shadow:0 6px 22px rgba(255,170,60,.25); }
+  h1 { margin:0; font-size:26px; letter-spacing:.2px; }
+  .sub { color:var(--mute); font-size:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; margin-bottom:14px; }
+  .card h2 { margin:0 0 6px; font-size:17px; }
+  .card p { margin:0; color:var(--mute); }
+  .row { display:flex; align-items:center; gap:12px; padding:12px 0; border-top:1px solid var(--line); }
+  .row:first-of-type { border-top:0; padding-top:4px; }
+  .dot { flex:0 0 28px; height:28px; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:15px; background:#2a3157; color:var(--mute); }
+  .dot.ok { background:rgba(95,214,138,.16); color:var(--ok); }
+  .dot.warn { background:rgba(255,176,87,.16); color:var(--warn); }
+  .row .t { flex:1; }
+  .row .t b { display:block; font-size:15px; font-weight:600; }
+  .row .t span { color:var(--mute); font-size:13.5px; }
+  button { font:inherit; font-weight:600; color:#1b1300; background:var(--gold); border:0; border-radius:10px; padding:8px 12px; }
+  button:disabled { opacity:.5; }
+  footer { color:var(--mute); font-size:12.5px; text-align:center; margin-top:18px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="icons/apple-touch-icon.png" alt="">
+  <div><h1>Pyroplan 27</h1><div class="sub">Silvester 2026/27 · Team-App</div></div>
+</header>
+
+<div class="card">
+  <h2>Im Aufbau</h2>
+  <p>Hier entsteht eure Team-App mit Countdown und Musik, Aufbauplan und Einkaufsliste. Diese Testseite prüft, ob euer iPhone alles kann.</p>
+</div>
+
+<div class="card" id="checks">
+  <div class="row"><div class="dot" id="d-inst">…</div><div class="t"><b>Als App installiert</b><span id="s-inst"></span></div></div>
+  <div class="row"><div class="dot" id="d-off">…</div><div class="t"><b>Offline bereit</b><span id="s-off"></span></div></div>
+  <div class="row"><div class="dot" id="d-wake">…</div><div class="t"><b>Bildschirm bleibt an</b><span id="s-wake"></span></div><button id="b-wake" type="button">Testen</button></div>
+</div>
+
+<footer>Testversion vom 20.12.2026</footer>
+
+<script>
+(function () {
+  function set(id, state, text) {
+    var d = document.getElementById('d-' + id), s = document.getElementById('s-' + id);
+    d.className = 'dot' + (state === 'ok' ? ' ok' : state === 'warn' ? ' warn' : '');
+    d.textContent = state === 'ok' ? '✓' : state === 'warn' ? '!' : '…';
+    s.textContent = text;
+  }
+  var standalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  set('inst', standalone ? 'ok' : 'warn', standalone
+    ? 'Läuft vom Home-Bildschirm, ohne Browserleiste.'
+    : 'Noch im Browser. In Safari: Teilen, „Zum Home-Bildschirm“, „Als Web-App öffnen“ anlassen.');
+
+  if ('serviceWorker' in navigator) {
+    set('off', '', 'Wird eingerichtet …');
+    navigator.serviceWorker.register('sw.js').then(function () { return navigator.serviceWorker.ready; })
+      .then(function () { set('off', 'ok', 'Alles gespeichert. Klappt auch im Flugmodus.'); })
+      .catch(function () { set('off', 'warn', 'Nicht möglich. Einmal mit Netz neu öffnen.'); });
+  } else {
+    set('off', 'warn', 'Dieses Gerät kann keine Offline-Daten speichern.');
+  }
+
+  var lock = null, btn = document.getElementById('b-wake');
+  if (!('wakeLock' in navigator)) {
+    set('wake', 'warn', 'Nicht unterstützt. iOS 18.4 oder neuer nötig.');
+    btn.disabled = true;
+  } else {
+    set('wake', '', 'Tippe auf „Testen“, dann 1 Minute nichts berühren.');
+    btn.addEventListener('click', function () {
+      navigator.wakeLock.request('screen').then(function (l) {
+        lock = l; btn.disabled = true;
+        set('wake', 'ok', 'Aktiv. Der Bildschirm sollte jetzt nicht ausgehen.');
+        l.addEventListener('release', function () { btn.disabled = false; });
+      }).catch(function (e) { set('wake', 'warn', 'Abgelehnt: ' + e.name); });
+    });
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && lock && lock.released) btn.disabled = false;
+    });
+  }
+})();
+</script>
+</body>
+</html>
