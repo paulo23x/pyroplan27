@@ -9,8 +9,11 @@ let K = null;                                   // entschlüsselte Daten, nur im
 const eur = v => de(v, 2) + '\u00a0€';
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const SHOP = { spb: 'Baumarkt', lidl: 'Lidl', aldi: 'Aldi' };
-const W = { w: 0.4, v: 0.3, f: 0.3 };            // Gewichte der Wertung
-const TAG = { Kasse: 'nur an der Kasse', Wunsch: 'euer Wunsch', Hype: 'gefragt' };
+const W = { n: 0.6, v: 0.2, f: 0.2 };            // Gewichte der Wertung: eure Note, fürs Geld, besonders
+const TAG = { Kasse: 'nur an der Kasse', Vorbestellen: 'nur mit Vorbestellung', Wunsch: 'euer Wunsch', Hype: 'gefragt' };
+const HOT = ['Wunsch', 'Preistipp', 'Hype', 'Vorbestellen'];
+const noteT = c => c.pt || de(c.p, c.p % 1 ? 1 : 0);
+const tx = k => (K.texte && K.texte[k]) || '';
 
 /* ---------- Rechnen ---------- */
 const picks = () => store.get('pick', {});
@@ -19,24 +22,26 @@ const usePre = () => store.get('k.pre', true);
 const priceOf = (c, plus) => (plus && c.plus) || c.price;
 const picked = shop => { const pk = picks(); return K.cands.filter(c => pk[c.id] > 0 && (!shop || c.shop === shop)); };
 
-/** Lidl: Summe aus Show und Auswahl, dazu der Coupon aus der Lidl-Plus-App. */
-function lidl() {
-  const s = K.shops.find(x => x.id === 'lidl'), pk = picks(), plus = usePlus();
-  const extra = picked('lidl').reduce((a, c) => a + priceOf(c, plus) * pk[c.id], 0), gross = s.sum + extra;
+/** Lidl: Summe aus Show und Auswahl, dazu der Coupon aus der Lidl-Plus-App. alt = Einkauf eines neuen Entwurfs statt der Show. */
+function lidl(alt) {
+  const s = K.shops.find(x => x.id === 'lidl'), pk = picks(), plus = usePlus(), show = alt ? alt.lidl : s.sum;
+  const extra = picked('lidl').reduce((a, c) => a + priceOf(c, plus) * pk[c.id], 0), gross = show + extra;
   const pct = !plus ? 0 : gross >= s.rabatt.ab ? s.rabatt.pct : gross >= s.rabatt.ab2 ? s.rabatt.pct2 : 0;
   const f = 1 - pct / 100;
-  return { show: s.sum, showNet: s.sum * f, extra, extraNet: extra * f, gross, pct, off: gross - gross * f, net: gross * f, next: plus && gross < s.rabatt.ab ? s.rabatt.ab - gross : 0 };
+  return { show, showNet: show * f, extra, extraNet: extra * f, gross, pct, off: gross - gross * f, net: gross * f, next: plus && gross < s.rabatt.ab ? s.rabatt.ab - gross : 0 };
 }
-function money() {
-  const b = K.budget, pk = picks(), L = lidl();
+function money(alt) {
+  const b = K.budget, pk = picks(), L = lidl(alt);
   const other = picked().filter(c => c.shop !== 'lidl').reduce((a, c) => a + c.price * pk[c.id], 0);
-  const free = b.gesamt - (usePre() ? b.vorbestellt : 0) - b.spb - L.showNet, sel = other + L.extraNet;
+  const free = b.gesamt - (usePre() ? b.vorbestellt : 0) - (alt ? alt.spb : b.spb) - L.showNet, sel = other + L.extraNet;
   return { free, sel, rest: free - sel, n: Object.values(pk).reduce((a, n) => a + (n > 0 ? n : 0), 0), L };
 }
+const alts = () => (K.budget.neu || []).map(a => ({ a, m: money(a) }));
 const gpe = c => (c.nem ? c.nem / c.price : null);
 let bestGpe = 1;
 const vfm = c => (gpe(c) == null ? 2.5 : Math.min(5, gpe(c) / bestGpe * 5));
-const score = c => Math.round((c.w * W.w + vfm(c) * W.v + c.f * W.f) * 20);
+const nv = c => (c.p != null ? c.p / 2 : Math.min(c.w, 3));    // eure Note auf 0 bis 5, ohne Note die geschätzte Wucht (höchstens wie eine 6)
+const score = c => Math.round((nv(c) * W.n + vfm(c) * W.v + c.f * W.f) * 20);
 const bars = v => `<span class="score" role="img" aria-label="${de(v, 1)} von 5">${[1, 2, 3, 4, 5].map(i => `<i class="${v >= i - 0.25 ? 'on' : v >= i - 0.75 ? 'half' : ''}"></i>`).join('')}</span>`;
 
 /* ---------- Schloss ---------- */
@@ -147,6 +152,9 @@ function budget() {
     <div class="result"><span>Frei</span><b>${eur(m.free)}</b></div>
     <div class="result"><span>Eure Auswahl<small class="sub">${m.n ? plural(m.n, 'Teil', 'Teile') : 'noch nichts gewählt'}</small></span><span class="price">− ${eur(m.sel)}</span></div>
     <div class="result"><span>Bleibt</span><b>${eur(m.rest)}</b></div>
+    ${alts().length ? html`<h2 class="h2">Mit den neuen Entwürfen</h2>
+    ${tx('alt_budget') ? `<p class="small muted">${esc(tx('alt_budget'))}</p>` : ''}
+    ${alts().map(({ a, m: x }) => `<div class="result"><span>${esc(a.name)}<small class="sub">Einkauf ${eur(a.spb + a.lidl)}, frei ${eur(x.free)}</small></span><span><small class="sub">bleibt</small><b class="${x.rest < 0 ? 'neg' : ''}">${eur(x.rest)}</b></span></div>`)}` : ''}
     <a class="btn line" href="#/kasse/auswahl" style="margin-top:16px">${icon('scale')} Auswahl fürs freie Geld</a>
 
     <h2 class="h2">So wird gerechnet</h2>
@@ -160,11 +168,13 @@ function budget() {
 }
 
 /* ---------- Auswahl ---------- */
-const SORT = { wert: ['Wertung', (a, b) => score(b) - score(a)], wucht: ['Wucht', (a, b) => b.w - a.w || b.price - a.price], viel: ['Fürs Geld', (a, b) => (gpe(b) || 0) - (gpe(a) || 0)], preis: ['Preis', (a, b) => a.price - b.price] };
+const veto = (a, b) => (a.veto ? 1 : 0) - (b.veto ? 1 : 0);
+const SORT = { wert: ['Wertung', (a, b) => veto(a, b) || score(b) - score(a)], note: ['Eure Note', (a, b) => (b.p ?? -1) - (a.p ?? -1) || score(b) - score(a)], viel: ['Fürs Geld', (a, b) => (gpe(b) || 0) - (gpe(a) || 0)], preis: ['Preis', (a, b) => a.price - b.price] };
 
 function card(c, n, plus) {
   const facts = [c.shots && c.shots + ' Schuss', c.cal && c.cal + ' mm', c.dur && c.dur + ' s', c.hi && c.hi + ' m hoch', c.nem && de(c.nem, 0) + ' g'].filter(Boolean).join(' · ');
-  const tags = [`<span class="pill">${SHOP[c.shop]}</span>`].concat((c.tags || []).map(t => `<span class="pill${['Wunsch', 'Preistipp', 'Hype'].includes(t) ? ' hot' : ''}">${TAG[t] || t}</span>`));
+  const tags = [`<span class="pill">${SHOP[c.shop]}</span>`].concat((c.tags || []).map(t => `<span class="pill${HOT.includes(t) ? ' hot' : ''}">${TAG[t] || t}</span>`),
+    [c.veto, c.show].filter(Boolean).map(t => `<span class="pill">${esc(t)}</span>`));
   const g = gpe(c), lo = c.other && Math.min(...c.other.map(o => o[1]));
   return html`<article class="mx${n ? ' on' : ''}" data-id="${c.id}">
     <div class="mx-top"><b>${esc(c.name)}</b><span class="price">${eur(priceOf(c, plus))}</span></div>
@@ -172,6 +182,7 @@ function card(c, n, plus) {
     ${facts ? `<p class="mx-facts">${facts}</p>` : ''}
     <p class="mx-note">${esc(c.note)}</p>
     <dl>
+      <dt>Eure Note</dt><dd class="wrap">${c.p != null ? `<b class="pnote">${esc(noteT(c))}</b>${c.pc ? ` <span class="muted">${esc(c.pc)}</span>` : ''}` : '<span class="muted">noch keine</span>'}</dd>
       <dt>Wucht</dt><dd>${bars(c.w)}</dd>
       <dt>Fürs Geld</dt><dd>${g == null ? '<span class="muted">Gewicht nicht bekannt</span>' : bars(vfm(c)) + `<span>${de(g, 1)} g je €</span>`}</dd>
       <dt>Besonders</dt><dd>${bars(c.f)}</dd>
@@ -185,11 +196,14 @@ function card(c, n, plus) {
 function auswahl() {
   const m = money(), pk = picks(), plus = usePlus();
   const shop = store.get('k.fshop', 'alle'), sort = store.get('k.sort', 'wert');
-  const list = K.cands.filter(c => shop === 'alle' || c.shop === shop).sort(SORT[sort][1]);
+  const list = K.cands.filter(c => !c.showall && (shop === 'alle' || c.shop === shop)).sort(SORT[sort][1]);
+  const inShow = K.cands.filter(c => c.showall).sort((a, b) => b.p - a.p || a.name.localeCompare(b.name));
   const pre = K.presets.map(p => ({ p, sum: Object.entries(p.ids).reduce((a, [id, n]) => { const c = K.cands.find(x => x.id === id); return a + (c ? priceOf(c, plus) * n : 0); }, 0) }));
+  const alt = alts();
   return html`
     <p class="lede" style="margin-top:14px">Was vom freien Geld noch mitkommt. Tippt an, was euch reizt: Die Summe läuft mit, und alles landet in der Einkaufsliste.</p>
     <div class="sum3"><div><small>Frei</small><b>${eur(m.free)}</b></div><div><small>Auswahl</small><b>${eur(m.sel)}</b></div><div><small>Bleibt</small><b class="${m.rest < 0 ? 'neg' : ''}">${eur(m.rest)}</b></div></div>
+    ${alt.length ? `<p class="small muted" style="margin-top:8px">${esc(tx('alt_kurz'))} ${alt.map(({ a, m: x }, i) => (i ? 'mit ' : 'Mit ') + esc(a.name.split(' ').slice(0, 2).join(' ')) + ' blieben <b class="' + (x.rest < 0 ? 'neg' : '') + '">' + eur(x.rest) + '</b>').join(', ')}.</p>` : ''}
 
     <h2 class="h2">Drei Vorschläge</h2>
     <div class="list">${pre.map(({ p, sum }) => `<button class="row" type="button" data-preset="${p.id}"><span class="row-main"><span class="row-title">${esc(p.name)}</span><span class="row-meta">${esc(p.text)}</span></span><span class="row-end"><span class="price">${eur(sum)}</span></span></button>`)}</div>
@@ -199,15 +213,21 @@ function auswahl() {
     <p class="small muted" style="margin:12px 0 0">Sortiert nach</p>
     <div class="choice" id="k-sort">${Object.entries(SORT).map(([v, s]) => `<button type="button" data-v="${v}" aria-pressed="${sort === v}">${s[0]}</button>`)}</div>
     ${shop === 'aldi' ? `<p class="note">${esc(K.aldi)}</p>` : ''}
+    ${(shop === 'alle' || shop === 'spb') && tx('auswahl') ? `<p class="note">${esc(tx('auswahl'))}</p>` : ''}
     <div class="mxs">${list.map(c => card(c, pk[c.id] || 0, plus))}</div>
+
+    ${inShow.length ? html`<h2 class="h2">Schon in der Show <small>${inShow.length}</small></h2>
+    ${tx('inshow') ? `<p class="small muted">${esc(tx('inshow'))}</p>` : ''}
+    <div class="list">${inShow.map(c => { const meta = [c.pc, (c.tags || []).includes('Vorbestellen') ? 'nur mit Vorbestellung, Bestellschein bis 24.12.' : (c.tags || []).includes('Kasse') ? 'nur an der Kasse' : ''].filter(Boolean).join(' · ');
+      return `<div class="row"><span class="row-main"><span class="row-title">${esc(c.name)}</span>${meta ? `<span class="row-meta">${esc(meta)}</span>` : ''}</span><span class="row-end">Note ${esc(noteT(c))}</span></div>`; })}</div>` : ''}
 
     <h2 class="h2">So ist gewertet</h2>
     <div class="article"><ul class="dot">
-      <li><b>Wucht (40 %):</b> Kaliber, Gewicht und wie dicht geschossen wird.</li>
-      <li><b>Fürs Geld (30 %):</b> Gramm Effektsatz je Euro. Fehlt das Gewicht, zählt ein mittlerer Wert.</li>
-      <li><b>Besonders (30 %):</b> was sie eurem Bestand hinzufügt und wie gut sie für nach der Show passt.</li>
+      <li><b>Eure Note (60 %):</b> eure Noten zu den Videos vom 20.12., 10 ist die beste. Ohne Note zählt die geschätzte Wucht aus Kaliber, Gewicht und Dichte, höchstens so viel wie eine 6.</li>
+      <li><b>Fürs Geld (20 %):</b> Gramm Effektsatz je Euro. Fehlt das Gewicht, zählt ein mittlerer Wert.</li>
+      <li><b>Besonders (20 %):</b> was sie eurem Bestand hinzufügt und wie gut sie für nach der Show passt.</li>
     </ul>
-    <p class="muted small">Wucht und Besonders sind eine Einschätzung aus den Daten und Beschreibungen der Händler, nicht aus Videos. Die Vergleichspreise zeigen, wo dieselbe Batterie teurer ist.</p>
+    <p class="muted small">Was euch den Preis nicht wert ist, steht in der Wertung am Ende. Wucht und Besonders sind eine Einschätzung aus den Daten und Beschreibungen der Händler. Die Vergleichspreise zeigen, wo dieselbe Batterie teurer ist.</p>
     <p class="muted small">Quellen: ${K.quellen.map(esc).join('; ')}.</p></div>
     ${m.n ? `<div class="pickbar"><span><b>${plural(m.n, 'Teil', 'Teile')}</b> · ${eur(m.sel)}<small>bleibt ${eur(m.rest)}</small></span><button class="btn sm line" type="button" id="k-clear">Leeren</button><a class="btn sm" href="#/kasse">Zum Einkauf</a></div>` : ''}`;
 }

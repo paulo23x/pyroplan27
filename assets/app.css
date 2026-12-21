@@ -378,6 +378,7 @@ img { max-width: 100%; display: block; }
 .mx dd { display: flex; align-items: center; gap: 10px; min-width: 0; min-height: 21px; }
 .mx dd.wrap { display: block; line-height: 1.4; }
 .mx dd.wrap b { font-weight: 600; color: var(--visco); }
+.mx dd.wrap b.pnote { font: 600 19px/1 var(--fc); color: var(--accent); margin-right: 4px; }
 .mx dd > span:not(.score) { font: 500 15.5px var(--fc); color: var(--ink-2); }
 .mx-foot { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
 .mx-score { color: var(--ink-2); font-size: 15px; }
