@@ -39,7 +39,23 @@ const FIG = {
     ${dim(62, 278, 178, 'Brettchen 20 cm')}
     <text x="290" y="145">Querband</text><path class="d" d="M286 141H258"/>
   </svg>`,
-  rohrbrett: `<svg viewBox="0 0 340 184" role="img" aria-label="Rohr steht auf dem Brett und ist zweimal an der Stützleiste festgebunden">
+  tform: `<svg viewBox="0 0 340 208" role="img" aria-label="T-Form: ein Brett liegt flach, darauf steht hochkant das Stützbrett mit Winkel. Jedes Rohr hängt mit zwei Kabelbindern in zwei Lochpaaren">
+    <style>.d{stroke:var(--ink-3);stroke-width:.8;fill:none}.w{fill:var(--tm);fill-opacity:.3;stroke:var(--ink);stroke-width:1.2}.t{fill:var(--raise);stroke:var(--ink);stroke-width:1.3}.b{stroke:var(--ink);stroke-width:4;stroke-linecap:round;fill:none}.h{fill:var(--stage);stroke:var(--ink);stroke-width:1.1}</style>
+    <text x="83" y="13" text-anchor="middle">von der Seite</text><text x="257" y="13" text-anchor="middle">von vorn</text>
+    <path d="M8 176H160M176 176H336" stroke="var(--ink-3)" stroke-width="1"/>
+    <rect class="w" x="38" y="166" width="90" height="10"/><rect class="w" x="98" y="76" width="10" height="90"/>
+    <path d="M110 147V164H127" stroke="var(--ink)" stroke-width="3" fill="none" stroke-linejoin="round"/>
+    <rect class="t" x="72" y="41" width="25" height="125" rx="2"/><path d="M72 41h25" stroke="var(--ink)" stroke-width="3.5"/>
+    <path class="b" d="M70 92H112M70 150H112"/>
+    <text x="4" y="96">Binder oben</text><text x="4" y="154">Binder unten</text><path class="d" d="M60 92h6M63 150h3"/>
+    <text x="84" y="32" text-anchor="middle">Öffnung frei</text>
+    <text x="116" y="72">Stützbrett</text><text x="132" y="159">Winkel</text>
+    ${dim(38, 128, 188, 'Brett ab 14 cm tief')}
+    <rect class="w" x="182" y="166" width="150" height="10"/><rect class="w" x="188" y="76" width="138" height="90"/>
+    ${[215, 257, 299].map(c => `<rect class="t" x="${c - 12.5}" y="41" width="25" height="125" rx="2"/><path d="M${c - 12.5} 41h25" stroke="var(--ink)" stroke-width="3.5"/><path class="b" d="M${c - 17} 92h34M${c - 17} 150h34"/>${[92, 150].map(y => `<circle class="h" cx="${c - 17}" cy="${y}" r="3"/><circle class="h" cx="${c + 17}" cy="${y}" r="3"/>`).join('')}`).join('')}
+    <text x="257" y="196" text-anchor="middle">je Rohr 2 Lochpaare und 2 Kabelbinder</text>
+  </svg>`,
+  rohrbrett: `<svg viewBox="0 0 340 184" role="img" aria-label="Rohr steht auf dem Brett und ist zweimal am Stützbrett festgebunden">
     <style>.d{stroke:var(--ink-3);stroke-width:.8;fill:none}.w{fill:var(--tm);fill-opacity:.3;stroke:var(--ink);stroke-width:1.2}</style>
     <path d="M10 150H330" stroke="var(--ink-3)" stroke-width="1"/>
     <rect class="w" x="96" y="138" width="130" height="12"/><rect class="w" x="196" y="52" width="14" height="86"/>
@@ -48,7 +64,7 @@ const FIG = {
     <path d="M194 132c26 0 40 6 60 12s40 2 70 2" stroke="var(--ink-2)" stroke-width="2" fill="none" stroke-dasharray="1 4" stroke-linecap="round"/>
     <path d="M250 140H330" stroke="var(--tm)" stroke-width="6" stroke-linecap="round"/>
     <text x="64" y="62" text-anchor="middle">Band oben</text><text x="64" y="120" text-anchor="middle">Band unten</text><path class="d" d="M96 62h44M98 116h42"/>
-    <text x="238" y="48">Stützleiste</text><path class="d" d="M234 52h-22"/>
+    <text x="238" y="48">Stützbrett</text><path class="d" d="M234 52h-22"/>
     <text x="290" y="128" text-anchor="middle">Strang zur Palette</text>
     ${dim(96, 226, 162, 'Brett 14 cm tief')}
     <text x="24" y="146">Publikum</text>
@@ -62,7 +78,7 @@ const DAY = [
     ['Visco prüfen und zuschneiden', 'Ein Probestück abbrennen und im Visco-Rechner eintragen. Dann alle Stücke nach der Zuschnittliste schneiden und beschriften.', '#/material/rechner', 'Zum Visco-Rechner'],
     ['Fächer bauen', 'Einzelschüsse und Römische Lichter auf ihre Brettchen setzen, Zündschnüre nach einer Seite.', '#/wissen/faecher', 'So geht ein Fächer'],
     ['Bodennester vorbauen', 'Je Nest ein Brett mit allen Teilen, die an derselben Stelle stehen, samt Visco-Kette. Jedes Brett mit Taste und Nummer beschriften.', '#/wissen/reihen', 'Bodenreihen und Nester'],
-    ['Rohrbretter und Keile zuschneiden', 'Acht Rohrbretter mit Stützleiste und die Holzkeile für die gekippten Batterien. Längen und Winkel stehen im Material.', '#/material', 'Zur Liste'],
+    ['Rohrbretter und Keile zuschneiden', 'Acht Rohrbretter als T-Form mit Stützbrett, die Lochpaare für die Rohre gleich mitbohren. Dazu die Holzkeile für die gekippten Batterien. Längen und Winkel stehen im Material.', '#/material', 'Zur Liste'],
     ['Zündanlage testen', 'Draußen mit einem Talon: Zündet er sicher, welcher Knopf schaltet welchen Ausgang, reicht der Funk?', '#/wissen/anlage', 'Was zu prüfen ist'],
     ['Alles packen', 'Material nach der Packliste: Schnüre, Bretter, Folie, Klebeband, Werkzeug, Wasser.', '#/material', 'Zur Packliste'],
   ]],
@@ -188,20 +204,44 @@ const ART = {
 
   rohre: () => html`
     <p class="lede">Einzelne Rohre sind schmal und hoch. Ohne Halt kippen sie beim Schuss oder schon vorher im Wind. Im Plan stehen ${P.mat.bujny} Bujny auf den Rohrbrettern.</p>
+    <h2>Das Rohrbrett ist eine T-Form</h2>
+    <p>Ein breites Brett liegt flach, ein zweites steht hochkant darauf. Die Rohre stehen auf dem liegenden Brett und lehnen am stehenden, dem Stützbrett. Gehalten werden sie von Kabelbindern, die durch gebohrte Löcher laufen. Schellen braucht es nicht.</p>
+    ${fig('tform', 'Das Stützbrett endet ein gutes Stück unter der Rohröffnung. Die Winkel sitzen hinter dem Stützbrett oder vorn in einer Lücke zwischen zwei Rohren.')}
+    <ol class="do">
+      <li>Liegendes Brett zuschneiden. Die Längen stehen unten, die Tiefe ist mindestens 14 cm. Ein breiteres Brett steht sicherer.</li>
+      <li>Stützbrett hochkant daraufstellen und mit Winkeln verschrauben, etwa alle 40 cm einer. Vor dem Stützbrett bleiben 10 bis 12 cm frei für Rohre und Fächer.</li>
+      <li>Das Stützbrett ist etwa zwei Drittel so hoch wie das Rohr. Am echten Rohr messen, nicht schätzen.</li>
+      <li>Die Plätze der Rohre nach der Liste in den Bauschritten anzeichnen.</li>
+      <li>Je Rohr zwei Lochpaare durch das Stützbrett bohren: eins knapp über dem Fuß, eins im oberen Drittel. Die beiden Löcher eines Paars sitzen links und rechts dicht neben dem Rohr.</li>
+      <li>Rohr hinstellen, je Lochpaar einen Kabelbinder durch die Löcher und um das Rohr ziehen und festziehen.</li>
+      <li>Fächer mit ihrem Brettchen auf das liegende Brett schrauben, zwei Schrauben je Brettchen.</li>
+    </ol>
+    <div class="note"><b>Zum Einkaufen:</b> ${P.mat.bujny * 2} Kabelbinder für die ${P.mat.bujny} Rohre, dazu Reserve. Breite Binder nehmen, die Frost vertragen. Winkel: etwa ${Math.ceil(P.mat.rack_m / 0.4 / 5) * 5} Stück.</div>
+    <h2>Noch schneller: Lochband</h2>
+    <p>Statt für jedes Rohr zu bohren, ein Lochband aus dem Baumarkt quer über alle Rohre legen und zwischen je zwei Rohren ins Stützbrett schrauben. Zwei Reihen: unten und im oberen Drittel.</p>
+    <h2>Worauf es ankommt</h2>
+    <ul class="dot">
+      <li>Der Rückstoß geht nach unten ins liegende Brett. Binder und Lochband halten das Rohr nur aufrecht.</li>
+      <li>Nichts ragt über die Rohröffnung, auch kein Binderende.</li>
+      <li>Nie in ein Rohr bohren oder schrauben. Binder fest anziehen, aber das Rohr nicht quetschen.</li>
+      <li>Zum Schluss an jedem Rohr rütteln. Es darf nichts wackeln.</li>
+      <li>Verlangt die Anleitung des Herstellers beim Aufstellen etwas anderes, gilt die Anleitung.</li>
+    </ul>
+    <h2>Auf dem Platz</h2>
     ${fig('rohrbrett', 'Von der Seite gesehen. Die Zündschnur zeigt nach hinten zur Palette, dort läuft der Strang.')}
     <ol class="do">
-      <li>Rohrbrett 90 cm vor die Palettenmitte legen, mittig vor die Palette, die Stützleiste auf der Seite zur Palette.</li>
+      <li>Rohrbrett 90 cm vor die Palettenmitte legen, mittig vor die Palette, das Stützbrett auf der Seite zur Palette.</li>
       <li>Rohre in der Reihenfolge der Liste aufstellen, vom Rand aus, der in den Bauschritten steht.</li>
-      <li>Jedes Rohr zweimal an der Stützleiste festbinden: unten und im oberen Drittel. Kabelbinder oder Gewebeband.</li>
+      <li>Jedes Rohr zweimal am Stützbrett festbinden: unten und im oberen Drittel.</li>
       <li>Zündschnüre nach hinten drehen.</li>
-      <li>Das Brett mit zwei Heringen oder Steinen gegen Verrutschen sichern.</li>
+      <li>Das Brett an beiden Enden gegen Verrutschen sichern: mit Sandsäcken oder Steinen beschweren oder mit Heringen feststecken.</li>
     </ol>
     <h2>Nur Rohre und Fächer</h2>
     <p>Auf dem Rohrbrett stehen nur Rohre und Fächer. Bengalfeuer, Fontänen und Strobes stehen 50 cm weiter vorn in der <a href="#/wissen/reihen">Bodenreihe</a>.</p>
     <div class="note warn"><b>Nie über eine Rohröffnung beugen.</b> Auch nicht beim Festbinden und nicht beim Abdecken.</div>
     <h2>Längen</h2>
     <div class="kitlist">${ids().map(id => { const k = P.KEY[id]; return `<div><span>${key(id)}${esc(k.side)}</span><span><b>${de(k.rackLen, 2)} m</b></span></div>`; })}</div>
-    <p class="small muted" style="margin-top:6px">Zusammen sind es ${de(P.mat.rack_m, 1)} m Rohrbrett, 14 cm tief.</p>`,
+    <p class="small muted" style="margin-top:6px">Zusammen sind es ${de(P.mat.rack_m, 1)} m Rohrbrett, mindestens 14 cm tief.</p>`,
 
   batterien: () => {
     const wedge = k => k.items.filter(i => i.tilt && i.kind === 'box'), lean = P.items.filter(i => i.tilt && i.kind !== 'box');

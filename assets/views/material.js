@@ -30,16 +30,16 @@ function tiltLines(its) {
 
 const KIT = [
   ['Paletten', () => `${P.keys.length} Einwegpaletten (1,20 × 0,80 m), eine je Taste`],
-  ['Rohrbretter', () => `${P.mat.racks} Stück, zusammen ${de(P.mat.rack_m, 1)} m, 14 cm tief, mit Stützleiste. Die Längen stehen oben.`],
+  ['Rohrbretter', () => `${P.mat.racks} Stück, zusammen ${de(P.mat.rack_m, 1)} m, mindestens 14 cm tief, als T-Form mit Stützbrett. Die Längen stehen oben.`],
   ['Brettchen für Fächer', () => `${P.mat.fans} Stück à 20 cm für je 5 Einzelschüsse, ${P.mat.rfans} Latten à 26 cm für je 6 Römische Lichter`],
   ['Bretter für die Bodennester', () => `${P.mat.nests} Stück nach der Liste oben. Alle Bodenteile stehen auf Brett oder Blech, nie direkt auf dem Rasen.`],
   ['Holzkeile und Latten', () => `${P.keys.reduce((s, k) => s + wedgeItems(k).length, 0)} Keile nach der Liste oben, je Keil zwei Latten zum Gegenschrauben`],
-  ['Holzpflöcke', () => 'zum Festbinden der Rohre'],
+  ['Winkel und Kabelbinder', () => `rund ${Math.ceil(P.mat.rack_m / 0.4 / 5) * 5} Winkel für die Stützbretter, ${P.mat.bujny * 2} breite Kabelbinder für die Rohre und Reserve`, 'winkel'],   // eigene Kennung: ein alter Haken dieser Zeile gilt nicht weiter
   ['Spanngurte', () => 'zum Sichern der Batterien, vor allem der gekippten'],
   ['Module und Sender', () => `${P.modules.length} Module, 2 Sender, frische Batterien (je Modul 4 × AA) und ein Satz Ersatz`],
   ['Alufolie', () => 'mehrere Rollen: für alle Schnüre und für jedes Nest, das später drankommt'],
   ['Klebeband', () => 'Gewebeband zum Sichern, Kreppband und Stift für die Etiketten'],
-  ['Werkzeug', () => 'Schere, Seitenschneider, langes Maßband (30 m oder mehr), Richtschnur, Kabelbinder, Akkuschrauber, Schrauben'],
+  ['Werkzeug', () => 'Schere, Seitenschneider, langes Maßband (30 m oder mehr), Richtschnur, Kabelbinder, Akkuschrauber mit Holzbohrer, Schrauben'],
   ['Zum Einmessen', () => 'Hütchen oder Pflöcke für die acht Plätze und die Mitte der Reihe'],
   ['Sichern am Boden', () => 'Heringe oder Erdnägel für Bretter, Nester und die Stränge am Boden'],
   ['Sicherheit', () => 'Schutzbrillen, Handschuhe, Stirnlampen, Eimer Wasser oder Feuerlöscher'],
@@ -86,7 +86,7 @@ function overview() {
 
     <h3 class="h3">Rohrbretter <small>${m.racks} Stück, zusammen ${de(m.rack_m, 1)} m</small></h3>
     <div class="kitlist">${byId().map(k => `<div><span>${keyTag(k)}${esc(k.side)}</span><span><b>${(k.racks || []).map(r => de(r.x1 - r.x0, 2) + ' m').join(' und ') || 'keins'}</b></span></div>`)}</div>
-    <p class="small muted" style="margin-top:6px">14 cm tief, mit Stützleiste. Auf dem Rohrbrett stehen alle Rohre und Fächer der Taste nebeneinander. <a href="#/wissen/rohre">Rohre befestigen</a></p>
+    <p class="small muted" style="margin-top:6px">Mindestens 14 cm tief, als T-Form mit Stützbrett. Auf dem Rohrbrett stehen alle Rohre und Fächer der Taste nebeneinander. <a href="#/wissen/rohre">So wird es gebaut</a></p>
 
     <h3 class="h3">Bretter für die Bodennester <small>${m.nests} Stück</small></h3>
     <div class="kitlist">${byId().map(k => `<div><span>${keyTag(k)}${plural((k.boards || []).length, 'Brett', 'Bretter')}</span><span></span><span class="kl-sub">${tally((k.boards || []).map(boardTxt)).map(([t, c]) => t + (c > 1 ? ' (' + c + ' Stück)' : '')).join(' · ')}</span></div>`)}</div>
@@ -97,7 +97,7 @@ function overview() {
     <p class="small muted" style="margin-top:6px">Nach Winkel: ${esc(byAngle.map(([a, c]) => c + '× ' + a).join(', '))}.${nLean ? ` Dazu stehen ${nLean} kleine Fontänen geneigt im Dreierstrauß.` : ''} Links und rechts gelten vom Publikum aus gesehen. Gekippt wird nur zur Seite, nie zum Publikum und nie nach hinten. <a href="#/wissen/batterien">So wird eine gekippte Batterie gesichert</a></p>
 
     <h2 class="h2">Sonst noch einpacken</h2>
-    <div>${KIT.map(([n, t], i) => { const id = 'kit2:' + i, on = done.has(id); return `<button class="cut" type="button" role="checkbox" aria-checked="${on}" data-cut="${id}"><span class="check">${icon('check')}</span><span class="cut-main">${n}<small>${t()}</small></span><span></span></button>`; })}</div>`;
+    <div>${KIT.map(([n, t, own], i) => { const id = 'kit2:' + (own || i), on = done.has(id); return `<button class="cut" type="button" role="checkbox" aria-checked="${on}" data-cut="${id}"><span class="check">${icon('check')}</span><span class="cut-main">${n}<small>${t()}</small></span><span></span></button>`; })}</div>`;
 }
 
 /* ---------- Visco-Rechner ---------- */

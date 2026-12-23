@@ -1,26 +1,63 @@
-// Kasse: Einkauf, Kosten und Rangliste für die gewählte Fassung der Show.
-// Alle Zahlen, Namen und Läden dieses Bereichs kommen aus einer verschlüsselten Datei und stehen nicht im Code.
+// Kasse: Einkauf für die Show, der Abend außerhalb der Show, Kosten und Rangliste.
+// Alle Zahlen, Namen, Läden und Bilder dieses Bereichs kommen aus verschlüsselten Dateien und stehen nicht im Code.
 import * as vault from '../crypto.js';
-import { $, html, esc, de, done, store, plural } from '../lib.js';
+import { $, $$, html, esc, de, done, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
 import { toast, refresh } from '../app.js';
 import { KEYCOL } from '../data.js';
 
 let K = null;                                   // entschlüsselte Daten, nur im Arbeitsspeicher
+let PIC = null, picJob = null;                  // Bilder als Adressen im Arbeitsspeicher (Blob), nie als offene Dateien
+let foldOpen = false, geldEdit = false;
 const EURO = '\u20ac';
 const eur = v => de(v, 2) + '\u00a0' + EURO;
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const tx = k => (K.texte && K.texte[k]) || '';
 const noteT = c => (c.p == null ? '' : c.pt || de(c.p, c.p % 1 ? 1 : 0));
-const SEGS = [['einkauf', 'Einkauf', '#/kasse'], ['kosten', 'Kosten', '#/kasse/kosten'], ['rang', 'Rangliste', '#/kasse/rang']];
-const ALT = { budget: 'kosten', auswahl: 'rang' };   // Adressen der früheren Fassung
+const SEGS = [['show', 'Show', '#/kasse'], ['abend', 'Abend', '#/kasse/abend'], ['kosten', 'Kosten', '#/kasse/kosten'], ['rang', 'Rangliste', '#/kasse/rang']];
+const ALT = { einkauf: 'show', budget: 'kosten', auswahl: 'rang', extra: 'abend' };   // Adressen früherer Fassungen
 
 /* ---------- Tasten ---------- */
 const chip = ch => { const c = (KEYCOL && KEYCOL[ch]) || []; return `<span class="key sm"${c[0] ? ` style="--k:${c[0]};--ki:${c[1]}"` : ''}>${esc(ch)}</span>`; };
 const keysT = k => (k ? (k.length > 1 ? 'Tasten ' : 'Taste ') + k.split('').join(', ') : '');
 const nKeys = () => ((K.kosten && K.kosten.tasten) || []).length;
 /** Tasten als farbige Marken. Braucht ein Posten alle Tasten, steht das als Wort da. */
-const chips = k => (!k ? '' : k.length > 3 && k.length === nKeys() ? `<small>alle ${k.length} Tasten</small>` : `<span class="kk" role="img" aria-label="${keysT(k)}">${k.split('').map(chip).join('')}</span>`);
+const chips = k => (!k ? '' : k.length > 3 && k.length === nKeys() ? `<span class="pill">alle ${k.length} Tasten</span>` : `<span class="kk" role="img" aria-label="${keysT(k)}">${k.split('').map(chip).join('')}</span>`);
+
+/* ---------- Bilder ---------- */
+/** Lädt das verschlüsselte Bilderpaket einmal: 4 Bytes Kopflänge, Kopf als JSON, danach die Bilddaten am Stück. */
+function loadPics() {
+  if (!picJob) picJob = (async () => {
+    try {
+      const buf = await vault.open('kasse', await vault.fileOf('bilder'));
+      const n = new DataView(buf).getUint32(0, true), head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, n))), map = {};
+      for (const [k, [o, l]] of Object.entries(head.pics)) map[k] = URL.createObjectURL(new Blob([new Uint8Array(buf, 4 + n + o, l)], { type: head.typ }));
+      PIC = map;
+    } catch (e) { PIC = PIC || {}; }
+  })();
+  return picJob;
+}
+const dropPics = () => { if (PIC) Object.values(PIC).forEach(u => URL.revokeObjectURL(u)); PIC = null; picJob = null; };
+const hue = s => { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const ini = s => s.split(/[\s-]+/).filter(w => /^[A-Za-zÄÖÜ]/.test(w)).slice(0, 2).map(w => w[0].toUpperCase()).join('');
+/** Bild eines Postens: Prospektbild aus dem Paket, sonst das eigene Teilebild der App, sonst ein Feld mit den Anfangsbuchstaben. */
+function thumb(i, cls) {
+  const url = i.img ? PIC && PIC[i.img] : i.pic ? 'img/teile/' + i.pic + '.webp' : '';
+  const inner = url ? `<img src="${url}" alt="" loading="lazy" decoding="async">` : `<span class="ph" style="--h:${hue(i.name)}">${esc(ini(i.name))}</span>`;
+  return `<span class="th${cls ? ' ' + cls : ''}${i.pic ? ' own' : ''}" aria-hidden="true">${inner}</span>`;
+}
+
+/* ---------- Läden und Marken ---------- */
+const COLOR = /^#[0-9a-f]{3,8}$/i;
+const laden = id => (K.laeden && K.laeden[id]) || K.shops.find(s => s.id === id) || null;
+const tint = s => (s && s.farbe && s.farbe.length === 2 && s.farbe.every(c => COLOR.test(c)) ? ` style="--sb:${s.farbe[0]};--sf:${s.farbe[1]}"` : '');
+/** Schild eines Ladens: sein Logo, wenn eins im Bilderpaket liegt, sonst der Name in seinen Farben. */
+function badge(s, cls) {
+  if (!s) return '';
+  const logo = s.logo && PIC && PIC[s.logo];
+  return `<span class="sbadge${cls ? ' ' + cls : ''}${logo ? ' logo' : ''}"${tint(s)}>${logo ? `<img src="${logo}" alt="${esc(s.name || s.kurz)}">` : esc(s.kurz || s.name)}</span>`;
+}
+const pills = tags => (tags || []).map(t => `<span class="pill t-${esc(t)}">${esc((K.marken && K.marken[t]) || t)}</span>`).join('');
 
 /* ---------- Schloss ---------- */
 function lockView(view, setTop, again, msg) {
@@ -49,33 +86,40 @@ function lockView(view, setTop, again, msg) {
   });
 }
 
-/* ---------- Einkauf ---------- */
+/* ---------- Show: was für die Show noch fehlt ---------- */
 const shopOf = id => K.shops.find(s => s.id === id);
 const cutId = (shop, name) => 'kauf:' + shop + ':' + slug(name);
 const haveId = name => 'da:' + slug(name);
 const sumOf = list => list.reduce((a, i) => a + (i.sum || 0), 0);
+const itemsOf = s => s.groups.flatMap(g => g.items);
 const openOf = (id, items) => items.filter(i => !done.has(cutId(id, i.name)));
 const ca = on => (on ? 'rund ' : '');
+const IMP = { kasse: 'flame', abholen: 'tag', zeit: 'clock', knapp: 'warn' };
 
-function cutRow(bid, i) {
+function buyRow(bid, i, paid) {
+  const on = done.has(bid);
   const sub = [i.sum && i.qty > 1 ? 'je ' + eur(i.price) : '', i.note].filter(Boolean).join(' · ');
-  const price = i.sum ? ca(i.approx) + eur(i.sum) : i.open ? '<small>Preis offen</small>' : '';
-  return `<button class="cut" type="button" role="checkbox" aria-checked="${done.has(bid)}" data-cut="${esc(bid)}"><span class="check">${icon('check')}</span><span class="cut-main">${i.qty ? `<span class="qty">${i.qty} ×</span> ` : ''}${esc(i.name)}${sub ? `<small>${esc(sub)}</small>` : ''}${chips(i.keys)}</span><span class="price">${price}</span></button>`;
+  const price = i.sum ? ca(i.approx) + eur(i.sum) : i.open ? '<small>offen</small>' : paid ? '<small>bezahlt</small>' : '';
+  const meta = pills(i.tags) + chips(i.keys);
+  return `<button class="buy" type="button" role="checkbox" aria-checked="${on}" data-cut="${esc(bid)}">${thumb(i)}<span class="buy-main"><b>${i.qty ? `<span class="qty">${i.qty} ×</span> ` : ''}${esc(i.name)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}${meta ? `<span class="buy-meta">${meta}</span>` : ''}</span><span class="buy-end"><span class="price">${price}</span><span class="check">${icon('check')}</span></span></button>`;
 }
 
 function shopView(id) {
   if (id === 'da') return haveView();
-  const s = shopOf(id), all = s.groups.flatMap(g => g.items), open = openOf(id, all);
+  const s = shopOf(id), all = itemsOf(s), open = openOf(id, all), nDone = all.length - open.length;
   return html`
-    <div class="sum" style="margin-top:14px"><span>${open.length ? 'Noch offen' : 'Alles erledigt'}</span><b>${ca(s.approx)}${eur(sumOf(open))}</b></div>
-    <p class="small muted" style="margin-top:-6px">${esc(s.when)} · ${open.length} von ${all.length} Posten offen</p>
-    ${s.note ? `<p class="small muted">${esc(s.note)}</p>` : ''}
-    ${s.groups.map(g => { const gs = sumOf(g.items); return html`
-      <div class="cutgroup">${esc(g.name)}<span>${g.paid ? 'abholen' : gs ? ca(g.items.some(i => i.approx)) + eur(gs) : ''}</span></div>
-      ${g.hint ? `<p class="small muted" style="margin:-2px 0 4px">${esc(g.hint)}</p>` : ''}
-      ${g.items.map(i => cutRow(cutId(id, i.name), i))}`; })}
-    <div class="sum ksum"><span>Summe ${esc(s.name)}</span><b>${ca(s.approx)}${eur(sumOf(all))}</b></div>
-    <button class="btn line" type="button" id="k-share" style="margin-top:10px">${icon('share')} Offene Posten als Text teilen</button>`;
+    <section class="shophead"${tint(s)}>
+      <div class="shophead-top">${badge(s, 'lg')}<span class="shophead-n"><b>${esc(s.name)}</b><small>${esc(s.when)}</small></span></div>
+      <div class="shophead-sum"><span>${open.length ? 'Noch offen' : 'Alles erledigt'}</span><b>${sumOf(all) ? ca(s.approx) + eur(sumOf(open)) : plural(open.length, 'Posten', 'Posten')}</b></div>
+      <div class="bar"><i style="width:${all.length ? Math.round(nDone / all.length * 100) : 0}%"></i></div>
+      <p>${nDone} von ${all.length} Posten erledigt${s.extra ? '' : ' · Summe ' + eur(sumOf(all))}</p>
+    </section>
+    ${s.note ? `<p class="small muted" style="margin-top:10px">${esc(s.note)}</p>` : ''}
+    ${s.groups.map(g => { const gs = sumOf(g.items), left = openOf(id, g.items).length; return html`
+      <div class="cutgroup${left ? '' : ' ok'}"><i class="dot"></i>${esc(g.name)}<span>${g.paid ? plural(g.items.length, 'Posten', 'Posten') : gs ? ca(g.items.some(i => i.approx)) + eur(gs) : ''}</span></div>
+      ${g.hint ? `<p class="small muted" style="margin:-2px 0 6px">${esc(g.hint)}</p>` : ''}
+      <div class="buys">${g.items.map(i => buyRow(cutId(id, i.name), i, g.paid))}</div>`; })}
+    <button class="btn line" type="button" id="k-share" style="margin-top:18px">${icon('share')} Offene Posten als Text teilen</button>`;
 }
 
 function shopText(id) {
@@ -95,25 +139,158 @@ function shopText(id) {
 
 function haveView() {
   const all = K.have.flatMap(g => g.items), open = all.filter(h => !done.has(haveId(h.name))).length;
-  const row = h => `<button class="cut" type="button" role="checkbox" aria-checked="${done.has(haveId(h.name))}" data-cut="${esc(haveId(h.name))}"><span class="check">${icon('check')}</span><span class="cut-main"><span class="qty">${h.qty} ×</span> ${esc(h.name)}${chips(h.keys)}</span><span></span></button>`;
   return html`
-    <div class="sum" style="margin-top:14px"><span>${open ? 'Noch einzupacken' : 'Alles eingepackt'}</span><b>${open} von ${all.length}</b></div>
-    <p class="small muted" style="margin-top:-6px">${esc(tx('da'))}</p>
-    ${K.have.map(g => html`<div class="cutgroup">${esc(g.name)}<span>${plural(g.items.length, 'Posten', 'Posten')}</span></div>
-      ${g.hint ? `<p class="small muted" style="margin:-2px 0 4px">${esc(g.hint)}</p>` : ''}${g.items.map(row)}`)}`;
+    <section class="shophead">
+      <div class="shophead-sum"><span>${open ? 'Noch einzupacken' : 'Alles eingepackt'}</span><b>${open} von ${all.length}</b></div>
+      <div class="bar"><i style="width:${all.length ? Math.round((all.length - open) / all.length * 100) : 0}%"></i></div>
+      <p>${esc(tx('da'))}</p>
+    </section>
+    ${K.have.map(g => html`<div class="cutgroup"><i class="dot"></i>${esc(g.name)}<span>${plural(g.items.length, 'Posten', 'Posten')}</span></div>
+      ${g.hint ? `<p class="small muted" style="margin:-2px 0 6px">${esc(g.hint)}</p>` : ''}
+      <div class="buys">${g.items.map(h => buyRow(haveId(h.name), h, false))}</div>`)}`;
 }
 
-const tabsOf = () => K.shops.map(s => [s.id, s.kurz || s.name]).concat([['da', 'Schon da']]);
-const curShop = () => { const tabs = tabsOf(), cur = store.get('k.shop', tabs[0][0]); return tabs.some(t => t[0] === cur) ? cur : tabs[0][0]; };
+const tabsOf = () => K.shops.map(s => s.id).concat(['da']);
+const curShop = () => { const tabs = tabsOf(), cur = store.get('k.shop', tabs[0]); return tabs.includes(cur) ? cur : tabs[0]; };
 
-function einkauf() {
-  const main = K.shops.filter(s => !s.extra), tabs = tabsOf(), cur = curShop();
+function storeCard(id, cur) {
+  if (id === 'da') {
+    const all = K.have.flatMap(g => g.items), n = all.filter(h => done.has(haveId(h.name))).length;
+    return `<button type="button" class="store" data-v="da" aria-pressed="${cur === id}"><span class="sbadge">Schon da</span><b>${all.length} Posten</b><small>${n} von ${all.length} gepackt</small></button>`;
+  }
+  const s = shopOf(id), all = itemsOf(s), n = all.length - openOf(id, all).length;
+  return `<button type="button" class="store" data-v="${esc(id)}" aria-pressed="${cur === id}"${tint(s)}>${badge(s)}<b>${s.sum ? ca(s.approx) + eur(s.sum) : plural(all.length, 'Posten', 'Posten')}</b><small>${n} von ${all.length} erledigt</small></button>`;
+}
+
+function showSeg() {
+  const main = K.shops.filter(s => !s.extra), cur = curShop();
+  const all = main.flatMap(s => itemsOf(s).map(i => [s.id, i])), open = all.filter(([id, i]) => !done.has(cutId(id, i.name)));
+  const left = open.reduce((a, [, i]) => a + (i.sum || 0), 0), pct = all.length ? Math.round((all.length - open.length) / all.length * 100) : 0;
   return html`
-    <p class="lede" style="margin-top:14px">${esc(tx('kopf'))}</p>
-    <div class="sum3">${main.map(s => `<div><small>${esc(s.kurz || s.name)}</small><b>${eur(s.sum)}</b></div>`)}<div><small>Zusammen</small><b>${eur(K.neukauf)}</b></div></div>
-    <p class="small muted" style="margin-top:8px">${esc(tx('verkauf'))} Stand ${esc(K.stand)}.</p>
-    <div class="choice" id="k-shop" style="margin-top:14px">${tabs.map(([v, l]) => `<button type="button" data-v="${esc(v)}" aria-pressed="${cur === v}">${esc(l)}</button>`)}</div>
+    <section class="k-hero">
+      <span class="k-hero-l">${open.length ? 'Noch zu kaufen für die Show' : 'Für die Show ist alles da'}</span>
+      <b class="k-hero-n">${de(left, 2)}<small>${EURO}</small></b>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <p>${all.length - open.length} von ${all.length} Posten erledigt · ${main.map(s => esc(s.kurz || s.name) + ' ' + eur(s.sum)).join(' · ')}</p>
+    </section>
+    <p class="small muted" style="margin-top:10px">${esc(tx('kopf'))} Stand ${esc(K.stand)}.</p>
+    ${K.wichtig && K.wichtig.length ? html`<h2 class="h2">Das ist wichtig</h2>
+      <div class="imps">${K.wichtig.map(w => `<div class="imp i-${esc(w.art)}">${icon(IMP[w.art] || 'info')}<div><b>${esc(w.titel)}</b><p>${esc(w.text)}</p></div></div>`)}</div>` : ''}
+    <h2 class="h2">Einkaufsliste <small>nach Laden</small></h2>
+    <div class="stores" id="k-shop">${tabsOf().map(id => storeCard(id, cur))}</div>
     ${shopView(cur)}`;
+}
+
+/* ---------- Abend: außerhalb der 0-Uhr-Show ---------- */
+const cands = () => K.rang.concat(K.ohne || []);
+const cById = id => cands().find(c => c.id === id);
+function wagen() {
+  const w = store.get('k.wagen', {}), out = {};
+  if (w && typeof w === 'object') for (const [id, n] of Object.entries(w)) if (n > 0 && cById(id)) out[id] = Math.min(9, Math.round(n));
+  return out;
+}
+const wagenSum = w => Object.entries(w).reduce((a, [id, n]) => a + cById(id).price * n, 0);
+const wagenN = w => Object.values(w).reduce((a, n) => a + n, 0);
+const geld = () => { const g = store.get('k.geld', null); return typeof g === 'number' && g >= 0 ? g : K.extra.geld.frei; };
+const TS = [['emp', 'Empfohlen'], ['note', 'Note'], ['wert', 'Viel fürs Geld'], ['preis', 'Günstig zuerst']];
+const tsCur = () => { const v = store.get('k.ts', 'emp'); return TS.some(t => t[0] === v) ? v : 'emp'; };
+function sortTips(list) {
+  const mode = tsCur(), c = t => cById(t.id);
+  if (mode === 'note') return list.slice().sort((a, b) => (c(b).p || 0) - (c(a).p || 0) || c(a).price - c(b).price);
+  if (mode === 'wert') return list.slice().sort((a, b) => (c(b).gpe || 0) - (c(a).gpe || 0));
+  if (mode === 'preis') return list.slice().sort((a, b) => c(a).price - c(b).price);
+  return list;
+}
+
+function tipCard(t, w) {
+  const c = cById(t.id); if (!c) return '';
+  const n = w[c.id] || 0, note = noteT(c).replace(' bis ', '–'), s = laden(c.shop);
+  const why = t.w || (c.pc ? 'Eure Notiz: ' + c.pc : c.grund || '');
+  const tags = pills(c.tags) + (c.show ? '<span class="pill hot">auch in der Show</span>' : '');
+  return `<div class="tip${n ? ' on' : ''}${t.n ? ' emp' : ''}" data-id="${esc(c.id)}">${thumb(c, 'lg')}
+    <div class="tip-main"><b>${esc(c.name)}</b>${c.facts ? `<small>${esc(c.facts)}</small>` : ''}${why ? `<p>${esc(why)}</p>` : ''}${tags ? `<span class="buy-meta">${tags}</span>` : ''}</div>
+    <span class="tip-n${note ? (note.length > 3 ? ' long' : '') : ' none'}" aria-label="${note ? 'eure Note ' + esc(note) : 'ohne Note'}">${note ? esc(note) : '–'}</span>
+    <div class="tip-foot">${badge(s, 'xs')}${c.gpe ? `<span class="tip-v">${de(c.gpe, 0)} g je ${EURO}</span>` : ''}<span class="price">${eur(c.price)}</span>
+      <span class="stepper"><button type="button" data-step="-1" aria-label="eine weniger"${n ? '' : ' disabled'}>${icon('minus')}</button><output>${n}</output><button type="button" data-step="1" aria-label="eine mehr">${icon('plus')}</button></span></div>
+  </div>`;
+}
+
+const daTile = i => `<div class="tile">${thumb(i, 'xl')}${i.qty ? `<span class="tile-q">${i.qty} ×</span>` : ''}<b>${esc(i.name)}</b>${pills(i.tags)}</div>`;
+
+function geldCard(w) {
+  const g = geld(), sum = wagenSum(w), rest = g - sum, own = store.get('k.geld', null) != null, G = K.extra.geld;
+  return html`<section class="k-geld">
+    <div class="k-geld-top"><span class="k-hero-l">Geld übrig für den Abend</span><button type="button" class="k-geld-edit" id="k-geld-edit">${geldEdit ? 'schließen' : 'ändern'}</button></div>
+    <b class="k-hero-n" id="g-frei">${de(g, 2)}<small>${EURO}</small></b>
+    ${geldEdit ? `<form id="k-geld-form" autocomplete="off"><input id="k-geld-in" type="text" inputmode="decimal" enterkeyhint="done" aria-label="Geld übrig" value="${de(g, 2)}"><button class="btn sm" type="submit">Übernehmen</button>${own ? '<button class="btn sm line" type="button" id="k-geld-reset">Meine Rechnung</button>' : ''}</form>` : ''}
+    ${own ? '<p>Eure eigene Zahl.</p>' : `<ul class="k-calc">${G.zeilen.map(([n, sub, v]) => `<li><span>${esc(n)}<small>${esc(sub)}</small></span><b>${v < 0 ? '−\u00a0' : ''}${eur(Math.abs(v))}</b></li>`).join('')}</ul><p>${esc(G.text)}</p>`}
+    <div class="k-split"><div><small>Im Wagen</small><b id="g-wagen">${eur(sum)}</b></div><div><small>Bleibt</small><b id="g-rest" class="${rest < 0 ? 'neg' : ''}">${eur(rest)}</b></div></div>
+    <div class="bar${rest < 0 ? ' warn' : ''}"><i id="g-bar" style="width:${g > 0 ? Math.min(100, Math.round(sum / g * 100)) : 0}%"></i></div>
+  </section>`;
+}
+
+function abendSeg() {
+  const X = K.extra, w = wagen(), tips = X.tipps.filter(t => t.st !== 'rest'), rest = X.tipps.filter(t => t.st === 'rest'), mode = tsCur();
+  const nDa = X.da.reduce((a, g) => a + g.items.length, 0), same = JSON.stringify(w) === JSON.stringify(Object.fromEntries(X.tipps.filter(t => t.n).map(t => [t.id, t.n])));
+  return html`
+    <h2 class="k-title">Außerhalb der 0-Uhr-Show</h2>
+    <p class="lede">${esc(tx('extra_kopf'))}</p>
+    ${geldCard(w)}
+    <div class="k-acts"><button class="btn" type="button" id="k-vorschlag"${same ? ' disabled' : ''}>${icon('star')} ${same ? 'Vorschlag ist im Wagen' : 'Meinen Vorschlag laden'}</button><button class="btn line" type="button" id="k-leer"${wagenN(w) ? '' : ' disabled'}>Leeren</button></div>
+    <p class="small muted" style="margin-top:8px">${esc(X.wagen.text)}</p>
+
+    <h2 class="h2">Schon da <small>${plural(nDa, 'Posten', 'Posten')}, nichts mehr zu bezahlen</small></h2>
+    <p class="small muted">${esc(X.da_text)}</p>
+    ${X.da.map(g => html`<div class="cutgroup"><i class="dot"></i>${esc(g.name)}<span>${plural(g.items.reduce((a, i) => a + (i.qty || 1), 0), 'Stück', 'Stück')}</span></div>
+      ${g.hint ? `<p class="small muted" style="margin:-2px 0 6px">${esc(g.hint)}</p>` : ''}
+      <div class="tiles">${g.items.map(daTile)}</div>`)}
+
+    <h2 class="h2">Kauftipps <small>${plural(tips.length, 'Batterie', 'Batterien')}</small></h2>
+    <p class="small muted">${esc(tx('extra_tipps'))} Plus und Minus legen in den Wagen, oben rechnet die App mit.</p>
+    <div class="chipsrow" id="k-ts">${TS.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`)}</div>
+    <div class="tips">${sortTips(tips).map(t => tipCard(t, w))}</div>
+    <details class="fold" id="k-fold"${foldOpen ? ' open' : ''}><summary><span>Alle weiteren Kandidaten <small>${rest.length}</small></span>${icon('down')}</summary>
+      <p class="small muted">${esc(tx('extra_rest'))}</p><div class="tips">${sortTips(rest).map(t => tipCard(t, w))}</div></details>
+    <p class="muted small" style="margin-top:18px">${esc(tx('bilder'))} Stand ${esc(K.stand)}.</p>
+    <div class="pickbar cartbar" id="k-cart"${wagenN(w) ? '' : ' hidden'}>${cartBar(w)}</div>`;
+}
+
+function cartBar(w) {
+  const sum = wagenSum(w), rest = geld() - sum;
+  return `${icon('cart')}<span class="cart-t"><b>${plural(wagenN(w), 'Teil', 'Teile')} · ${eur(sum)}</b><small class="${rest < 0 ? 'neg' : ''}">${rest < 0 ? eur(-rest) + ' zu viel' : 'bleibt ' + eur(rest)}</small></span><button class="btn sm" type="button" id="k-cart-share">${icon('share')} Liste</button>`;
+}
+
+/** Nach Plus oder Minus nur die Zahlen nachziehen, damit die Liste nicht springt. */
+function syncCart(view) {
+  const w = wagen(), sum = wagenSum(w), g = geld(), rest = g - sum;
+  $$('.tip', view).forEach(el => {
+    const n = w[el.dataset.id] || 0;
+    el.classList.toggle('on', n > 0);
+    $('output', el).textContent = n;
+    $('[data-step="-1"]', el).disabled = !n;
+  });
+  const set = (id, t) => { const el = $(id, view); if (el) el.textContent = t; };
+  set('#g-wagen', eur(sum)); set('#g-rest', eur(rest));
+  const r = $('#g-rest', view); if (r) r.className = rest < 0 ? 'neg' : '';
+  const bar = $('#g-bar', view); if (bar) { bar.style.width = (g > 0 ? Math.min(100, Math.round(sum / g * 100)) : 0) + '%'; bar.parentNode.classList.toggle('warn', rest < 0); }
+  const cart = $('#k-cart', view); if (cart) { cart.hidden = !wagenN(w); cart.innerHTML = cartBar(w); }
+  const same = JSON.stringify(w) === JSON.stringify(Object.fromEntries(K.extra.tipps.filter(t => t.n).map(t => [t.id, t.n])));
+  const v = $('#k-vorschlag', view); if (v) { v.disabled = same; v.innerHTML = icon('star') + ' ' + (same ? 'Vorschlag ist im Wagen' : 'Meinen Vorschlag laden'); }
+  const l = $('#k-leer', view); if (l) l.disabled = !wagenN(w);
+}
+
+function cartText() {
+  const w = wagen(), by = {};
+  for (const [id, n] of Object.entries(w)) { const c = cById(id); (by[c.wo] = by[c.wo] || []).push([c, n]); }
+  const lines = ['Einkauf für den Abend, außerhalb der Show', ''];
+  for (const [wo, list] of Object.entries(by)) {
+    lines.push(wo + ':');
+    list.forEach(([c, n]) => lines.push('- ' + n + ' × ' + c.name + ', ' + eur(c.price * n) + ((c.tags || []).includes('kasse') ? ' (nur an der Kasse)' : '')));
+    lines.push('');
+  }
+  const sum = wagenSum(w);
+  lines.push('Zusammen: ' + eur(sum), 'Bleibt: ' + eur(geld() - sum));
+  return lines.join('\n');
 }
 
 /* ---------- Kosten ---------- */
@@ -131,12 +308,12 @@ function kosten() {
     <p class="small muted" style="margin-top:10px">Neu gekauft wird für ${eur(c.neukauf)}. ${esc(tx('kosten_schnur'))}</p>
 
     <h2 class="h2">Wert je Taste <small>in der Reihenfolge der Show</small></h2>
-    <div class="kvs">${c.tasten.map(t => `<div class="kv">${chip(t.ch)}<span class="kv-main"><b>${esc(t.platz)}</b><small>${esc(t.who)} · ${plural(t.n, 'Teil', 'Teile')}</small></span><span class="price">${eur(t.wert)}</span><span class="bar"><i style="width:${Math.round(t.wert / max * 100)}%"></i></span></div>`)}</div>
+    <div class="kvs">${c.tasten.map(t => { const col = (KEYCOL && KEYCOL[t.ch]) || []; return `<div class="kv"${col[0] ? ` style="--k:${col[0]}"` : ''}>${chip(t.ch)}<span class="kv-main"><b>${esc(t.platz)}</b><small>${esc(t.who)} · ${plural(t.n, 'Teil', 'Teile')}</small></span><span class="price">${eur(t.wert)}</span><span class="bar"><i style="width:${Math.round(t.wert / max * 100)}%"></i></span></div>`; })}</div>
     <p class="small muted" style="margin-top:10px">${esc(tx('kosten_rest'))}</p>
 
     <h2 class="h2">Schon da und in der Show <small>${plural(nHave, 'Posten', 'Posten')}</small></h2>
-    ${K.have.map(g => html`<div class="cutgroup">${esc(g.name)}</div>
-      <div class="list">${g.items.map(h => `<div class="row hv"><span class="qty">${h.qty} ×</span> ${esc(h.name)}${chips(h.keys)}</div>`)}</div>`)}
+    ${K.have.map(g => html`<div class="cutgroup"><i class="dot"></i>${esc(g.name)}</div>
+      <div class="buys">${g.items.map(h => `<div class="buy flat">${thumb(h)}<span class="buy-main"><b><span class="qty">${h.qty} ×</span> ${esc(h.name)}</b>${h.keys ? `<span class="buy-meta">${chips(h.keys)}</span>` : ''}</span></div>`)}</div>`)}
     <p class="muted small" style="margin-top:16px">Stand ${esc(K.stand)}, Fassung ${esc(K.fassung || '')}.</p>`;
 }
 
@@ -144,20 +321,19 @@ function kosten() {
 const RF = [['alle', 'Alle'], ['in', 'In der Show'], ['aus', 'Nicht dabei']];
 
 function rangRow(c) {
-  const tags = (c.tags || []).map(t => (K.marken && K.marken[t]) || t);
-  const meta = [eur(c.price), c.wo].concat(tags).filter(Boolean).join(' · ');
+  const meta = [eur(c.price), c.wo].filter(Boolean).join(' · ');
   const n = noteT(c).replace(' bis ', '–');
   const st = c.show
-    ? `<span class="rk-st"><span class="pill hot">in der Show</span>${chips(c.show.keys)}${c.show.qty > 1 ? `<small>${c.show.qty} Stück</small>` : ''}</span>`
-    : `<span class="rk-st"><span class="pill">nicht dabei</span>${c.grund ? `<small>${esc(c.grund)}</small>` : ''}</span>`;
+    ? `<span class="rk-st"><span class="pill hot">in der Show</span>${chips(c.show.keys)}${c.show.qty > 1 ? `<small>${c.show.qty} Stück</small>` : ''}${pills(c.tags)}</span>`
+    : `<span class="rk-st"><span class="pill">nicht dabei</span>${pills(c.tags)}${c.grund ? `<small>${esc(c.grund)}</small>` : ''}</span>`;
   const more = [
     c.note ? `<p>${esc(c.note)}</p>` : '',
-    c.facts ? `<p class="rk-facts">${esc(c.facts)}</p>` : '',
+    c.facts ? `<p class="rk-facts">${esc(c.facts)}${c.gpe ? ' · ' + de(c.gpe, 0) + ' g je ' + EURO : ''}</p>` : '',
     c.pc ? `<p><span class="muted">Notiz:</span> ${esc(c.pc)}</p>` : '',
     c.plus ? `<p><span class="muted">${esc(tx('plus'))}:</span> ${eur(c.plus)}</p>` : '',
     c.other ? `<p><span class="muted">Woanders:</span> ${c.other.map(o => eur(o[1]) + ' ' + esc(o[0])).join(', ')}</p>` : '',
   ].join('');
-  return `<details class="rk${c.show ? ' in' : ''}"><summary><span class="rk-n${n.length > 3 ? ' long' : ''}${n ? '' : ' none'}"${n ? ` aria-label="Note ${esc(n)}"` : ' aria-label="ohne Note"'}>${n ? esc(n) : '–'}</span><span class="rk-main"><b>${esc(c.name)}</b><small>${esc(meta)}</small>${st}</span>${icon('down')}</summary><div class="rk-more">${more}</div></details>`;
+  return `<details class="rk pic${c.show ? ' in' : ''}"><summary><span class="rk-n${n.length > 3 ? ' long' : ''}${n ? '' : ' none'}"${n ? ` aria-label="Note ${esc(n)}"` : ' aria-label="ohne Note"'}>${n ? esc(n) : '–'}</span>${thumb(c)}<span class="rk-main"><b>${esc(c.name)}</b><small>${esc(meta)}</small>${st}</span>${icon('down')}</summary><div class="rk-more">${more}</div></details>`;
 }
 
 function rang() {
@@ -182,7 +358,7 @@ export async function mount({ view, params, setTop }) {
     view.innerHTML = `<p class="note" style="margin-top:24px"><b>Noch nicht eingerichtet.</b> Dieser Bereich kommt mit einer späteren Version.</p>`;
     return null;
   }
-  if (!vault.has('kasse')) { K = null; lockView(view, setTop, again); return null; }
+  if (!vault.has('kasse')) { K = null; dropPics(); lockView(view, setTop, again); return null; }
   if (!K) {
     view.innerHTML = '<p class="muted" style="margin-top:24px">Wird geöffnet …</p>';
     try { K = await vault.openJson('kasse', await vault.fileOf('kasse')); }
@@ -191,34 +367,62 @@ export async function mount({ view, params, setTop }) {
       lockView(view, setTop, again, 'Das Passwort wurde geändert. Bitte neu eingeben.'); return null;
     }
   }
-  if (!K.kosten || !K.rang || !K.shops || !K.have) {   // noch die Daten der früheren Fassung im Zwischenspeicher
+  if (!K.kosten || !K.rang || !K.shops || !K.have || !K.extra) {   // noch die Daten einer früheren Fassung im Zwischenspeicher
     K = null; setTop({ title: 'Kasse', big: true });
     view.innerHTML = `<p class="note warn" style="margin-top:24px"><b>Die Kasse wird gerade erneuert.</b> Bitte die App einmal schließen und neu öffnen.</p>`;
     return null;
   }
-  const seg = SEGS.some(s => s[0] === params[0]) ? params[0] : ALT[params[0]] || 'einkauf';
+  const seg = SEGS.some(s => s[0] === params[0]) ? params[0] : ALT[params[0]] || 'show';
   setTop({ title: 'Kasse', big: true, right: `<button class="iconbtn" id="k-lock" aria-label="Sperren">${icon('open')}</button>` });
-  view.innerHTML = html`<div class="seg" role="tablist">${SEGS.map(([v, l, go]) => `<button role="tab" data-go="${go}" aria-selected="${seg === v}">${l}</button>`)}</div><div id="k-body"></div>`;
+  view.innerHTML = html`<div class="seg" role="tablist">${SEGS.map(([v, l, go]) => `<button role="tab" data-go="${go}" aria-selected="${seg === v}">${l}</button>`)}</div><div id="k-body" class="kasse"></div>`;
   const body = $('#k-body', view);
-  const render = () => { body.innerHTML = seg === 'kosten' ? kosten() : seg === 'rang' ? rang() : einkauf(); };
+  const render = () => { body.innerHTML = seg === 'kosten' ? kosten() : seg === 'rang' ? rang() : seg === 'abend' ? abendSeg() : showSeg(); };
   const keep = fn => { const y = view.scrollTop, wy = window.scrollY; fn(); view.scrollTop = y; if (window.scrollY !== wy) window.scrollTo(0, wy); };
+  let alive = true;
+  // Die Bilder kommen aus einer zweiten verschlüsselten Datei. Kurz darauf warten, sonst erst die Liste zeigen und die Bilder nachreichen.
+  if (!PIC) await Promise.race([loadPics(), new Promise(r => setTimeout(r, 350))]);
+  if (!body.isConnected) return null;             // inzwischen wurde ein anderer Bereich geöffnet
+  const hadPics = !!PIC;
   render();
+  if (!hadPics) loadPics().then(() => { if (alive && body.isConnected) keep(render); });
 
-  const onLock = () => { vault.lock(); K = null; again(); toast('Kasse ist gesperrt.'); };
+  const onLock = () => { vault.lock(); K = null; dropPics(); again(); toast('Kasse ist gesperrt.'); };
   $('#k-lock').addEventListener('click', onLock);
 
+  const share = async text => {
+    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Liste kopiert.'); } }
+    catch (x) { if (x && x.name !== 'AbortError') toast('Teilen geht hier nicht.'); }
+  };
   const onClick = async e => {
     const t = e.target;
     const go = t.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
     const cut = t.closest('[data-cut]'); if (cut) { done.set(cut.dataset.cut, !done.has(cut.dataset.cut)); keep(render); return; }
     const sh = t.closest('#k-shop button'); if (sh) { store.set('k.shop', sh.dataset.v); keep(render); return; }
     const rf = t.closest('#k-rf button'); if (rf) { store.set('k.rf', rf.dataset.v); keep(render); return; }
-    if (t.closest('#k-share')) {
-      const text = shopText(curShop());
-      try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Liste kopiert.'); } }
-      catch (x) { if (x && x.name !== 'AbortError') toast('Teilen geht hier nicht.'); }
+    const ts = t.closest('#k-ts button'); if (ts) { store.set('k.ts', ts.dataset.v); keep(render); return; }
+    const step = t.closest('[data-step]');
+    if (step) {
+      const id = step.closest('.tip').dataset.id, w = wagen(), n = Math.max(0, Math.min(9, (w[id] || 0) + Number(step.dataset.step)));
+      if (n) w[id] = n; else delete w[id];
+      store.set('k.wagen', w); syncCart(view); return;
     }
+    if (t.closest('#k-vorschlag')) { store.set('k.wagen', Object.fromEntries(K.extra.tipps.filter(x => x.n).map(x => [x.id, x.n]))); syncCart(view); toast('Mein Vorschlag liegt im Wagen.'); return; }
+    if (t.closest('#k-leer')) { store.set('k.wagen', {}); syncCart(view); return; }
+    if (t.closest('#k-geld-edit')) { geldEdit = !geldEdit; keep(render); if (geldEdit) { const inp = $('#k-geld-in', view); if (inp) { inp.focus(); inp.select(); } } return; }
+    if (t.closest('#k-geld-reset')) { store.del('k.geld'); geldEdit = false; keep(render); return; }
+    if (t.closest('#k-cart-share')) { share(cartText()); return; }
+    if (t.closest('#k-share')) share(shopText(curShop()));
   };
+  const onSubmit = e => {
+    if (e.target.id !== 'k-geld-form') return;
+    e.preventDefault();
+    const v = Number($('#k-geld-in', view).value.replace(/[^0-9,.]/g, '').replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.'));
+    if (!isFinite(v) || v < 0 || v > 99999) { toast('Bitte einen Betrag eintragen.'); return; }
+    store.set('k.geld', Math.round(v * 100) / 100); geldEdit = false; keep(render);
+  };
+  const onToggle = e => { if (e.target.id === 'k-fold') foldOpen = e.target.open; };
   view.addEventListener('click', onClick);
-  return () => { view.removeEventListener('click', onClick); };
+  view.addEventListener('submit', onSubmit);
+  view.addEventListener('toggle', onToggle, true);
+  return () => { alive = false; view.removeEventListener('click', onClick); view.removeEventListener('submit', onSubmit); view.removeEventListener('toggle', onToggle, true); };
 }

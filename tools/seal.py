@@ -5,9 +5,10 @@ Dieses Werkzeug enthält weder Inhalte noch Passwörter. Beides kommt von außen
   PP27_KASSE, PP27_TEAM   die beiden Passwörter (Umgebungsvariablen, landen in keiner Datei)
   --kasse  DATEI          JSON mit Einkauf, Budget und Auswahl
   --musik  DATEI          Tonspur mit Musik (mp3)
+  --bilder DATEI          Bilderpaket der Kasse (freiwillig), verschlossen mit dem Schlüssel der Kasse
   --state  DATEI          privater Schlüsselspeicher außerhalb des Repos
 
-Ergebnis im Repo: data/locks.json (Schlösser), data/kasse.bin, media/musik-*.bin.
+Ergebnis im Repo: data/locks.json (Schlösser), data/kasse.bin, data/bilder.bin, media/musik-*.bin.
 Verfahren: je Bereich ein zufälliger 256-Bit-Schlüssel (AES-GCM). Die Schlösser verpacken diese
 Schlüssel mit einem Schlüssel, der per PBKDF2-SHA256 aus dem Passwort entsteht. Das Kassen-Passwort
 öffnet beide Bereiche, das Team-Passwort nur die Tonspur. Die Bereichsschlüssel bleiben im privaten
@@ -36,6 +37,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kasse', required=True)
     ap.add_argument('--musik', required=True)
+    ap.add_argument('--bilder')
     ap.add_argument('--state', required=True)
     a = ap.parse_args()
     pw = {k: os.environ.get(v, '') for k, v in (('kasse', 'PP27_KASSE'), ('team', 'PP27_TEAM'))}
@@ -73,6 +75,12 @@ def main():
         {'salt': b64(salt), 'grants': {'kasse': wrap(kek['kasse'], key['kasse']), 'team': wrap(kek['kasse'], key['team'])}},
         {'salt': b64(salt), 'grants': {'team': wrap(kek['team'], key['team'])}},
     ], 'files': {'kasse': 'data/kasse.bin', 'musik': m['file']}}
+    # Bilder der Kasse: ein Paket, mit demselben Schlüssel wie die Kasse. Ohne --bilder bleibt ein vorhandenes Paket gültig.
+    if a.bilder:
+        with open(os.path.join(ROOT, 'data', 'bilder.bin'), 'wb') as f:
+            f.write(seal_bytes(key['kasse'], open(a.bilder, 'rb').read()))
+    if os.path.isfile(os.path.join(ROOT, 'data', 'bilder.bin')):
+        locks['files']['bilder'] = 'data/bilder.bin'
     json.dump(locks, open(os.path.join(ROOT, 'data', 'locks.json'), 'w'), separators=(',', ':'))
     os.makedirs(os.path.dirname(os.path.abspath(a.state)), exist_ok=True)
     json.dump(st, open(a.state, 'w'))

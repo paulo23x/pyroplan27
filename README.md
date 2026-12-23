@@ -15,7 +15,7 @@ Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildsc
 
 ## Geschützte Inhalte
 
-Dieses Projekt ist öffentlich. Einkauf, Budget und die Tonspur mit Musik liegen deshalb nur verschlüsselt hier (`data/kasse.bin`, `media/`): AES-256-GCM, der Schlüssel entsteht per PBKDF2 aus dem Passwort und wird erst auf dem Gerät gebildet. `data/locks.json` enthält die verpackten Schlüssel, keine Passwörter.
+Dieses Projekt ist öffentlich. Einkauf, Budget, die Bilder dazu und die Tonspur mit Musik liegen deshalb nur verschlüsselt hier (`data/kasse.bin`, `data/bilder.bin`, `media/`): AES-256-GCM, der Schlüssel entsteht per PBKDF2 aus dem Passwort und wird erst auf dem Gerät gebildet. `data/locks.json` enthält die verpackten Schlüssel, keine Passwörter.
 
 `tools/seal.py` verschließt die Inhalte. Klartext, Passwörter und Schlüssel liegen außerhalb des Projekts und gehören nie hinein.
 

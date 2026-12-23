@@ -6,7 +6,7 @@ import hashlib, json, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOP = ['index.html', 'manifest.webmanifest']
 DIRS = ['assets', 'data', 'icons', 'img', 'audio']
-HEAVY = ('audio/', 'img/', 'assets/vendor/')          # groß: wird nach dem Kern geladen
+HEAVY = ('audio/', 'img/', 'assets/vendor/', 'data/bilder.bin')          # groß: wird nach dem Kern geladen
 
 
 def files():
