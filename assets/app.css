@@ -290,6 +290,8 @@ img { max-width: 100%; display: block; }
 .choice button { min-height: 44px; font: 600 15.5px var(--f); color: var(--ink-2); border-right: 1.5px solid var(--line); padding: 0 6px; }
 .choice button:last-child { border-right: 0; }
 .choice button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+/* Kasse: fünf Reiter mit ungleich langen Namen. Spalten nach Inhalt, der Rest wird verteilt, damit kein Name umbricht. */
+#k-shop { grid-auto-columns: auto; }
 
 /* ---------- Wissen ---------- */
 .article { max-width: 40em; }

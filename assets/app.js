@@ -18,13 +18,20 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '2.0';
+export const VERSION = '2.1';
 
 /* Haken aus einem älteren Plan passen nicht zu den neuen Teilen und Längen: beim ersten Start mit diesem Plan einmal leeren. */
 const PLAN_REV = 'finale-1';
 if (store.get('planrev') !== PLAN_REV) {
   if (Object.keys(store.get('done', {})).length) store.set('done', {});
   store.set('planrev', PLAN_REV);
+}
+/* Version 2.1: Auf der Palette von Taste G stehen andere Teile mit anderen Längen. Nur deren Haken einmal leeren, alle anderen bleiben stehen. */
+const PLAN_REV_G = 'g-2';
+if (store.get('planrev.g') !== PLAN_REV_G) {
+  const d = store.get('done', {}), weg = Object.keys(d).filter(id => id.startsWith('G:') || id.startsWith('cut:G-P-'));
+  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
+  store.set('planrev.g', PLAN_REV_G);
 }
 
 const top = $('#top'), view = $('#view'), tabs = $('#tabs');

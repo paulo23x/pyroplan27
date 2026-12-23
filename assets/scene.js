@@ -82,6 +82,7 @@ const PACK = {
   'Scorpio': ['#3b2a6e', '#16102e', '#f2c14a'], 'Flash': ['#f0f0f2', '#b9bcc4', '#15171c'], 'Kilo One': ['#2b2d31', '#0e0f11', '#ff7a1a'],
   'Solar Flare': ['#e8791a', '#7a2f08', '#fff3c8'], 'Untamed Warrior': ['#5b1f1a', '#210b09', '#f0c36a'], 'Nebula': ['#3a2a8c', '#120c3a', '#bfe6ff'],
   'Brokat-Pastell': ['#e7b8c8', '#a8798c', '#3a1f2a'], 'Fingerspitzengefühl': ['#1f6f6a', '#0a2c2a', '#eaf7d0'],
+  'Pyroshow 2000': ['#16222c', '#05090d', '#5fd4f2'],
 };
 const packOf = it => PACK[it.short] || ['#6f6250', '#3b3328', '#ffffff'];
 
