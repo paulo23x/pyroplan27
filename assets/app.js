@@ -18,7 +18,14 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '1.0';
+export const VERSION = '2.0';
+
+/* Haken aus einem älteren Plan passen nicht zu den neuen Teilen und Längen: beim ersten Start mit diesem Plan einmal leeren. */
+const PLAN_REV = 'finale-1';
+if (store.get('planrev') !== PLAN_REV) {
+  if (Object.keys(store.get('done', {})).length) store.set('done', {});
+  store.set('planrev', PLAN_REV);
+}
 
 const top = $('#top'), view = $('#view'), tabs = $('#tabs');
 let cleanup = null, token = 0;

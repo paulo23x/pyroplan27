@@ -1,6 +1,6 @@
 # Pyroplan 27
 
-Web-App für ein Bauteam: Aufbauplan eines Feuerwerks mit 3D-Ansicht je Station, Zündschnur-Längen, Visco-Rechner, Zuschnittliste, Tipps und einem Countdown für die Show. Läuft auf dem Handy und nach dem ersten Öffnen ohne Netz.
+Web-App für ein Bauteam: Aufbauplan eines Feuerwerks mit 3D-Ansicht je Palette, Zündschnur-Längen, Visco-Rechner, Zuschnittliste, Tipps und einem Countdown für die Show. Läuft auf dem Handy und nach dem ersten Öffnen ohne Netz.
 
 Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
 
@@ -8,7 +8,7 @@ Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildsc
 
 - `index.html`, `assets/app.js`: Rahmen mit den fünf Bereichen Aufbau, Material, Show, Wissen, Kasse.
 - `assets/views/`: je Bereich eine Ansicht. `assets/scene.js` zeichnet die 3D-Bilder (three.js liegt in `assets/vendor/`).
-- `data/plan.json`: der Plan (Stationen, Teile, Zündleitungen, Zeiten). Erzeugt von `tools/build_data.py`.
+- `data/plan.json`: der Plan (Paletten, Teile, Zündleitungen, Zeiten). Erzeugt von `tools/build_data.py`.
 - `img/teile/`: Bilder der Teile, aus den 3D-Modellen gerechnet.
 - `audio/`: Tonspur mit Ansagen und Countdown.
 - `sw.js`: Offline-Speicher. Erzeugt von `tools/build_sw.py`.

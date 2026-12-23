@@ -1,10 +1,13 @@
 // Wissen: Handgriffe und Regeln, kurz erklärt. Jedes Thema ist eine eigene Seite.
-import { P, viBurn, rate } from '../data.js';
-import { html, de, done, plural } from '../lib.js';
+import { P, viBurn, rate, tiltTxt } from '../data.js';
+import { html, esc, de, done, plural } from '../lib.js';
 import { icon } from '../icons.js';
 
 const key = id => `<span class="key sm" style="--k:${P.KEY[id].col};--ki:${P.KEY[id].ink}">${id}</span>`;
 const fz = (cls, t) => `<span class="fz ${cls}">${t}</span>`;
+/** „A, B und C“ */
+const andList = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1] : a.join(''));
+const ids = () => P.keys.map(k => k.id).sort();
 
 /* ---------- Zeichnungen ---------- */
 const dim = (x0, x1, y, t, up) => `<path class="d" d="M${x0} ${y - 4}v8M${x1} ${y - 4}v8M${x0} ${y}H${x1}"/><text x="${(x0 + x1) / 2}" y="${up ? y - 6 : y + 14}" text-anchor="middle">${t}</text>`;
@@ -58,25 +61,26 @@ const DAY = [
   ['Zu Hause', 'ein paar Tage vorher', [
     ['Visco prüfen und zuschneiden', 'Ein Probestück abbrennen und im Visco-Rechner eintragen. Dann alle Stücke nach der Zuschnittliste schneiden und beschriften.', '#/material/rechner', 'Zum Visco-Rechner'],
     ['Fächer bauen', 'Einzelschüsse und Römische Lichter auf ihre Brettchen setzen, Zündschnüre nach einer Seite.', '#/wissen/faecher', 'So geht ein Fächer'],
+    ['Bodennester vorbauen', 'Je Nest ein Brett mit allen Teilen, die an derselben Stelle stehen, samt Visco-Kette. Jedes Brett mit Taste und Nummer beschriften.', '#/wissen/reihen', 'Bodenreihen und Nester'],
+    ['Rohrbretter und Keile zuschneiden', 'Acht Rohrbretter mit Stützleiste und die Holzkeile für die gekippten Batterien. Längen und Winkel stehen im Material.', '#/material', 'Zur Liste'],
     ['Zündanlage testen', 'Draußen mit einem Talon: Zündet er sicher, welcher Knopf schaltet welchen Ausgang, reicht der Funk?', '#/wissen/anlage', 'Was zu prüfen ist'],
     ['Alles packen', 'Material nach der Packliste: Schnüre, Bretter, Folie, Klebeband, Werkzeug, Wasser.', '#/material', 'Zur Packliste'],
   ]],
   ['Vor Ort', 'bei Tageslicht', [
-    ['Linie und Platzmitte markieren', 'Von der Platzmitte nach hinten 8 m und 11 m abmessen, dort je 3 m nach links und rechts. Nach vorn 7,5 m und 9 m für die Bodenreihen.', '#/plan', 'Maße auf der Platzkarte'],
-    ['Paletten hinlegen, Batterien stellen', 'Lange Seite parallel zur Linie. Kartons nach Plan stellen und gegen Umkippen sichern.', '#/wissen/batterien', 'Batterien sichern'],
-    ['Rohrbretter bestücken', 'Mitte 1,20 m vor der Palettenmitte. Rohre, Fächer, Bengalfeuer und Strobes in der Reihenfolge der Liste, alles festbinden.', '#/wissen/rohre', 'Rohre befestigen'],
-    ['Bodenreihen E und F', 'Stränge auf die Linien kleben und die fünf Stationen stellen. Fontänen und Fächer gegen Umfallen sichern.', '#/wissen/reihen', 'Bodenreihen und Galgen'],
-    ['Galgen aufstellen', 'Rechts neben Reihe E aufstellen und abspannen, Knallkette und Kanonenschlag aufhängen.', '#/wissen/reihen', 'Bodenreihen und Galgen'],
-    ['Visco und Tapematch verbinden', 'Station für Station nach den Bauschritten. Etiketten mit dem Bild vergleichen.', '#/wissen/verbinden', 'So hält die Verbindung'],
-    ['Module und Leitungen legen', 'Module auf kleine Bretter stellen, Anlage aus. Leitungen von den Verteilern zu den Modulen legen, noch nichts einstecken.'],
-    ['Abdecken', 'Alufolie über alle Stränge, Sammler, Visco-Stücke und Zündschnüre. Rohröffnungen und Fontänen bleiben frei.', '#/wissen/wetter', 'Abdecken und Wetter'],
+    ['Reihe einmessen', 'Erst prüfen: vom rechten Flügel E bis zum ersten Busch am Waldrand mindestens 50 m, sonst die ganze Reihe zur Dorfseite schieben. Dann von der Mittellinie aus die Mitte der Reihe und die acht Plätze markieren.', '#/plan', 'Maße unter der Platzkarte'],
+    ['Paletten hinlegen, Batterien stellen', 'Lange Seite parallel zur Mittellinie. Kartons nach Plan stellen und gegen Umkippen sichern, gekippte auf ihren Keil.', '#/wissen/batterien', 'Batterien sichern und kippen'],
+    ['Rohrbretter bestücken', 'Mitte 90 cm vor der Palettenmitte. Rohre und Fächer in der Reihenfolge der Liste, alles festbinden.', '#/wissen/rohre', 'Rohre befestigen'],
+    ['Bodennester stellen', 'Die Bodenlinie liegt 1,40 m vor der Palettenmitte. Nester an ihre Plätze stellen und mit dem Querstrang verbinden. Alles steht auf Brett oder Blech.', '#/wissen/reihen', 'Bodenreihen und Nester'],
+    ['Visco und Tapematch verbinden', 'Palette für Palette nach den Bauschritten. Etiketten mit dem Bild vergleichen.', '#/wissen/verbinden', 'So hält die Verbindung'],
+    ['Module und Leitungen legen', 'Module auf kleine Bretter stellen, Anlage aus. Leitungen von den Verteilern zu den Modulen legen, noch nichts einstecken.', '#/wissen/anlage', 'Wo die Module stehen'],
+    ['Abdecken', 'Alufolie über alle Stränge, Sammler, Visco-Stücke und Zündschnüre. Rohröffnungen und Fontänen bleiben frei. In der Bodenreihe alles, was später drankommt, bis auf die Öffnung abdecken.', '#/wissen/wetter', 'Abdecken und Wetter'],
   ]],
   ['Zum Schluss', 'wenn alles steht', [
     ['Talons setzen', 'Anlage aus, Sender weg vom Feld. Anzündstücke unter die Stränge kleben, Talons aufklemmen, zuletzt die Leitungen in die Module stecken. Danach geht niemand mehr ins Feld.', '#/wissen/sicherheit', 'Sicherheit am Platz'],
     ['Kurz vor 0 Uhr', 'Module einschalten, Ohrhörer rein, Musik bereit. Den Rest zählt die App herunter.', '#/show', 'Zum Countdown'],
   ]],
 ];
-const dayIds = () => DAY.flatMap((g, gi) => g[2].map((s, i) => `day:${gi}.${i}`));
+const dayIds = () => DAY.flatMap((g, gi) => g[2].map((s, i) => `day2:${gi}.${i}`));    // „day2“: neue Liste, alte Haken zählen nicht mehr
 
 /* ---------- Themen ---------- */
 const TOPICS = [
@@ -85,8 +89,8 @@ const TOPICS = [
   ['verbinden', 'Visco und Tapematch verbinden', () => 'Überlappung, Klebestelle, kurze Stücke'],
   ['faecher', 'Fächer bauen', () => `${P.mat.fans + P.mat.rfans} Fächer auf Brettchen`],
   ['rohre', 'Bujny und Rohre befestigen', () => `${P.mat.bujny} Rohre auf ${P.keys.reduce((s, k) => s + (k.racks || []).length, 0)} Rohrbrettern`],
-  ['batterien', 'Batterien sichern', () => 'Stand, Richtung, Zündschnur'],
-  ['reihen', 'Bodenreihen und Galgen', () => 'Stränge am Boden, Stationen, Abspannung'],
+  ['batterien', 'Batterien sichern und kippen', () => 'Stand, Richtung, Keil, Zündschnur'],
+  ['reihen', 'Bodenreihen und Nester', () => `${P.mat.nests} Nester, zu Hause vorgebaut`],
   ['wetter', 'Abdecken und Wetter', () => 'Alufolie, Funkenflug, Nässe, Wind'],
   ['anlage', 'Zündanlage testen', () => 'Belegung der Knöpfe und Ausgänge'],
   ['sicherheit', 'Sicherheit am Platz', () => 'Regeln, die für alle gelten'],
@@ -94,15 +98,17 @@ const TOPICS = [
 
 const ART = {
   legende: () => html`
-    <p class="lede">Der Plan nutzt überall dieselben Farben und Wörter. Wer diese Seite kennt, kann jede Station lesen.</p>
+    <p class="lede">Der Plan nutzt überall dieselben Farben und Wörter. Wer diese Seite kennt, kann jede Palette lesen.</p>
     <h2>Richtungen</h2>
-    <p><b>Links und rechts gelten immer vom Publikum aus.</b> Vorn heißt zum Publikum hin, hinten heißt hinter der Linie mit dem Fangnetz. Alle Maße gehen von der Platzmitte auf dieser Linie aus.</p>
+    <p><b>Links und rechts gelten immer vom Publikum aus.</b> Vorn heißt zum Publikum hin, hinten heißt vom Publikum weg.</p>
+    <p>Quer wird von der Mitte der Reihe gemessen, das ist die Linie durch die Paletten D und H. Sie liegt ${de(P.site.mu, 1)} m links neben der Längsachse des Platzes (Tor zu Tor). Längs wird von der Mittellinie des Platzes gemessen. Die Reihe steht auf der Hälfte, die vom Publikum weg liegt.</p>
     <h2>Tasten</h2>
-    <p>Jede Station hat einen Buchstaben, eine Farbe und einen Knopf am Sender.</p>
-    <div class="list">${P.order.map(id => { const k = P.KEY[id]; return `<a class="row" href="#/plan/${id}">${key(id).replace('key sm', 'key')}<span class="row-main"><span class="row-title">${k.title}</span><span class="row-meta">${k.side}</span></span><span class="row-end">Sender ${k.sender} · Knopf ${k.knopf}</span></a>`; })}</div>
+    <p>Jede Taste hat einen Buchstaben, eine Farbe und einen Knopf am Sender. Zu jeder Taste gehört eine Einheit: eine Palette, 90 cm davor ein Rohrbrett und 1,40 m davor die Bodenreihe mit ihren Nestern.</p>
+    <div class="list">${P.order.map(id => { const k = P.KEY[id]; return `<a class="row" href="#/plan/${id}">${key(id).replace('key sm', 'key')}<span class="row-main"><span class="row-title">${k.title}</span><span class="row-meta">${k.side}</span></span><span class="row-end">${esc(k.who)} · Knopf ${k.knopf}</span></a>`; })}</div>
+    <p class="small muted" style="margin-top:8px">Die Liste steht in der Reihenfolge, in der gedrückt wird. Auf den Flügeln A und E steht nur F2.</p>
     <h2>Schnüre</h2>
     <div class="defs">
-      <div>${fz('vi', 'Visco')}<p>Grüne Zündschnur, brennt langsam und gleichmäßig: ${de(rate(), 2)} s je Zentimeter. Jedes Stück ist eine Pause im Ablauf.</p></div>
+      <div>${fz('vi', 'Visco')}<p>Im Plan immer rot gezeichnet, die Schnur selbst ist grün. Sie brennt langsam und gleichmäßig: ${de(rate(), 2)} s je Zentimeter. Jedes Stück ist eine Pause im Ablauf.</p></div>
       <div>${fz('tm', 'Tapematch')}<p>Flaches Band, brennt in einem Wimpernschlag durch. Es verteilt das Feuer ohne Verzögerung.</p></div>
       <div>${fz('ta', 'Talon')}<p>Der elektrische Anzünder der Zündanlage. Einer je Taste, er sitzt am Verteiler.</p></div>
     </div>
@@ -111,19 +117,23 @@ const ART = {
     <dl class="gloss">
       <dt>D·P·3</dt><dd>Taste D, Palette, drittes Visco der Kette</dd>
       <dt>D·R·2</dt><dd>Taste D, Rohrbrett, zweites Visco</dd>
-      <dt>F2·4</dt><dd>Reihe F, Station 2, viertes Visco</dd>
-      <dt>EG·1</dt><dd>Reihe E, Galgen, erstes Visco</dd>
+      <dt>B·N3·2</dt><dd>Taste B, Nest 3, zweites Visco</dd>
+      <dt>G·N·4</dt><dd>Taste G, Bodenreihe mit einer Kette für alle Nester, viertes Visco</dd>
     </dl>
     <h2>Begriffe</h2>
     <dl class="gloss">
+      <dt>Einheit</dt><dd>Alles, was an einer Taste hängt: Palette, Rohrbrett und Bodenreihe</dd>
       <dt>Verteiler</dt><dd>Die Ecke der Palette, an der der Talon sitzt und alle Stränge starten</dd>
       <dt>Strang</dt><dd>Ein langes Tapematch, das vom Verteiler an den Teilen entlangläuft</dd>
+      <dt>Querstrang</dt><dd>Der Strang an der Bodenlinie, an dem die Nester hängen</dd>
       <dt>Kette</dt><dd>Visco und Tapematch im Wechsel: Jedes Visco verzögert alles, was danach kommt</dd>
       <dt>Sammler</dt><dd>Kurzes Tapematch hinter einem Visco, das mehrere Teile gleichzeitig zündet</dd>
       <dt>Querband</dt><dd>Kurzes Tapematch quer über die Zündschnüre eines Fächers</dd>
       <dt>Anzündstück</dt><dd>5 cm Visco unter dem Anfang eines Strangs, darauf klemmt der Talon</dd>
-      <dt>Station</dt><dd>Eine Palette mit Rohrbrett oder eine Gruppe in der Bodenreihe</dd>
-      <dt>Rohrbrett</dt><dd>Brett vor der Palette für Rohre, Fächer, Bengalfeuer und Strobes</dd>
+      <dt>Rohrbrett</dt><dd>Brett 90 cm vor der Palettenmitte, nur für Rohre und Fächer</dd>
+      <dt>Bodenreihe</dt><dd>Die Linie 1,40 m vor der Palettenmitte, an der die Nester stehen</dd>
+      <dt>Nest</dt><dd>Ein Brett mit allen Bodenteilen, die an derselben Stelle stehen</dd>
+      <dt>Keil</dt><dd>Holzkeil unter einer Batterie, die schräg zur Seite schießt</dd>
       <dt>Bujny</dt><dd>Einzelschuss im Rohr: ein Schuss, ein Effekt</dd>
       <dt>Modul</dt><dd>Der Empfänger der Zündanlage im Feld, mit Ausgängen für die Talons</dd>
     </dl>`,
@@ -171,7 +181,7 @@ const ART = {
     <h2>Aufstellen</h2>
     <ul class="dot">
       <li>Der Fächer öffnet sich quer zum Publikum, nicht auf das Publikum zu.</li>
-      <li>Auf dem Rohrbrett festschrauben oder festbinden. In der Bodenreihe mit zwei Heringen oder einem Brett sichern.</li>
+      <li>Alle Fächer stehen auf den Rohrbrettern. Dort festschrauben oder festbinden.</li>
       <li>Kein Rohr darf wackeln. Der Rückstoß drückt nach unten und zur Seite.</li>
     </ul>
     <p class="small muted">Die Maße der Brettchen sind ein Vorschlag. Maßgeblich ist, was sicher steht.</p>`,
@@ -180,21 +190,28 @@ const ART = {
     <p class="lede">Einzelne Rohre sind schmal und hoch. Ohne Halt kippen sie beim Schuss oder schon vorher im Wind. Im Plan stehen ${P.mat.bujny} Bujny auf den Rohrbrettern.</p>
     ${fig('rohrbrett', 'Von der Seite gesehen. Die Zündschnur zeigt nach hinten zur Palette, dort läuft der Strang.')}
     <ol class="do">
-      <li>Rohrbrett 1,20 m vor die Palettenmitte legen, die Stützleiste auf der Seite zur Palette.</li>
+      <li>Rohrbrett 90 cm vor die Palettenmitte legen, mittig vor die Palette, die Stützleiste auf der Seite zur Palette.</li>
       <li>Rohre in der Reihenfolge der Liste aufstellen, vom Rand aus, der in den Bauschritten steht.</li>
       <li>Jedes Rohr zweimal an der Stützleiste festbinden: unten und im oberen Drittel. Kabelbinder oder Gewebeband.</li>
       <li>Zündschnüre nach hinten drehen.</li>
       <li>Das Brett mit zwei Heringen oder Steinen gegen Verrutschen sichern.</li>
     </ol>
-    <h2>Bengalfeuer und Strobes</h2>
-    <p>Sie stehen mit auf dem Brett und brennen lange. Mit einem Streifen Gewebeband am Fuß festkleben und so viel Abstand zu den Schnüren lassen, wie das Brett hergibt. Alles in ihrer Nähe wird abgedeckt.</p>
+    <h2>Nur Rohre und Fächer</h2>
+    <p>Auf dem Rohrbrett stehen nur Rohre und Fächer. Bengalfeuer, Fontänen und Strobes stehen 50 cm weiter vorn in der <a href="#/wissen/reihen">Bodenreihe</a>.</p>
     <div class="note warn"><b>Nie über eine Rohröffnung beugen.</b> Auch nicht beim Festbinden und nicht beim Abdecken.</div>
-    <p class="small muted">Zusammen sind es ${de(P.mat.rack_m, 1)} m Rohrbrett. Die Länge je Station steht in den Bauschritten.</p>`,
+    <h2>Längen</h2>
+    <div class="kitlist">${ids().map(id => { const k = P.KEY[id]; return `<div><span>${key(id)}${esc(k.side)}</span><span><b>${de(k.rackLen, 2)} m</b></span></div>`; })}</div>
+    <p class="small muted" style="margin-top:6px">Zusammen sind es ${de(P.mat.rack_m, 1)} m Rohrbrett, 14 cm tief.</p>`,
 
-  batterien: () => html`
+  batterien: () => {
+    const wedge = k => k.items.filter(i => i.tilt && i.kind === 'box'), lean = P.items.filter(i => i.tilt && i.kind !== 'box');
+    const nWedge = P.keys.reduce((s, k) => s + wedge(k).length, 0);
+    const rows = n => P.keys.filter(k => k.nrows === n).map(k => k.id).sort();
+    const lines = its => { const m = new Map(); its.forEach(i => { if (!m.has(i.short)) m.set(i.short, []); m.get(i.short).push(i); }); return Array.from(m, ([n, l]) => `${esc(n)}: ${l.slice().sort((a, b) => a.tilt - b.tilt).map(tiltTxt).join(', ')}`); };
+    return html`
     <p class="lede">Eine Batterie, die umfällt, schießt waagerecht. Deshalb wird jede gesichert, auch die schweren.</p>
     <ol class="do">
-      <li>Kartons dicht an dicht stellen, in der Reihenfolge der Bauschritte.</li>
+      <li>Kartons in der Reihenfolge der Bauschritte stellen, vom Rand mit dem Verteiler aus.${rows(3).length || rows(2).length ? ` ${[rows(3).length ? 'Palette ' + andList(rows(3)) + (rows(3).length > 1 ? ' haben' : ' hat') + ' drei Reihen' : '', rows(2).length ? andList(rows(2)) + (rows(2).length > 1 ? ' haben' : ' hat') + ' zwei' : ''].filter(Boolean).join(', ')}, alle anderen eine.` : ''}</li>
       <li>Die orange Kante im Bild zeigt die Seite mit der Zündschnur. Vordere Reihe mit der Zündschnur nach vorn, hintere Reihe nach hinten.</li>
       <li>Gewebeband einmal rund um die ganze Gruppe ziehen. Bei hohen, schmalen Kartons zusätzlich einen Spanngurt um Kartons und Palette.</li>
       <li>Die Schutzkappe über der Zündschnur bleibt drauf, bis verbunden wird.</li>
@@ -202,38 +219,58 @@ const ART = {
     <h2>Richtung</h2>
     <ul class="dot">
       <li>Fächerbatterien so drehen, dass sich der Fächer quer zum Publikum öffnet. Auf dem Karton steht meist, wo vorn ist.</li>
-      <li>Schräg schießende Batterien nie zum Publikum und nie zu einer Nachbarpalette neigen.</li>
+      <li>Auf den Flügeln A und E steht nur F2.</li>
     </ul>
+    <h2>Gekippte Batterien</h2>
+    <p>${nWedge} Batterien stehen schräg auf einem Holzkeil. So entstehen am Himmel X, V und Fächer. Dafür gelten feste Regeln:</p>
+    <ul class="dot">
+      <li>Gekippt wird nur F2, höchstens 30°.</li>
+      <li>Immer nur zur Seite, also nach links oder rechts. Nie zum Publikum und nie nach hinten.</li>
+      <li>Holzkeil unterschrauben, Batterie auf den Keil, links und rechts eine Latte dagegen schrauben, Spanngurt oder Gewebeband darüber.</li>
+      <li>Vorher von Hand kräftig rütteln. Es darf nichts wandern.</li>
+    </ul>
+    <div class="note warn">Die Gebrauchsanleitungen verlangen senkrechten Stand. Wer kippt, weicht davon ab und verantwortet das als Erlaubnisinhaber. Ohne Keile bleiben alle Zeiten gleich, dann fehlen nur X, V und Fächer.</div>
+    <div class="kitlist" style="margin-top:14px">${ids().filter(id => wedge(P.KEY[id]).length).map(id => { const k = P.KEY[id]; return `<div><span>${key(id)}${esc(k.side)}</span><span>${plural(wedge(k).length, 'Keil', 'Keile')}</span><span class="kl-sub">${lines(wedge(k)).join('<br>')}</span></div>`; })}</div>
+    <p class="small muted" style="margin-top:6px">Links und rechts vom Publikum aus gesehen.${lean.length ? ` Dazu stehen ${lean.length} kleine Silber-Fontänen bei ${andList(Array.from(new Set(lean.map(i => i.ch))).sort())} im Dreierstrauß: eine gerade, zwei um 25° nach außen geneigt.` : ''}</p>
     <h2>Oben bleibt frei</h2>
-    <p>Die Oberseite wird nicht überklebt. Die Alufolie gehört nur über die Schnüre. Gegen Nässe darf dünne Folie locker über die Batterie, mehr nicht.</p>`,
+    <p>Die Oberseite wird nicht überklebt. Die Alufolie gehört nur über die Schnüre. Gegen Nässe darf dünne Folie locker über die Batterie, mehr nicht.</p>`;
+  },
 
   reihen: () => {
-    const G = P.gallows;
+    const artA = P.keys.filter(k => k.art === 'A').map(k => k.id).sort(), artB = P.keys.filter(k => k.art === 'B').map(k => k.id).sort();
+    const big = Array.from(new Set(P.items.filter(i => /XXL/.test(i.short)).map(i => i.ch))).sort();
+    const most = P.keys.slice().sort((a, b) => (b.nests || []).length - (a.nests || []).length)[0];
     return html`
-    <p class="lede">Die Reihen E und F stehen ohne Palette auf dem Platz. Der Strang liegt auf einer Linie, die Teile stehen in fünf Stationen daran.</p>
-    <h2>Strang am Boden</h2>
-    <ul class="dot">
-      <li>Linie mit einer Schnur spannen und das Tapematch daran entlanglegen.</li>
-      <li>Auf Rasen alle 50 cm mit einem Hering oder einem Stein festhalten. Auf Pflaster mit Gewebeband ankleben.</li>
-      <li>Der Talon sitzt 30 cm links der Platzmitte. Von dort läuft ein Arm nach links und einer nach rechts.</li>
-    </ul>
-    <h2>Stationen</h2>
-    <ul class="dot">
-      <li>Was sofort zündet, steht direkt am Strang.</li>
-      <li>Alles Spätere hängt an einer kurzen Kette, die im rechten Winkel vom Strang wegläuft.</li>
-      <li>Fontänen und Batterien auf ein Brett kleben oder mit Heringen sichern. Nasser Rasen gibt nach.</li>
-    </ul>
-    <h2>Galgen</h2>
-    <p>Er steht rechts neben Reihe E, von ${de(G.x0, 1)} m bis ${de(G.x1, 1)} m rechts der Platzmitte, und ist ${de(G.h, 1)} m hoch.</p>
+    <p class="lede">Vor jeder Palette liegt eine Bodenreihe: 1,40 m vor der Palettenmitte, also 50 cm vor dem Rohrbrett. Dort stehen Bengalfeuer, Fontänen, Strobes und einige kleine Batterien in Nestern. Im Plan sind es ${P.mat.nests} Nester.</p>
+    <h2>Was ein Nest ist</h2>
+    <p>Ein Nest ist ein Brett oder eine Latte mit allen Teilen, die an derselben Stelle stehen. Was in welches Nest gehört, steht in den Bauschritten jeder Palette. Die Größe der Bretter steht im <a href="#/material">Material</a>.</p>
+    <h2>Zu Hause vorbauen</h2>
     <ol class="do">
-      <li>Zwei Pfosten einschlagen und die Querlatte auflegen.</li>
-      <li>Mit vier Leinen und Heringen abspannen.</li>
-      <li>Knallkette bei ${de(G.kette, 1)} m aufhängen. Das untere Ende hängt etwa ${Math.round(G.kb * 100)} cm über dem Boden.</li>
-      <li>Kanonenschlag bei ${de(G.kan, 1)} m in ${de(G.kan_h, 1)} m Höhe aufhängen.</li>
-      <li>Der Strang läuft am Pfosten hoch. Mit Klebeband am Holz festmachen.</li>
+      <li>Brett zuschneiden und mit Taste und Nummer beschriften, zum Beispiel B3.</li>
+      <li>Die Teile des Nests so aufkleben oder festschrauben, wie sie in den Bauschritten stehen. Nichts darf wackeln.</li>
+      <li>Die Visco-Kette des Nests gleich mit aufbauen und jedes Stück beschriften.</li>
+      <li>Fertige Nester trocken lagern und so transportieren, dass nichts verrutscht.</li>
     </ol>
-    <div class="note">Unter hängenden Teilen liegt nichts, was brennen kann. Sie schwingen frei und dürfen nichts berühren.</div>
-    <a class="btn line" href="#/plan/E">Reihe E im Bild</a>`;
+    <h2>Auf dem Platz</h2>
+    <ol class="do">
+      <li>Bodenlinie mit einer Schnur spannen: 1,40 m vor der Palettenmitte, parallel zur Mittellinie.</li>
+      <li>Nester an ihre Plätze stellen. Die hintere Kante der Bretter liegt an der Bodenlinie.</li>
+      <li>Den Strang vom Rohrbrett nach vorn zur Bodenlinie legen, dann den Querstrang an der Linie entlang.</li>
+      <li>Jedes Nest mit einem Streifen Tapematch an den Querstrang hängen, so wie es in den Bauschritten steht.</li>
+      <li>Bretter und Strang mit Erdnägeln oder Heringen sichern.</li>
+    </ol>
+    <h2>Zwei Arten</h2>
+    <ul class="dot">
+      ${artA.length ? `<li><b>${andList(artA)}:</b> Jedes Nest hat seine eigene Kette. Sie beginnt am Querstrang.</li>` : ''}
+      ${artB.length ? `<li><b>${andList(artB)}:</b> Eine Kette für die ganze Bodenreihe. Nach jedem Visco-Stück läuft ein Sammler quer über alle Nester, in denen diese Stufe steht.</li>` : ''}
+    </ul>
+    <h2>Funken fernhalten</h2>
+    <ul class="dot">
+      <li>Alle Bodenteile stehen auf Brett oder Blech, nie direkt auf dem Rasen.</li>
+      <li>Alles, was später drankommt, bis auf die Öffnung mit Alufolie abdecken, auch die Schnüre daneben. Sonst zünden die Funken der großen Fontänen zu früh.</li>
+      ${big.length ? `<li>Die großen Fontänen (XXL-Vulkan, bei ${andList(big)}) stehen mindestens 1,2 m von jedem Nest weg, das nach ihnen brennt.</li>` : ''}
+    </ul>
+    <a class="btn line" href="#/plan/${most.id}">${most.title} im Bild</a>`;
   },
 
   wetter: () => html`
@@ -243,8 +280,9 @@ const ART = {
       <li>Alufolie über alle Stränge, Sammler, Visco-Stücke und Zündschnüre legen.</li>
       <li>Ränder andrücken oder mit Klebeband fassen, damit der Wind nichts anhebt.</li>
       <li>Rohröffnungen, Fächer und Fontänen bleiben frei.</li>
+      <li>In der Bodenreihe alles, was später drankommt, bis auf die Öffnung abdecken.</li>
     </ol>
-    <div class="note warn"><b>Besonders gründlich:</b> Reihe F liegt 1,5 m hinter Reihe E, deren Fontänen und Bengalfeuer gut zwei Minuten direkt davor brennen. Auch die Paletten D, G und H stehen lange neben brennenden Batterien.</div>
+    <div class="note warn"><b>Besonders gründlich in den Bodenreihen:</b> Dort brennen Fontänen und Bengalfeuer lange direkt neben Nestern, die erst später drankommen. Die großen Fontänen (XXL-Vulkan) stehen mindestens 1,2 m von jedem Nest weg, das nach ihnen brennt.</div>
     <h2>Nässe</h2>
     <ul class="dot">
       <li>Visco verträgt Feuchtigkeit. Tapematch, Klebestellen und Kartons nicht.</li>
@@ -257,27 +295,36 @@ const ART = {
     <h2>Kälte</h2>
     <p>Batterien in Modulen und Sendern werden in der Kälte schwach. Frische einsetzen und Ersatz mitnehmen.</p>`,
 
-  anlage: () => html`
+  anlage: () => {
+    const who = s => (P.keys.find(k => k.sender === s) || {}).who || '';
+    const byOut = m => m.chs.slice().sort((a, b) => P.KEY[a].out - P.KEY[b].out);
+    const pairs = P.order.map(id => P.KEY[id]).filter((k, i, a) => a.findIndex(o => o.press === k.press) === i)
+      .map(k => P.keys.filter(o => o.press === k.press).map(o => o.id).sort()).filter(a => a.length > 1).map(a => a.join(' mit '));
+    return html`
     <p class="lede">Zwei Sender, vier Module, acht Ausgänge. Vor dem Aufbautag wird einmal geprüft, ob alles so schaltet, wie es im Plan steht.</p>
     <h2>Belegung</h2>
-    <div class="list">${P.modules.map(m => `<div class="row"><span class="row-main"><span class="row-title">Modul ${m.id}</span><span class="row-meta">Sender ${m.sender}</span></span><span class="row-end">${m.chs.map(c => `${key(c)}<span style="margin:0 8px 0 2px">Ausgang ${P.KEY[c].out}</span>`).join('')}</span></div>`)}</div>
-    <p class="small muted" style="margin-top:8px">Sender 1 schaltet mit den Knöpfen 1 bis 4 die Tasten A bis D, Sender 2 die Tasten E bis H.</p>
+    <div class="list">${P.modules.map(m => `<div class="row"><span class="row-main"><span class="row-title">Modul ${m.id}</span><span class="row-meta">Sender ${m.sender}${who(m.sender) ? ', ' + esc(who(m.sender)) : ''}</span></span><span class="row-end">${byOut(m).map(c => `${key(c)}<span style="margin:0 8px 0 2px">Ausgang ${P.KEY[c].out}</span>`).join('')}</span></div>`)}</div>
+    <p class="small muted" style="margin-top:8px">Sender 1 schaltet mit den Knöpfen 1 bis 4 die Tasten A bis D, Sender 2 die Tasten E bis H.${pairs.length ? ` ${pairs.length === 2 ? 'Zweimal' : pairs.length === 1 ? 'Einmal' : 'Mehrmals'} drücken beide gleichzeitig: ${andList(pairs)}.` : ''}</p>
+    <h2>Wo die Module stehen</h2>
+    <p>${P.modules.map((m, i) => `Modul ${m.id} ${i ? '' : 'steht '}zwischen ${byOut(m).join(' und ')}`).join(', ')}. Jeder Talon hängt mit seiner eigenen 5-m-Leitung direkt am Modul. Auf der <a href="#/plan">Platzkarte</a> sind die Module eingezeichnet, die Maße stehen in der Tabelle darunter.</p>
     <h2>Probe zu Hause</h2>
     <ol class="do">
       <li>Frische Batterien in Module und Sender einsetzen.</li>
-      <li>Draußen einen Talon auf ein Anzündstück klemmen, das unter einem Stück Tapematch liegt.</li>
+      <li>Draußen einen Talon auf ein Anzündstück klemmen, das unter einem Stück Tapematch liegt. Wie im Bauplan: 1 cm vor dem Tapematch.</li>
       <li>Abstand nehmen und den Knopf etwa 1 s gedrückt halten.</li>
-      <li>Prüfen: Zündet er sicher? Wie lange dauert es, bis das Tapematch brennt? Der Plan rechnet mit etwa 1 s.</li>
+      <li>Prüfen: Zündet er sicher? Wie lange dauert es, bis das Tapematch brennt? Die Zeit stoppen und aufschreiben. Der Plan rechnet dafür mit ${de(P.show.vorlauf_anz, 1)} s und insgesamt für alle Tasten mit ${de(P.show.vorlauf, 1)} s vom Knopfdruck bis zum ersten Schuss.</li>
       <li>Die Belegung prüfen: Welcher Knopf schaltet welchen Ausgang? Module und Leitungen danach beschriften.</li>
-      <li>Reichweite prüfen: vom Platz des Publikums bis hinter das Fangnetz.</li>
+      <li>Reichweite prüfen: Am Abend sind es vom Publikum bis zu den Modulen rund 55 m.</li>
     </ol>
+    <p class="small muted">Weicht eure gestoppte Zeit vom Planwert ab, ändert sich im Plan nur dieser Vorlauf: Alle acht Tasten werden um denselben Betrag früher oder später gedrückt. Die Schnüre bleiben, wie sie sind.</p>
     <div class="note">Für Bedienung und Sicherheit der Anlage gilt die Anleitung des Herstellers. Steht dort etwas anderes als hier, gilt die Anleitung.</div>
     <h2>Am Aufbautag</h2>
     <ul class="dot">
       <li>Module bleiben aus und die Sender beim Publikum, solange jemand im Feld ist.</li>
       <li>Leitungen erst ganz zum Schluss einstecken.</li>
       <li>Module auf kleine Bretter stellen, nicht ins nasse Gras.</li>
-    </ul>`,
+    </ul>`;
+  },
 
   sicherheit: () => html`
     <p class="lede">Diese Regeln gelten für alle, die beim Aufbau helfen. Wer etwas nicht versteht, fragt, bevor er weitermacht.</p>
@@ -286,12 +333,14 @@ const ART = {
       <li>Kein Feuer, keine Zigarette, kein Feuerzeug im Feld.</li>
       <li>Schutzbrille beim Verbinden der Schnüre.</li>
       <li>Nie über eine Rohröffnung oder eine Batterie beugen.</li>
+      <li>Gekippte Batterien zeigen nur zur Seite, nie zum Publikum und nie nach hinten. Auf den Flügeln A und E steht nur F2.</li>
       <li>Die Sender bleiben beim Verantwortlichen, weit weg vom Feld. Die Module sind aus.</li>
       <li>Wer aufbaut und wer zündet, trinkt vorher keinen Alkohol.</li>
     </ul>
     <h2>Vor dem Zünden</h2>
     <ul class="dot">
       <li>Talons kommen ganz zum Schluss. Danach geht niemand mehr ins Feld.</li>
+      <li>Publikum, Paul und Michi stehen auf der Hälfte des Vereinsheims, mindestens ${de(P.site.publ, 0)} m von der Mittellinie weg. Bis zu den Batterien sind es dann 46 bis 55 m.</li>
       <li>Der Sperrbereich ist frei: keine Menschen, keine Tiere, keine Autos.</li>
       <li>Ein Eimer Wasser und ein Feuerlöscher stehen griffbereit.</li>
       <li>Gedrückt wird nur, wenn der Sperrbereich frei ist. Im Zweifel fällt eine Taste aus.</li>
@@ -315,7 +364,7 @@ function mountDay(view) {
       <div class="progress" style="margin-top:6px"><div class="bar"><i style="width:${n / ids.length * 100}%"></i></div><span>${n} von ${ids.length}</span></div>
       ${DAY.map(([name, when, steps], gi) => html`
         <div class="day-head">${name}<span>${when}</span></div>
-        <div class="list">${steps.map(([t, txt, href, label], i) => { const id = `day:${gi}.${i}`, on = done.has(id); return `<div class="dstep${on ? ' done' : ''}"><button class="dcheck" type="button" role="checkbox" aria-checked="${on}" data-id="${id}" aria-label="${t}"><span class="check">${icon('check')}</span></button><div class="dmain"><b>${t}</b><p>${txt}</p>${href ? `<a href="${href}">${label}${icon('next')}</a>` : ''}</div></div>`; })}</div>`)}`;
+        <div class="list">${steps.map(([t, txt, href, label], i) => { const id = `day2:${gi}.${i}`, on = done.has(id); return `<div class="dstep${on ? ' done' : ''}"><button class="dcheck" type="button" role="checkbox" aria-checked="${on}" data-id="${id}" aria-label="${t}"><span class="check">${icon('check')}</span></button><div class="dmain"><b>${t}</b><p>${txt}</p>${href ? `<a href="${href}">${label}${icon('next')}</a>` : ''}</div></div>`; })}</div>`)}`;
   };
   paint();
   const onClick = e => { const b = e.target.closest('.dcheck'); if (!b) return; const y = view.scrollTop; done.set(b.dataset.id, !done.has(b.dataset.id)); paint(); view.scrollTop = y; };

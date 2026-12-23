@@ -11,17 +11,24 @@ export const KEYCOL = {
 
 export const KIND = {
   box: 'Batterie', tube: 'Einzelschuss im Rohr', fan: 'Fächer aus 5 Einzelschüssen', rfan: 'Fächer aus 6 Römischen Lichtern',
-  bengal: 'Bengalfeuer', strobe: 'Strobe-Topf', cone: 'Fontäne', bell: 'Bombenrohr', kan: 'Kanonenschlag', kette: 'Knallkette',
-};
-
-const SIDE = {
-  A: 'Mitte vorn', B: 'links vorn', C: 'rechts vorn', G: 'links hinten', H: 'Mitte hinten', D: 'rechts hinten',
-  E: 'vorn auf dem Hauptplatz', F: '1,5 m hinter Reihe E',
+  bengal: 'Bengalfeuer', strobe: 'Stroboskop', cone: 'Fontäne', bell: 'Bombenrohr', kan: 'Knisterwürfel', kette: 'Knallkette',
 };
 
 const fix = v => (Math.abs(v * 10 - Math.round(v * 10)) < 0.01 ? 1 : 2);
-export const xTxt = x => (Math.abs(x) < 0.005 ? 'Platzmitte' : de(Math.abs(x), fix(x)) + ' m ' + (x < 0 ? 'links' : 'rechts'));
-export const zTxt = z => (Math.abs(z) < 0.005 ? 'auf der Linie' : de(Math.abs(z), fix(z)) + ' m ' + (z < 0 ? 'hinter der Linie' : 'vor der Linie'));
+/** Lage quer: Abstand von der Mitte der Reihe, links und rechts vom Publikum aus gesehen. */
+export const xTxt = x => (Math.abs(x) < 0.005 ? 'Mitte der Reihe' : de(Math.abs(x), fix(x)) + ' m ' + (x < 0 ? 'links' : 'rechts'));
+/** Lage längs: Abstand von der Mittellinie des Platzes. Die Reihe steht auf der Hälfte, die vom Publikum weg liegt. */
+export const zTxt = z => (Math.abs(z) < 0.005 ? 'auf der Mittellinie' : de(Math.abs(z), fix(z)) + ' m ' + (z < 0 ? 'hinter der Mittellinie' : 'vor der Mittellinie'));
+/** Beide Angaben als Satzteil: "7,2 m links von der Mitte der Reihe, 25,5 m hinter der Mittellinie". */
+export const posTxt = (x, z) => (Math.abs(x) < 0.005 ? 'in der Mitte der Reihe' : xTxt(x) + ' von der Mitte der Reihe') + ', ' + zTxt(z);
+/** Zeit ab 0 Uhr: "6,1 s vor 0 Uhr" oder "1:15,4 nach 0 Uhr". */
+export function t0Txt(t) {
+  const a = Math.abs(t), m = Math.floor(a / 60), s = a - 60 * m;
+  const v = m ? m + ':' + (s < 10 ? '0' : '') + de(s, 1) : de(s, 1) + ' s';
+  return v + (t < 0 ? ' vor 0 Uhr' : ' nach 0 Uhr');
+}
+/** Kippwinkel einer Batterie als Text, leer wenn sie gerade steht. Plus heißt nach rechts, vom Publikum aus gesehen. */
+export const tiltTxt = it => (it.tilt ? Math.abs(Math.round(it.tilt)) + '° nach ' + (it.tilt > 0 ? 'rechts' : 'links') : '');
 
 export async function loadPlan() {
   if (P.ready) return P;
@@ -35,9 +42,9 @@ export async function loadPlan() {
   d.modules.forEach(m => (P.MOD[m.id] = m));
   d.keys.forEach(k => {
     P.KEY[k.id] = k;
-    k.row = k.typ === 'row';
-    k.title = (k.row ? 'Bodenreihe ' : 'Palette ') + k.id;
-    k.side = SIDE[k.id] || '';
+    k.row = false;                       // in dieser Fassung ist jede Taste eine Palette mit Rohrbrett und Bodenreihe
+    k.title = 'Palette ' + k.id;
+    k.side = k.pname || '';
     k.col = KEYCOL[k.id][0];
     k.ink = KEYCOL[k.id][1];
     k.items = d.items.filter(i => i.ch === k.id);
@@ -47,15 +54,19 @@ export async function loadPlan() {
     k.tm = k.tmF.reduce((s, f) => s + f.len, 0);
     k.vi = k.fuses.filter(f => f.kind === 'vi');
     k.zs = k.zones.map(id => P.ZONE[id]);
+    k.zP = P.ZONE[k.id + '-P'];                                      // Palette
+    k.zR = P.ZONE[k.id + '-R'] || null;                              // Rohrbrett
+    k.zN = P.ZONE[k.id + '-N'] || null;                              // Bodenreihe: Zuleitung und Querstrang, bei Art B auch die Kette
+    k.zNests = k.zs.filter(z => z.typ === 'N1');                     // Art A: je Nest eine eigene Kette
+    k.ground = k.items.filter(i => /-N\d*$/.test(i.zone));           // alles, was am Boden steht
     k.rackLen = (k.racks || []).reduce((s, r) => s + (r.x1 - r.x0), 0);
-    k.pos = k.row
-      ? 'Strang ' + zTxt(k.z) + ', 5 Stationen von 2,5 m links bis 2,5 m rechts'
-      : 'Mitte ' + xTxt(k.x) + (Math.abs(k.x) < 0.005 ? '' : ' der Platzmitte') + ', ' + zTxt(k.z);
+    k.pos = posTxt(k.x, k.z);
   });
   d.zones.forEach(z => {
     z.its = z.items.map(id => P.ITEM[id]);
     z.fuses = d.fuses.filter(f => f.zone === z.id);
     z.vi = z.fuses.filter(f => f.kind === 'vi').sort((a, b) => a.k - b.k);
+    z.tm = z.fuses.filter(f => f.kind === 'tm');
   });
   P.ready = true;
   return P;
@@ -70,14 +81,12 @@ export const ANZ_CM = 5;       // Anzündstück unter dem Talon
 export const rate = () => { const r = store.get('rate', null); return r && r.v > 0 ? r.v : P.show.vs; };
 export const rateIsMeasured = () => { const r = store.get('rate', null); return !!(r && r.v > 0); };
 
-/** Brennstrecke in cm für eine Verzögerung in Sekunden. Kurze Stücke auf halbe Zentimeter. */
-export function burnCm(dsec, r = rate()) {
-  const b = dsec / r;
-  return b < 6 ? Math.max(0.5, Math.round(b * 2) / 2) : Math.round(b);
-}
-/** Schnittlänge eines Visco-Stücks in cm (Brennstrecke + Zugabe). */
-export const viCm = (f, r = rate()) => burnCm(f.dsec, r) + ZUGABE;
-export const viBurn = (f, r = rate()) => burnCm(f.dsec, r);
+/** Brennstrecke in cm für eine Verzögerung in Sekunden (ungerundet). */
+export const burnCm = (dsec, r = rate()) => dsec / r;
+/** Schnittlänge eines Visco-Stücks in ganzen cm: Brennstrecke + Zugabe, zusammen gerundet. So steht es auch im Schnurplan (Lies_mich). */
+export const viCm = (f, r = rate()) => Math.max(ZUGABE + 1, Math.round(f.dsec / r + ZUGABE));
+/** Strecke, die wirklich brennt, auf halbe cm. */
+export const viBurn = (f, r = rate()) => Math.max(0.5, Math.round((f.dsec / r) * 2) / 2);
 export const cmT = v => de(v, v % 1 ? 1 : 0) + ' cm';
 
 export function viscoTotals(r = rate()) {
@@ -88,7 +97,7 @@ export function viscoTotals(r = rate()) {
     const c = viCm(f, r);
     cm += c; perKey[f.ch] = (perKey[f.ch] || 0) + c;
     if (c < f.cm) extraTm += (f.cm - c) / 100;   // kürzeres Visco: das Tapematch davor überbrückt den Rest
-    if (burnCm(f.dsec, r) <= 3) short++;
+    if (viBurn(f, r) <= 3) short++;
   }
   const anz = P.mat.anz * ANZ_CM;
   return { cm, pieces: P.mat.vi_pieces, anz, probe: PROBE_CM, total: cm + anz + PROBE_CM, extraTm, short, perKey };
@@ -111,11 +120,12 @@ export function fuseName(f) {
   if (f.kind === 'vi') return 'Visco ' + f.lab;
   if (f.role === 'main') {
     const z = f.zone || '';
-    if (/-S$/.test(z)) return 'Strang ' + (/L$/.test(f.id) ? 'nach links' : 'nach rechts');
-    if (/-R$/.test(z)) return 'Strang zum Rohrbrett';
+    if (/-N$/.test(z)) return /-mL$/.test(f.id) ? 'Querstrang nach links' : /-mR$/.test(f.id) ? 'Querstrang nach rechts' : 'Strang zur Bodenreihe';
+    if (/-R$/.test(z)) return 'Strang am Rohrbrett';
     if (/-P$/.test(z)) return 'Strang auf der Palette';
-    return 'Stichstück ' + (P.ZONE[z] ? P.ZONE[z].name.replace('Station ', '') : '');
+    return 'Strang';
   }
+  if (f.role === 'stub') return 'Zwischenstück vor Visco ' + ((P.FUSE[(P.KIDS[f.id] || [])[0]] || {}).lab || '');
   if (f.role === 'fan') return 'Querband am Fächer';
   const par = P.FUSE[f.par];
   return 'Sammler nach ' + (par && par.lab ? par.lab : 'Visco');

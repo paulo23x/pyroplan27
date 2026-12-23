@@ -1,8 +1,9 @@
 // Show: Countdown bis zum nächsten Drücken, im Takt mit der Tonspur im Ohr.
 // Die Uhr des Handys gibt den Takt vor (die Musikanlage läuft unabhängig davon in Echtzeit),
 // der Ton wird daran ausgerichtet. Der Lauf übersteht auch einen Wechsel der Ansicht.
-import { P } from '../data.js';
-import { $, $$, html, de, mmss, store, clamp } from '../lib.js';
+// Regie-Spur und Showmusik starten im selben Moment (kein Vorlauf): Zeit in der Spur = Showzeit.
+import { P, t0Txt } from '../data.js';
+import { $, $$, html, de, mmss, store, clamp, esc } from '../lib.js';
 import { icon } from '../icons.js';
 import { openSheet, toast } from '../app.js';
 import * as vault from '../crypto.js';
@@ -101,30 +102,46 @@ export async function mount({ view, setTop }) {
   const R = P.regie, END = R.len, C = 2 * Math.PI * 46;
   const cues = R.cues.map(c => ({ t: c.t, keys: c.keys.split('') }));
   const senderOf = k => P.KEY[k].sender;
-  const firstBeat = R.lead + P.KEY[cues[0].keys[0]].acc;       // Sekunden vom Start bis zum ersten Schlag
+  const whoOf = s => (P.keys.find(k => k.sender === s) || {}).who || 'Sender ' + s;     // wer den Sender hält
+  const firstBeat = R.lead + P.show.t0;                        // Sekunden vom Start bis zum Knall um 0 Uhr
+  /** Startzeit für einen Knall zur gewählten Uhrzeit, auf die volle Sekunde: so lässt sich die Musik im selben Moment starten. */
+  const whole = Math.round(firstBeat), lateBy = firstBeat - whole;    // Start liegt volle Sekunden vor dem Knall, der Rest verschiebt den Knall
+  const startFor = (h, m) => { const d = new Date(); d.setHours(h, m, 0, 0); let at = d.getTime() - whole * 1000; if (at < Date.now() - 500) at += 864e5; return at; };
+  const lateTxt = Math.abs(lateBy) < 0.05 ? 'genau auf die volle Minute' : de(Math.abs(lateBy), 1) + ' s ' + (lateBy > 0 ? 'nach' : 'vor') + ' der vollen Minute';
+  const startClock = '23:59:' + pad2(60 - whole);                    // „los“ für den Knall um 0 Uhr
+  const pairTxt = cues.filter(c => c.keys.length > 1).map(c => c.keys.join(' und ')).join(' sowie ');   // Tasten, die zusammen gedrückt werden
+  const at0 = t => (Math.abs(t) < 0.05 ? 'um 0 Uhr' : t0Txt(t));
   let raf = 0, alive = true, sure = 0;
 
-  setTop({ title: 'Show', big: true, sub: 'Countdown bis zum nächsten Drücken', right: `<button class="iconbtn" id="show-opt" aria-label="Optionen">${icon('gear')}</button>` });
+  setTop({ title: 'Show', big: true, sub: 'Countdown bis zum nächsten Drücken', right: `<button class="iconbtn" id="show-list" aria-label="Ablauf">${icon('list')}</button><button class="iconbtn" id="show-opt" aria-label="Optionen">${icon('gear')}</button>` });
   view.className = 'fixed';
   view.innerHTML = html`<div class="regie">
     <div class="ring-wrap"><div class="ring" id="ring">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46" fill="none" stroke-width="3"/><circle class="arc" id="arc" cx="50" cy="50" r="46" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
       <div class="ring-in"><div class="ring-keys" id="rkeys"></div><div class="ring-time" id="rtime"></div><div class="ring-label" id="rlabel"></div></div>
     </div></div>
-    <div class="hands"><div class="hand" id="hand1"><small>Links · Sender 1</small><b></b></div><div class="hand" id="hand2"><small>Rechts · Sender 2</small><b></b></div></div>
-    <div class="timeline"><div class="tl"><i id="tlbar" style="width:0"></i></div>
-      ${cues.map(c => `<span class="tk" style="left:${(c.t / END * 100).toFixed(2)}%">${c.keys.map(k => `<span class="key sm" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('')}</span>`)}
+    <div class="hands"><div class="hand" id="hand1"><small>${esc(whoOf(1))} · Sender 1</small><b></b></div><div class="hand" id="hand2"><small>${esc(whoOf(2))} · Sender 2</small><b></b></div></div>
+    <div class="timeline" id="tline" role="button" tabindex="0" aria-label="Ablauf ansehen"><div class="tl"><i id="tlbar" style="width:0"></i></div>
+      ${cues.map(c => `<span class="tk tk2" style="left:${(c.t / END * 100).toFixed(2)}%"><span class="tkl">${c.keys.map(k => `<span class="key sm" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('')}</span></span>`)}
     </div>
     <div class="regie-meta"><span id="rclock"></span><span id="rmark"></span></div>
     <div class="regie-ctl" id="ctl"></div>
   </div>`;
+  // Zeitleiste: Die Striche stehen auf der echten Zeit. Liegen zwei Einsätze dicht beieinander, rücken nur die Schilder auseinander.
+  (() => {
+    const W = $('#tline', view).getBoundingClientRect().width || 354, GAP = 3;
+    const hw = cues.map(c => (22 * c.keys.length + 2 * (c.keys.length - 1)) / 2), at = cues.map(c => c.t / END * W), x = at.slice();
+    for (let i = 0; i < x.length; i++) x[i] = Math.max(x[i], hw[i], i ? x[i - 1] + hw[i - 1] + hw[i] + GAP : 0);
+    for (let i = x.length - 1; i >= 0; i--) x[i] = Math.min(x[i], i < x.length - 1 ? x[i + 1] - hw[i + 1] - hw[i] - GAP : W - hw[i]);
+    $$('.tkl', view).forEach((el, i) => { el.style.left = (x[i] - at[i]).toFixed(1) + 'px'; });
+  })();
   const ring = $('#ring', view), arc = $('#arc', view), rkeys = $('#rkeys', view), rtime = $('#rtime', view), rlabel = $('#rlabel', view);
   const hands = { 1: $('#hand1', view), 2: $('#hand2', view) }, tlbar = $('#tlbar', view), rclock = $('#rclock', view), rmark = $('#rmark', view), ctl = $('#ctl', view);
 
   const mine = c => !opt.who || c.keys.some(k => senderOf(k) === opt.who);
   const myKeys = c => (opt.who ? c.keys.filter(k => senderOf(k) === opt.who) : c.keys);
   const caps = keys => keys.map(k => `<span class="key xl" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('');
-  const markAt = t => { const m = t - R.lead; if (m < 0) return 'Vorlauf, gleich startet die Musik'; let name = ''; for (const [mt, n] of P.marks) if (m >= mt) name = n; return name; };
+  const markAt = t => { const m = t - R.lead; if (m < 0) return 'Gleich startet die Musik'; let name = ''; for (const [mt, n] of P.marks) if (m >= mt) name = n; return name === 'Countdown' ? 'Vorspiel und Countdown bis 0 Uhr' : name; };
   const setKeys = ks => { const sig = ks.join(''); if (rkeys.dataset.sig !== sig) { rkeys.dataset.sig = sig; rkeys.innerHTML = caps(ks); } };
   const handTxt = (s, txt, cls) => { const h = hands[s]; if (h.dataset.c !== cls) { h.dataset.c = cls; h.className = 'hand' + (cls ? ' ' + cls : '') + (opt.who && opt.who !== s ? ' off' : ''); } const b = h.lastElementChild; if (b.textContent !== txt) b.textContent = txt; };
 
@@ -141,7 +158,7 @@ export async function mount({ view, setTop }) {
     if (E.finished) { rkeys.innerHTML = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Fertig. Beide Sender ausschalten.'; }
     else { setKeys(myKeys(c)); rtime.innerHTML = `${Math.round(c.t)}<small> s</small>`; rlabel.textContent = 'vom Start bis zum ersten Drücken'; }
     for (const s of [1, 2]) { const n = cues.find(x => x.keys.some(k => senderOf(k) === s)), key = n.keys.find(k => senderOf(k) === s); hands[s].dataset.c = '?'; handTxt(s, `${key} · Knopf ${P.KEY[key].knopf}`, ''); }
-    tlbar.style.width = '0'; rclock.textContent = `0:00 / ${mmss(END)}`;
+    tlbar.style.width = '0'; rclock.textContent = `Start ${startClock} · ${mmss(P.show.dur)} lang`;
     rmark.textContent = !opt.sound ? 'Ohne Ton' : opt.track === 'musik' && vault.has('team') ? 'Tonspur mit Musik' : 'Tonspur nur Ansagen';
   }
   function paint() {
@@ -180,9 +197,38 @@ export async function mount({ view, setTop }) {
     } else return;
     raf = requestAnimationFrame(paint);
   }
-  ui = { enter() { controls(); cancelAnimationFrame(raf); raf = 0; if (E.state === 'idle') idle(); else { rkeys.dataset.sig = ''; hands[1].dataset.c = hands[2].dataset.c = '?'; paint(); } $('#show-opt').hidden = E.state !== 'idle'; } };
+  ui = { enter() { controls(); cancelAnimationFrame(raf); raf = 0; if (E.state === 'idle') idle(); else { rkeys.dataset.sig = ''; hands[1].dataset.c = hands[2].dataset.c = '?'; paint(); } $('#show-opt').hidden = $('#show-list').hidden = E.state !== 'idle'; } };
   ui.enter();
   if (opt.sound) loadAudio().catch(() => {});
+
+  /** Der ganze Ablauf zum Nachlesen: Start, die Einsätze in der Reihenfolge des Drückens, die drei Lieder. */
+  function rundown() {
+    const nKeys = cues.reduce((s, c) => s + c.keys.length, 0);
+    const rows = cues.map(c => {
+      const ks = c.keys.map(k => P.KEY[k]), k0 = ks[0];
+      const hit = esc(String(k0.accn || '').replace(/\s*\(mit [A-H]\)/, ''));
+      return `<div class="run-row">
+        <span class="run-keys">${ks.map(k => `<span class="key" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`).join('')}</span>
+        <span class="run-main"><b>Drücken ${at0(k0.press0)}</b>
+          ${ks.map(k => `<span>${esc(k.who)}: Sender ${k.sender}, Knopf ${k.knopf}</span>`).join('')}
+          <span>Einsatz: ${hit}${Math.abs(k0.acc0) < 0.05 ? '' : ', ' + t0Txt(k0.acc0)}</span></span>
+        <span class="run-end">${mmss(c.t)}<small>nach Start</small></span></div>`;
+    });
+    const songs = P.marks.map(([t, n]) => `<div class="result"><span>${esc(n === 'Countdown' ? 'Vorspiel und Countdown' : n)}${t > P.show.t0 + 0.05 ? `<small class="sub">${t0Txt(t - P.show.t0)}</small>` : ''}</span><span>${mmss(R.lead + t)}</span></div>`);
+    openSheet({
+      title: 'Ablauf',
+      body: html`
+        <div class="result"><span>Start („los“)<small class="sub">Handy und Showmusik im selben Moment, für den Knall um 0 Uhr</small></span><b>${startClock} Uhr</b></div>
+        <div class="result"><span>Der Knall um 0 Uhr<small class="sub">${cues[0].keys.join(' und ')}${cues[0].keys.length > 1 ? ' zusammen' : ''}, fällt ${lateTxt}</small></span><b>${de(firstBeat, 1)} s nach Start</b></div>
+        <div class="result"><span>Länge der Show</span><b>${mmss(P.show.dur)}</b></div>
+        <h3 class="h2">${cues.length} Einsätze, ${nKeys} Tasten</h3>
+        <p class="small muted">In der Reihenfolge des Drückens. Bei zwei Tasten drücken beide im selben Moment, jeder auf seinem Sender. Vom Drücken bis zum ersten Schuss rechnet der Plan ${de(P.show.vorlauf, 1)} s.</p>
+        <div class="run">${rows}</div>
+        <h3 class="h2">Musik</h3>
+        ${songs}
+        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz Sender und Knopf, zählt drei, zwei, eins, dann kommt der Piepton.</p>`,
+    });
+  }
 
   function options() {
     const teamOpen = vault.has('team'), who = opt.who, track = opt.track === 'musik' && teamOpen ? 'musik' : 'ansagen';
@@ -190,7 +236,8 @@ export async function mount({ view, setTop }) {
       title: 'Optionen',
       body: html`
         <p class="small muted">Wer drückt mit diesem Handy?</p>
-        <div class="choice" id="o-who">${[[0, 'Beide Sender'], [1, 'Sender 1'], [2, 'Sender 2']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${who === v}">${l}</button>`).join('')}</div>
+        <div class="choice" id="o-who">${[[0, 'Beide Sender'], [1, esc(whoOf(1)) + ' · 1'], [2, esc(whoOf(2)) + ' · 2']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${who === v}">${l}</button>`).join('')}</div>
+        <p class="small muted" style="margin:6px 0 0">Sender 1 hat die Tasten A bis D, Sender 2 die Tasten E bis H. Mit „Beide Sender“ zeigt das Handy alle acht.</p>
         <p class="small muted" style="margin-top:16px">Tonspur im Ohr</p>
         <div class="choice" id="o-track"><button type="button" data-v="ansagen" aria-pressed="${track === 'ansagen'}">Nur Ansagen</button><button type="button" data-v="musik" aria-pressed="${track === 'musik'}">Mit Musik</button></div>
         <p class="small muted" style="margin:6px 0 10px" id="o-hint">${teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.'}</p>
@@ -198,20 +245,21 @@ export async function mount({ view, setTop }) {
         <p class="err" id="o-err" role="alert" hidden></p>
         <button class="opt" type="button" role="switch" aria-checked="${opt.sound}" id="o-sound"><span class="opt-main">Ton abspielen<small>Ansagen, Countdown und Piepton über Ohrhörer</small></span><span class="switch"></span></button>
         <h3 class="h2">Start zur Uhrzeit</h3>
-        <p class="small muted">Das Handy startet von selbst, ${de(firstBeat, 0)} s vor dem ersten Schlag. Die Musik an der Anlage muss im selben Moment starten.</p>
-        <label class="field" style="margin-top:12px"><span>Erster Schlag um</span><input id="o-time" type="time" value="${store.get('beat', '00:00')}"></label>
-        <div class="result" style="margin-top:14px"><span>Start („los“)</span><b id="o-start"></b></div>
+        <p class="small muted">Das Handy startet von selbst zur vollen Sekunde, ${whole} s vor dem Knall. Die Showmusik an der Anlage muss im selben Moment starten: Der Knall um 0 Uhr liegt ${de(firstBeat, 1)} s nach dem Anfang der Musik.</p>
+        <label class="field" style="margin-top:12px"><span>Der Knall um</span><input id="o-time" type="time" value="${store.get('beat', '00:00')}"></label>
+        <div class="result" style="margin-top:14px"><span>Start („los“) für Handy und Musik<small class="sub">Der Knall fällt dann ${lateTxt}.</small></span><b id="o-start"></b></div>
         <button class="btn" type="button" id="o-arm" style="margin-top:14px">Scharf schalten</button>
         <h3 class="h2">So läuft es</h3>
         <div class="article"><ol class="do">
           <li>Ohrhörer rein, Lautstärke prüfen. Die App hält den Bildschirm wach.</li>
-          <li>Auf „los“ tippen, im selben Moment startet die Musik an der Anlage. Die ersten ${de(R.lead, 0)} s sind Vorlauf.</li>
+          <li>Auf „los“ tippen, im selben Moment startet die Showmusik an der Anlage. Es gibt keinen Vorlauf: Regie und Musik laufen von der ersten Sekunde an gleich. Start um ${startClock} bringt den Knall auf 0 Uhr.</li>
           <li>Der Ring läuft bis zum nächsten Drücken. Bei „DRÜCKEN“ und beim Piepton den Knopf drücken und halten, bis der Ton endet.</li>
+          ${pairTxt ? `<li>${pairTxt} werden gleichzeitig gedrückt, auf jedem Sender ein Knopf.</li>` : ''}
           <li>Nur drücken, wenn der Sperrbereich frei ist.</li>
         </ol></div>`,
       onMount(sheet, close) {
         const inp = $('#o-time', sheet), out = $('#o-start', sheet);
-        const startAt = () => { const [h, m] = (inp.value || '00:00').split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); let at = d.getTime() - firstBeat * 1000; if (at < Date.now() - 500) at += 864e5; return at; };
+        const startAt = () => { const [h, m] = (inp.value || '00:00').split(':').map(Number); return startFor(h, m); };
         const show = () => { out.textContent = clockT(startAt()) + ' Uhr'; };
         inp.addEventListener('input', show); show();
         const pw = $('#o-pw', sheet), err = $('#o-err', sheet);
@@ -261,6 +309,8 @@ export async function mount({ view, setTop }) {
   };
   view.addEventListener('click', onClick);
   $('#show-opt').addEventListener('click', options);
+  $('#show-list').addEventListener('click', rundown);
+  $('#tline', view).addEventListener('click', () => { if (E.state === 'idle') rundown(); });
 
   return () => { alive = false; ui = null; cancelAnimationFrame(raf); clearTimeout(sure); view.removeEventListener('click', onClick); };
 }
