@@ -257,7 +257,7 @@ export async function mount({ view, params, setTop }) {
     });
     body.innerHTML = html`
       <p class="small muted" style="margin:14px 0 0">Die Kette zum Nachbauen, vom Verteiler aus, Zone für Zone. Eine Zeile antippen zeigt das Stück im Bild, das Kästchen hakt es ab.</p>
-      <p class="zlegend"><span class="fz vi">Visco <span>verzögert, Schnittlänge in cm</span></span><span class="fz tm">Tapematch <span>zündet sofort</span></span></p>
+      <p class="zlegend"><span class="fz vi">Visco <span>verzögert, Schnittlänge in cm</span></span><span class="fz tm">Tapematch <span>ohne Verzögerung, ${de(P.show.tm_s, 1)} s je Meter</span></span></p>
       ${blocks}
       <div class="zgroup"><b>Summe Taste ${k.id}</b><span id="zdone">${done.count(all)} von ${all.length} abgehakt</span></div>
       <dl class="facts two zsum">

@@ -56,7 +56,7 @@ function overview() {
     <section class="meter tm">
       <div class="meter-top"><span class="meter-name">Tapematch</span><span class="big">${de(tmNeed, 1)}<small>m</small></span></div>
       <div class="bar${tmWarn ? ' warn' : ''}"><i style="width:${Math.min(100, Math.round(tmNeed / m.stock.tm * 100))}%"></i></div>
-      <p>${P.fuses.filter(f => f.kind === 'tm').length} Stücke. Vorrat ${de(m.stock.tm, 0)} m: ${tmLeft >= 0 ? 'es bleiben ' + (tmLeft < 1 ? Math.round(tmLeft * 100) + ' cm' : de(tmLeft, 1) + ' m') + ' Reserve' : 'es fehlen ' + de(-tmLeft, 1) + ' m'}.${rolls ? ` <b style="color:var(--warn)">${plural(rolls, 'Rolle', 'Rollen')} zu ${ROLLE_TM} m nachkaufen</b> (steht auch im Einkauf), dann bleiben ${de(tmAfter, 1)} m Reserve.` : ''}${v.extraTm > 0.05 ? ' Darin ' + de(v.extraTm, 2) + ' m mehr, weil das Visco kürzer ausfällt als geplant.' : ''}</p>
+      <p>${P.fuses.filter(f => f.kind === 'tm').length} Stücke, die Zugaben zum Anlegen sind eingerechnet, Verschnitt nicht. Vorrat ${de(m.stock.tm, 0)} m: ${tmLeft >= 0 ? 'es bleiben ' + (tmLeft < 1 ? Math.round(tmLeft * 100) + ' cm' : de(tmLeft, 1) + ' m') + ' Reserve' : 'es fehlen ' + de(-tmLeft, 1) + ' m'}.${rolls ? ` <b style="color:var(--warn)">${plural(rolls, 'Rolle', 'Rollen')} zu ${ROLLE_TM} m nachkaufen</b> (steht auch im Einkauf), dann bleiben ${de(tmAfter, 1)} m Reserve.` : ''}${v.extraTm > 0.05 ? ' Darin ' + de(v.extraTm, 2) + ' m mehr, weil das Visco kürzer ausfällt als geplant.' : ''}</p>
     </section>
     <section class="meter vi">
       <div class="meter-top"><span class="meter-name">Visco</span><span class="big">${de(v.total / 100, 2)}<small>m</small></span></div>

@@ -69,11 +69,14 @@ out = {
         't0': round(d['t0'], 2),                 # 0 Uhr in Showzeit
         'vorlauf': d['vorlauf'],                 # Sekunden vom Tastendruck bis zum ersten Schuss (pauschal)
         'vorlauf_anz': d['vorlauf_anz'],         # davon: Anzuendstueck unter dem Talon (1 cm Visco)
+        'vorlauf_tm': d['vorlauf_tm'],           # davon: Laufzeit im Tapematch bis zur Mitte der Akzent-Teile (fuer alle Tasten gleich)
         'vorlauf_einheit': d['vorlauf_einheit'], # davon: feste Einheit je Teil, fuer alle gleich
         'dur': round(d['music_end'], 1),
         'end': round(d['show_end'], 1),
         'vs': d['vs'],
         'tm_speed': d['tm_speed'],
+        'tm_s': d['tm_s'],                       # Planwert: Sekunden je Meter Tapematch
+        'tm_weg': d['tm_weg'],                   # mittlerer Tapematch-Weg vom Zuender bis zur Mitte der Akzent-Teile in m
         'n_items': len(d['items']),
         'n_eff': len({i['eff'] for i in d['items']}),
     },

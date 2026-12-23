@@ -18,7 +18,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '2.1';
+export const VERSION = '2.2';
 
 /* Haken aus einem älteren Plan passen nicht zu den neuen Teilen und Längen: beim ersten Start mit diesem Plan einmal leeren. */
 const PLAN_REV = 'finale-1';
@@ -32,6 +32,15 @@ if (store.get('planrev.g') !== PLAN_REV_G) {
   const d = store.get('done', {}), weg = Object.keys(d).filter(id => id.startsWith('G:') || id.startsWith('cut:G-P-'));
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.g', PLAN_REV_G);
+}
+/* Version 2.2: Auf den Rohrbrettern von C, G und D stehen sieben Bujny weniger (30 statt 37 in der Show). Nur die Haken dieser Rohrbretter
+   und ihrer Stränge zur Bodenreihe einmal leeren, alles andere bleibt stehen. */
+const PLAN_REV_R = 'r-1';
+if (store.get('planrev.r') !== PLAN_REV_R) {
+  const d = store.get('done', {}), keys = ['C', 'D', 'G'], steps = ['rack', 'fz-R', 'cross', 'cover'];
+  const weg = Object.keys(d).filter(id => keys.some(k => steps.some(s => id === k + ':' + s) || id.startsWith('cut:' + k + '-R-') || id.startsWith('cut:' + k + '-N-m')));
+  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
+  store.set('planrev.r', PLAN_REV_R);
 }
 
 const top = $('#top'), view = $('#view'), tabs = $('#tabs');
