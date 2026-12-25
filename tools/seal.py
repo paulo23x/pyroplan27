@@ -4,11 +4,12 @@
 Dieses Werkzeug enthält weder Inhalte noch Passwörter. Beides kommt von außen:
   PP27_KASSE, PP27_TEAM   die beiden Passwörter (Umgebungsvariablen, landen in keiner Datei)
   --kasse  DATEI          JSON mit Einkauf, Budget und Auswahl
-  --musik  DATEI          Tonspur mit Musik (mp3)
+  --musik  DATEI          Tonspur mit Musik für beide Sender (mp3)
+  --musik1 DATEI          eigene Tonspur mit Musik für Sender 1 (freiwillig), --musik2 für Sender 2
   --bilder DATEI          Bilderpaket der Kasse (freiwillig), verschlossen mit dem Schlüssel der Kasse
   --state  DATEI          privater Schlüsselspeicher außerhalb des Repos
 
-Ergebnis im Repo: data/locks.json (Schlösser), data/kasse.bin, data/bilder.bin, media/musik-*.bin.
+Ergebnis im Repo: data/locks.json (Schlösser), data/kasse.bin, data/bilder.bin, media/musik*-*.bin.
 Verfahren: je Bereich ein zufälliger 256-Bit-Schlüssel (AES-GCM). Die Schlösser verpacken diese
 Schlüssel mit einem Schlüssel, der per PBKDF2-SHA256 aus dem Passwort entsteht. Das Kassen-Passwort
 öffnet beide Bereiche, das Team-Passwort nur die Tonspur. Die Bereichsschlüssel bleiben im privaten
@@ -37,6 +38,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--kasse', required=True)
     ap.add_argument('--musik', required=True)
+    ap.add_argument('--musik1')
+    ap.add_argument('--musik2')
     ap.add_argument('--bilder')
     ap.add_argument('--state', required=True)
     a = ap.parse_args()
@@ -57,24 +60,35 @@ def main():
     with open(os.path.join(ROOT, 'data', 'kasse.bin'), 'wb') as f:
         f.write(seal_bytes(key['kasse'], json.dumps(json.load(open(a.kasse)), ensure_ascii=False, separators=(',', ':')).encode()))
 
-    # Die Tonspur nur neu verschließen, wenn sie sich geändert hat: so laden die Handys sie nicht doppelt.
-    music = open(a.musik, 'rb').read()
-    digest = hashlib.sha256(music + key['team']).hexdigest()
-    m = st.get('musik') or {}
-    path = os.path.join(ROOT, m.get('file', '')) if m.get('file') else ''
-    if m.get('digest') != digest or not os.path.isfile(path):
-        for old in os.listdir(os.path.join(ROOT, 'media')):
-            if old.startswith('musik-'):
-                os.remove(os.path.join(ROOT, 'media', old))
-        blob = seal_bytes(key['team'], music)
-        m = {'digest': digest, 'file': 'media/musik-' + hashlib.sha256(blob).hexdigest()[:10] + '.bin'}
-        open(os.path.join(ROOT, m['file']), 'wb').write(blob)
-        st['musik'] = m
+    def seal_music(name, src):
+        """Eine Tonspur nur neu verschließen, wenn sie sich geändert hat: so laden die Handys sie nicht doppelt.
+        Ohne neue Datei bleibt eine vorhandene Spur gültig."""
+        m = st.get(name) or {}
+        path = os.path.join(ROOT, m.get('file', '')) if m.get('file') else ''
+        if not src:
+            return m['file'] if os.path.isfile(path) else None
+        music = open(src, 'rb').read()
+        digest = hashlib.sha256(music + key['team']).hexdigest()
+        if m.get('digest') != digest or not os.path.isfile(path):
+            for old in os.listdir(os.path.join(ROOT, 'media')):
+                if old.startswith(name + '-'):
+                    os.remove(os.path.join(ROOT, 'media', old))
+            blob = seal_bytes(key['team'], music)
+            m = {'digest': digest, 'file': f'media/{name}-' + hashlib.sha256(blob).hexdigest()[:10] + '.bin'}
+            open(os.path.join(ROOT, m['file']), 'wb').write(blob)
+            st[name] = m
+        return m['file']
 
+    m_file = seal_music('musik', a.musik)
     locks = {'v': 1, 'iter': ITER, 'keys': [
         {'salt': b64(salt), 'grants': {'kasse': wrap(kek['kasse'], key['kasse']), 'team': wrap(kek['kasse'], key['team'])}},
         {'salt': b64(salt), 'grants': {'team': wrap(kek['team'], key['team'])}},
-    ], 'files': {'kasse': 'data/kasse.bin', 'musik': m['file']}}
+    ], 'files': {'kasse': 'data/kasse.bin', 'musik': m_file}}
+    # Eigene Tonspur je Sender: musik1 und musik2, mit demselben Schlüssel wie die Spur für beide.
+    for name, src in (('musik1', a.musik1), ('musik2', a.musik2)):
+        f = seal_music(name, src)
+        if f:
+            locks['files'][name] = f
     # Bilder der Kasse: ein Paket, mit demselben Schlüssel wie die Kasse. Ohne --bilder bleibt ein vorhandenes Paket gültig.
     if a.bilder:
         with open(os.path.join(ROOT, 'data', 'bilder.bin'), 'wb') as f:
@@ -84,7 +98,7 @@ def main():
     json.dump(locks, open(os.path.join(ROOT, 'data', 'locks.json'), 'w'), separators=(',', ':'))
     os.makedirs(os.path.dirname(os.path.abspath(a.state)), exist_ok=True)
     json.dump(st, open(a.state, 'w'))
-    print('verschlossen:', 'data/kasse.bin', os.path.getsize(os.path.join(ROOT, 'data', 'kasse.bin')), 'Bytes ·', m['file'], os.path.getsize(os.path.join(ROOT, m['file'])), 'Bytes')
+    print('verschlossen:', 'data/kasse.bin', os.path.getsize(os.path.join(ROOT, 'data', 'kasse.bin')), 'Bytes ·', m_file, os.path.getsize(os.path.join(ROOT, m_file)), 'Bytes')
 
 
 if __name__ == '__main__':

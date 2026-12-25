@@ -445,18 +445,21 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .run { border-top: 1px solid var(--line); margin-top: 10px; }
 .run-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
 .run-keys { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; flex: none; width: 69px; padding-top: 1px; }
-.run-nr { flex: 0 0 100%; font: 600 15px/1.2 var(--fc); color: var(--ink-2); margin-bottom: 1px; }
 .run-main { flex: 1; min-width: 0; }
 .run-main b { display: block; font: 600 19px/1.2 var(--fc); }
 .run-main span { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.35; margin-top: 2px; }
 .run-end { flex: none; text-align: right; font: 500 17px/1.2 var(--fc); color: var(--ink); padding-top: 2px; font-variant-numeric: tabular-nums; }
 .run-end small { display: block; font-size: 12.5px; color: var(--ink-3); }
-/* Nummern der Einsätze zum Aufkleben: eine Zeile je Sender, eine Spalte je Knopf */
-.nrtab { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 52px); gap: 8px 4px; align-items: center; margin: 12px 0 6px; }
-.nrtab .nh { font: 500 12.5px/1.2 var(--f); color: var(--ink-3); text-align: center; }
-.nrtab .nw { font: 600 16px/1.2 var(--fs); }
-.nrtab .nw small { display: block; font: 400 13px/1.3 var(--f); color: var(--ink-2); }
-.nrtab .nn { display: grid; place-items: center; width: 36px; height: 36px; margin: 0 auto; border-radius: 50%; border: 1.5px solid var(--ink); font: 600 21px/1 var(--fc); }
+/* Reihenfolge der Knöpfe: eine Zeile je Sender, von links nach rechts in der Reihenfolge des Drückens. Gefüllt = beide zusammen */
+.ordtab { display: grid; grid-template-columns: minmax(0, 1fr) repeat(4, 52px); gap: 12px 4px; align-items: start; margin: 14px 0 8px; }
+.ordtab .nw { font: 600 16px/1.2 var(--fs); padding-top: 3px; }
+.ordtab .nw small { display: block; font: 400 13px/1.3 var(--f); color: var(--ink-2); }
+.ordtab .ob { display: grid; justify-items: center; gap: 4px; }
+.ordtab .ob b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); font: 600 21px/1 var(--fc); }
+.ordtab .ob.mit b { background: var(--ink); color: var(--bg); }
+.ordtab .ob small { font: 500 12.5px/1.2 var(--f); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* Knopf am Sender (rund), im Unterschied zur Taste des Plans (eckig, farbig) */
+.key.knopf { border-radius: 50%; background: var(--ink); color: var(--bg); }
 #tline { cursor: pointer; }
 #top #show-list { margin-right: -8px; }
 .timeline .tk2 { width: 0; transform: none; }

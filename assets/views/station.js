@@ -106,7 +106,7 @@ export async function mount({ view, params, setTop }) {
     </div>
     <div class="pane" id="pane">
       <div class="press">
-        <p class="press-who"><b>Taste ${k.id} · ${esc(k.who || '')}</b> · Nr. ${k.nr} von ${P.nEins} · Sender ${k.sender}, Knopf ${k.kn} · Modul ${k.mod}, Ausgang ${k.out}</p>
+        <p class="press-who"><b>Taste ${k.id} · ${esc(k.who || '')}</b> · Sender ${k.sender}, Knopf ${k.kn} · Modul ${k.mod}, Ausgang ${k.out}</p>
         <p class="press-when">drücken <b>${t0Txt(k.press0)}</b> <span>(Showzeit ${mmss(k.press, 1)})</span>${mates.map(o => `<span class="press-mate">gleichzeitig mit ${o.id} (${esc(o.who || '')})</span>`)}</p>
         <p class="press-pos">Lage: ${k.pos}</p>
       </div>

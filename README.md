@@ -10,7 +10,7 @@ Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildsc
 - `assets/views/`: je Bereich eine Ansicht. `assets/scene.js` zeichnet die 3D-Bilder (three.js liegt in `assets/vendor/`).
 - `data/plan.json`: der Plan (Paletten, Teile, Zündleitungen, Zeiten). Erzeugt von `tools/build_data.py`.
 - `img/teile/`: Bilder der Teile, aus den 3D-Modellen gerechnet.
-- `audio/`: Tonspur mit Ansagen und Countdown.
+- `audio/`: Tonspuren mit Ansagen und Countdown: eine für beide Sender, je eine eigene für Sender 1 und Sender 2.
 - `sw.js`: Offline-Speicher. Erzeugt von `tools/build_sw.py`.
 
 ## Geschützte Inhalte

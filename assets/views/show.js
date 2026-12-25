@@ -2,13 +2,14 @@
 // Die Uhr des Handys gibt den Takt vor (die Musikanlage läuft unabhängig davon in Echtzeit),
 // der Ton wird daran ausgerichtet. Der Lauf übersteht auch einen Wechsel der Ansicht.
 // Regie-Spur und Showmusik starten im selben Moment (kein Vorlauf): Zeit in der Spur = Showzeit.
-import { P, t0Txt, nrTable, jointNrs } from '../data.js';
+// Drei Spuren: eine für beide Sender und je eine eigene für jeden Sender (nur dessen Knöpfe). Welche läuft, bestimmt „Wer drückt mit diesem Handy?“.
+import { P, t0Txt, orderTable } from '../data.js';
 import { $, $$, html, de, mmss, store, clamp, esc } from '../lib.js';
 import { icon } from '../icons.js';
 import { openSheet, toast } from '../app.js';
 import * as vault from '../crypto.js';
 
-const E = { state: 'idle', probe: false, t0: 0, armAt: 0, timer: 0, audio: null, url: null, kind: null, loading: null, wake: null, lastFix: 0, finished: false };
+const E = { state: 'idle', probe: false, t0: 0, armAt: 0, timer: 0, audio: null, url: null, kind: null, loading: null, seq: 0, wake: null, lastFix: 0, finished: false };
 let ui = null;      // Zeichenfläche, solange die Ansicht offen ist
 const app = () => document.getElementById('app');
 const opt = {
@@ -24,17 +25,23 @@ const clockT = ms => { const d = new Date(ms); return `${pad2(d.getHours())}:${p
 
 /* ---------- Ton ---------- */
 function loadAudio() {
-  const want = opt.track === 'musik' && vault.has('team') ? 'musik' : 'ansagen';
+  const art = opt.track === 'musik' && vault.has('team') ? 'musik' : 'ansagen', who = opt.who || '', want = art + who;   // who: '' = Spur für beide Sender
   if (E.audio && E.kind === want) return Promise.resolve(E.audio);
   if (E.loading && E.loading.kind === want) return E.loading.p;
+  const seq = ++E.seq;
   const p = (async () => {
     let buf = null;
-    if (want === 'musik') {
-      try { buf = await vault.open('team', await vault.fileOf('musik')); }
+    if (art === 'musik') {
+      try { buf = await vault.open('team', await vault.fileOf('musik' + who)); }
       catch (e) { store.set('track', 'ansagen'); toast('Die Tonspur mit Musik ließ sich nicht öffnen. Es laufen die Ansagen.'); }
     }
-    const kind = buf ? 'musik' : 'ansagen';
-    if (!buf) buf = await (await fetch('audio/regie_ansagen.mp3')).arrayBuffer();
+    const kind = (buf ? 'musik' : 'ansagen') + who;
+    if (!buf) {
+      const res = await fetch(`audio/regie_ansagen${who ? '_' + who : ''}.mp3`);
+      if (!res.ok) throw new Error('fehlt');
+      buf = await res.arrayBuffer();
+    }
+    if (seq !== E.seq) return E.loading ? E.loading.p : E.audio;      // inzwischen wurde eine andere Spur gewählt
     if (E.audio) E.audio.pause();
     if (E.url) URL.revokeObjectURL(E.url);
     E.url = URL.createObjectURL(new Blob([buf], { type: 'audio/mpeg' }));
@@ -43,7 +50,7 @@ function loadAudio() {
     return E.audio;
   })();
   E.loading = { kind: want, p };
-  p.catch(() => { E.loading = null; });
+  p.catch(() => { if (seq === E.seq) E.loading = null; });
   return p;
 }
 const soundFailed = () => toast('Der Ton ließ sich nicht starten. Der Countdown läuft ohne Ton weiter.');
@@ -139,10 +146,26 @@ export async function mount({ view, setTop }) {
   const hands = { 1: $('#hand1', view), 2: $('#hand2', view) }, tlbar = $('#tlbar', view), rclock = $('#rclock', view), rmark = $('#rmark', view), ctl = $('#ctl', view);
 
   const mine = c => !opt.who || c.keys.some(k => senderOf(k) === opt.who);
-  const myKeys = c => (opt.who ? c.keys.filter(k => senderOf(k) === opt.who) : c.keys);
   const caps = keys => keys.map(k => `<span class="key xl" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('');
   const markAt = t => { const m = t - R.lead; if (m < 0) return 'Gleich startet die Musik'; let name = ''; for (const [mt, n] of P.marks) if (m >= mt) name = n; return name === 'Countdown' ? 'Vorspiel und Countdown bis 0 Uhr' : name; };
-  const setKeys = ks => { const sig = ks.join(''); if (rkeys.dataset.sig !== sig) { rkeys.dataset.sig = sig; rkeys.innerHTML = caps(ks); rnr.textContent = ks.length ? `Nr. ${P.KEY[ks[0]].nr} von ${P.nEins}` : ''; } };
+  const kn = k => P.KEY[k].kn;
+  /** Kopf im Ring. Bei „Beide Sender“: die Tasten und wer welchen Knopf drückt. Mit eigenem Namen: groß der eigene Knopf, so wie er auf dem Sender steht. */
+  const setCue = c => {
+    const sig = c ? opt.who + c.keys.join('') : '-';
+    if (rkeys.dataset.sig === sig) return;
+    rkeys.dataset.sig = sig;
+    if (!c) { rkeys.innerHTML = ''; rnr.textContent = ''; return; }
+    if (opt.who) {
+      const k = c.keys.find(x => senderOf(x) === opt.who), mit = c.keys.filter(x => x !== k).map(x => whoOf(senderOf(x)));
+      rkeys.innerHTML = `<span class="key xl knopf">${kn(k)}</span>`;
+      rnr.textContent = 'Dein Knopf' + (mit.length ? ' · mit ' + mit.join(' und ') : '');
+    } else {
+      const kns = [...new Set(c.keys.map(kn))];
+      rkeys.innerHTML = caps(c.keys);
+      rnr.textContent = c.keys.length < 2 ? `${whoOf(senderOf(c.keys[0]))} · Knopf ${kns[0]}` : kns.length === 1 ? `Beide · Knopf ${kns[0]}` : c.keys.map(k => `${whoOf(senderOf(k))} ${kn(k)}`).join(' · ');
+    }
+  };
+  const trackTxt = () => (!opt.sound ? 'Ohne Ton' : `Ton für ${opt.who ? whoOf(opt.who) : 'beide'}, ${opt.track === 'musik' && vault.has('team') ? 'mit Musik' : 'nur Ansagen'}`);
   const handTxt = (s, txt, cls) => { const h = hands[s]; if (h.dataset.c !== cls) { h.dataset.c = cls; h.className = 'hand' + (cls ? ' ' + cls : '') + (opt.who && opt.who !== s ? ' off' : ''); } const b = h.lastElementChild; if (b.textContent !== txt) b.textContent = txt; };
 
   function controls() {
@@ -155,18 +178,18 @@ export async function mount({ view, setTop }) {
   function idle() {
     const c = cues.find(mine);
     ring.className = 'ring'; arc.style.strokeDashoffset = C; rkeys.dataset.sig = '';
-    if (E.finished) { rkeys.innerHTML = ''; rnr.textContent = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Fertig. Beide Sender ausschalten.'; }
-    else { setKeys(myKeys(c)); rtime.innerHTML = `${Math.round(c.t)}<small> s</small>`; rlabel.textContent = 'vom Start bis zum ersten Drücken'; }
-    for (const s of [1, 2]) { const n = cues.find(x => x.keys.some(k => senderOf(k) === s)), key = n.keys.find(k => senderOf(k) === s); hands[s].dataset.c = '?'; handTxt(s, `Nr. ${P.KEY[key].nr} · Knopf ${P.KEY[key].kn}`, ''); }
+    if (E.finished) { setCue(null); rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = opt.who ? 'Fertig. Sender ausschalten.' : 'Fertig. Beide Sender ausschalten.'; }
+    else { setCue(c); rtime.innerHTML = `${Math.round(c.t)}<small> s</small>`; rlabel.textContent = 'vom Start bis zum ersten Drücken'; }
+    for (const s of [1, 2]) { const n = cues.find(x => x.keys.some(k => senderOf(k) === s)), key = n.keys.find(k => senderOf(k) === s); hands[s].dataset.c = '?'; handTxt(s, `Knopf ${kn(key)}`, ''); }
     tlbar.style.width = '0'; rclock.textContent = `Start ${startClock} · ${mmss(P.show.dur)} lang`;
-    rmark.textContent = !opt.sound ? 'Ohne Ton' : opt.track === 'musik' && vault.has('team') ? 'Tonspur mit Musik' : 'Tonspur nur Ansagen';
+    rmark.textContent = trackTxt();
   }
   function paint() {
     raf = 0; if (!alive) return;
     if (E.state === 'armed') {
       const left = Math.max(0, (E.armAt - Date.now()) / 1000);
       ring.className = 'ring'; arc.style.strokeDashoffset = C * clamp(left / 60, 0, 1);
-      setKeys(myKeys(cues.find(mine)));
+      setCue(cues.find(mine));
       rtime.innerHTML = left >= 60 ? hms(left) : `${Math.ceil(left)}<small> s</small>`;
       rlabel.textContent = 'bis zum Start um ' + clockT(E.armAt);
       rmark.textContent = 'Scharf geschaltet';
@@ -175,10 +198,10 @@ export async function mount({ view, setTop }) {
       tlbar.style.width = (t / END * 100).toFixed(2) + '%';
       rclock.textContent = `${mmss(Math.floor(t))} / ${mmss(END)}`; rmark.textContent = (E.probe ? 'Probelauf · ' : '') + markAt(t);
       if (!c) {
-        ring.className = 'ring'; arc.style.strokeDashoffset = 0; rkeys.innerHTML = ''; rnr.textContent = ''; rkeys.dataset.sig = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Alle Tasten gedrückt.';
+        ring.className = 'ring'; arc.style.strokeDashoffset = 0; setCue(null); rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = opt.who ? 'Alle deine Knöpfe gedrückt.' : 'Alle Tasten gedrückt.';
       } else {
         const prev = cues.slice(0, i).reverse().find(mine), tp = prev ? prev.t + R.beep : 0, left = c.t - t;
-        setKeys(myKeys(c));
+        setCue(c);
         if (left <= 0) {
           ring.className = 'ring press'; arc.style.strokeDashoffset = C * clamp(1 + left / R.beep, 0, 1);
           rtime.textContent = 'DRÜCKEN'; rlabel.textContent = 'halten, bis der Ton endet';
@@ -192,7 +215,7 @@ export async function mount({ view, setTop }) {
         const n = cues.find(x => t < x.t + R.beep && x.keys.some(k => senderOf(k) === s));
         if (!n) { handTxt(s, 'fertig', ''); continue; }
         const key = n.keys.find(k => senderOf(k) === s), left = n.t - t;
-        handTxt(s, left <= 0 ? `Nr. ${P.KEY[key].nr} drücken` : `Nr. ${P.KEY[key].nr} · Knopf ${P.KEY[key].kn} · ${left < 60 ? Math.ceil(left) + ' s' : mmss(left)}`, left <= 0 ? 'now' : left <= 8 ? 'next' : '');
+        handTxt(s, left <= 0 ? `Knopf ${kn(key)} drücken` : `Knopf ${kn(key)} · ${left < 60 ? Math.ceil(left) + ' s' : mmss(left)}`, left <= 0 ? 'now' : left <= 8 ? 'next' : '');
       }
     } else return;
     raf = requestAnimationFrame(paint);
@@ -203,12 +226,12 @@ export async function mount({ view, setTop }) {
 
   /** Der ganze Ablauf zum Nachlesen: Start, die Einsätze in der Reihenfolge des Drückens, die drei Lieder. */
   function rundown() {
-    const nKeys = cues.reduce((s, c) => s + c.keys.length, 0), joint = jointNrs();
+    const nKeys = cues.reduce((s, c) => s + c.keys.length, 0);
     const rows = cues.map(c => {
       const ks = c.keys.map(k => P.KEY[k]), k0 = ks[0];
       const hit = esc(String(k0.accn || '').replace(/\s*\(mit [A-H]\)/, ''));
       return `<div class="run-row">
-        <span class="run-keys"><b class="run-nr">Nr. ${k0.nr}</b>${ks.map(k => `<span class="key" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`).join('')}</span>
+        <span class="run-keys">${ks.map(k => `<span class="key" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`).join('')}</span>
         <span class="run-main"><b>Drücken ${at0(k0.press0)}</b>
           ${ks.map(k => `<span>${esc(k.who)}: Sender ${k.sender}, Knopf ${k.kn}</span>`).join('')}
           <span>Erster Schuss: ${hit}${Math.abs(k0.acc0) < 0.05 ? '' : ', ' + t0Txt(k0.acc0)}</span></span>
@@ -221,15 +244,15 @@ export async function mount({ view, setTop }) {
         <div class="result"><span>Start („los“)<small class="sub">Handy und Showmusik im selben Moment, für den Knall um 0 Uhr</small></span><b>${startClock} Uhr</b></div>
         <div class="result"><span>Der Knall um 0 Uhr<small class="sub">${cues[0].keys.join(' und ')}${cues[0].keys.length > 1 ? ' zusammen' : ''}, fällt ${lateTxt}</small></span><b>${de(firstBeat, 1)} s nach Start</b></div>
         <div class="result"><span>Länge der Show</span><b>${mmss(P.show.dur)}</b></div>
-        <h3 class="h2">${cues.length} Einsätze, ${nKeys} Tasten</h3>
-        <p class="small muted">Die Einsätze sind in der Reihenfolge des Drückens nummeriert. Bei zwei Tasten drücken beide im selben Moment, jeder auf seinem Sender. Vom Drücken bis zum ersten Schuss rechnet der Plan ${de(P.show.vorlauf, 1)} s.</p>
+        <h3 class="h2">${nKeys} Tasten in ${cues.length} Momenten</h3>
+        <p class="small muted">Jede Taste hat ihren eigenen Zünder und ihren eigenen Kanal.${pairTxt ? ` ${pairTxt} zünden im selben Moment: Dann drücken beide, jeder auf seinem Sender.` : ''} Vom Drücken bis zum ersten Schuss rechnet der Plan ${de(P.show.vorlauf, 1)} s.</p>
         <div class="run">${rows}</div>
-        <h3 class="h2">Nummern auf die Knöpfe kleben</h3>
-        <p class="small muted">Mit Kreppband und Stift. Dann drückt jeder nur noch die Nummer, die angesagt wird${joint.length ? `. Zusammen drückt ihr die ${joint.join(' und die ')}` : ''}.</p>
-        ${nrTable()}
+        <h3 class="h2">Reihenfolge der Knöpfe</h3>
+        <p class="small muted">Jeder drückt seine Knöpfe in dieser Reihenfolge, von links nach rechts. Gefüllte Knöpfe drückt ihr im selben Moment. Wer in den Optionen seinen Namen wählt, hört im Ohr nur die eigenen Knöpfe.</p>
+        ${orderTable()}
         <h3 class="h2">Musik</h3>
         ${songs}
-        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz die Nummer, wer drückt und den Knopf, zählt drei, zwei, eins, dann kommt der Piepton.</p>`,
+        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz den Knopf, so wie er auf dem Sender steht, zählt drei, zwei, eins, dann kommt der Piepton. Bei „Beide Sender“ sagt sie auch, wer drückt.</p>`,
     });
   }
 
@@ -240,7 +263,7 @@ export async function mount({ view, setTop }) {
       body: html`
         <p class="small muted">Wer drückt mit diesem Handy?</p>
         <div class="choice" id="o-who">${[[0, 'Beide Sender'], [1, esc(whoOf(1)) + ' · 1'], [2, esc(whoOf(2)) + ' · 2']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${who === v}">${l}</button>`).join('')}</div>
-        <p class="small muted" style="margin:6px 0 0">Sender 1 hat die Tasten A bis D, Sender 2 die Tasten E bis H. Mit „Beide Sender“ zeigt das Handy alle acht.</p>
+        <p class="small muted" style="margin:6px 0 0">Mit deinem Namen zeigt das Handy nur deine Knöpfe, und im Ohr läuft deine eigene Tonspur. Mit „Beide Sender“ kommen alle acht Tasten, die Ansage nennt dann, wer drückt.</p>
         <p class="small muted" style="margin-top:16px">Tonspur im Ohr</p>
         <div class="choice" id="o-track"><button type="button" data-v="ansagen" aria-pressed="${track === 'ansagen'}">Nur Ansagen</button><button type="button" data-v="musik" aria-pressed="${track === 'musik'}">Mit Musik</button></div>
         <p class="small muted" style="margin:6px 0 10px" id="o-hint">${teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.'}</p>
@@ -256,6 +279,7 @@ export async function mount({ view, setTop }) {
         <div class="article"><ol class="do">
           <li>Ohrhörer rein, Lautstärke prüfen. Die App hält den Bildschirm wach.</li>
           <li>Auf „los“ tippen, im selben Moment startet die Showmusik an der Anlage. Es gibt keinen Vorlauf: Regie und Musik laufen von der ersten Sekunde an gleich. Start um ${startClock} bringt den Knall auf 0 Uhr.</li>
+          <li>Mit zwei Handys: Jeder wählt oben seinen Namen. Beide stellen unter „Start zur Uhrzeit“ dieselbe Zeit ein und tippen „Scharf schalten“. Dann starten beide Handys von selbst im selben Moment.</li>
           <li>Der Ring läuft bis zum nächsten Drücken. Bei „DRÜCKEN“ und beim Piepton den Knopf drücken und halten, bis der Ton endet.</li>
           ${pairTxt ? `<li>${pairTxt} werden gleichzeitig gedrückt, auf jedem Sender ein Knopf.</li>` : ''}
           <li>Nur drücken, wenn der Sperrbereich frei ist.</li>
@@ -279,7 +303,7 @@ export async function mount({ view, setTop }) {
         });
         sheet.addEventListener('click', e => {
           const w = e.target.closest('#o-who button');
-          if (w) { store.set('who', +w.dataset.v); $$('#o-who button', sheet).forEach(b => b.setAttribute('aria-pressed', b === w)); if (ui) ui.enter(); return; }
+          if (w) { store.set('who', +w.dataset.v); $$('#o-who button', sheet).forEach(b => b.setAttribute('aria-pressed', b === w)); if (opt.sound) loadAudio().catch(() => {}); if (ui) ui.enter(); return; }
           const tr = e.target.closest('#o-track button');
           if (tr) {
             if (tr.dataset.v === 'musik' && !vault.has('team')) { pw.hidden = false; $('input', pw).focus(); return; }

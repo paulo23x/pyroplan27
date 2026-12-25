@@ -1,5 +1,5 @@
 // Wissen: Handgriffe und Regeln, kurz erklärt. Jedes Thema ist eine eigene Seite.
-import { P, viBurn, rate, tiltTxt, nrTable, jointNrs } from '../data.js';
+import { P, viBurn, rate, tiltTxt, orderTable, jointPairs } from '../data.js';
 import { html, esc, de, done, plural } from '../lib.js';
 import { icon } from '../icons.js';
 
@@ -79,7 +79,7 @@ const DAY = [
     ['Fächer bauen', 'Einzelschüsse und Römische Lichter auf ihre Brettchen setzen, Zündschnüre nach einer Seite.', '#/wissen/faecher', 'So geht ein Fächer'],
     ['Bodennester vorbauen', 'Je Nest ein Brett mit allen Teilen, die an derselben Stelle stehen, samt Visco-Kette. Jedes Brett mit Taste und Nummer beschriften.', '#/wissen/reihen', 'Bodenreihen und Nester'],
     ['Rohrbretter und Keile zuschneiden', 'Acht Rohrbretter als T-Form mit Stützbrett, die Lochpaare für die Rohre gleich mitbohren. Dazu die Holzkeile für die gekippten Batterien. Längen und Winkel stehen im Material.', '#/material', 'Zur Liste'],
-    ['Zündanlage testen', 'Draußen mit einem Talon: Zündet er sicher, welcher Knopf schaltet welchen Ausgang, reicht der Funk? Danach die Nummern der Einsätze auf die Knöpfe kleben.', '#/wissen/anlage', 'Was zu prüfen ist'],
+    ['Zündanlage testen', 'Draußen mit einem Talon: Zündet er sicher, welcher Knopf schaltet welchen Ausgang, reicht der Funk?', '#/wissen/anlage', 'Was zu prüfen ist'],
     ['Alles packen', 'Material nach der Packliste: Schnüre, Bretter, Folie, Klebeband, Werkzeug, Wasser.', '#/material', 'Zur Packliste'],
   ]],
   ['Vor Ort', 'bei Tageslicht', [
@@ -108,7 +108,7 @@ const TOPICS = [
   ['batterien', 'Batterien sichern und kippen', () => 'Stand, Richtung, Keil, Zündschnur'],
   ['reihen', 'Bodenreihen und Nester', () => `${P.mat.nests} Nester, zu Hause vorgebaut`],
   ['wetter', 'Abdecken und Wetter', () => 'Alufolie, Funkenflug, Nässe, Wind'],
-  ['anlage', 'Zündanlage testen', () => 'Belegung, Nummern auf den Knöpfen'],
+  ['anlage', 'Zündanlage testen', () => 'Belegung, Reihenfolge der Knöpfe'],
   ['sicherheit', 'Sicherheit am Platz', () => 'Regeln, die für alle gelten'],
 ];
 
@@ -119,9 +119,9 @@ const ART = {
     <p><b>Links und rechts gelten immer vom Publikum aus.</b> Vorn heißt zum Publikum hin, hinten heißt vom Publikum weg.</p>
     <p>Quer wird von der Mitte der Reihe gemessen, das ist die Linie durch die Paletten D und H. Sie liegt ${de(P.site.mu, 1)} m links neben der Längsachse des Platzes (Tor zu Tor). Längs wird von der Mittellinie des Platzes gemessen. Die Reihe steht auf der Hälfte, die vom Publikum weg liegt.</p>
     <h2>Tasten</h2>
-    <p>Jede Taste hat einen Buchstaben, eine Farbe, einen Knopf am Sender und eine Nummer für die Reihenfolge beim Drücken. Zu jeder Taste gehört eine Einheit: eine Palette, 90 cm davor ein Rohrbrett und 1,40 m davor die Bodenreihe mit ihren Nestern.</p>
-    <div class="list">${P.order.map(id => { const k = P.KEY[id]; return `<a class="row" href="#/plan/${id}">${key(id).replace('key sm', 'key')}<span class="row-main"><span class="row-title">${k.title}</span><span class="row-meta">${k.side}</span></span><span class="row-end">Nr. ${k.nr} · ${esc(k.who)} · Knopf ${k.kn}</span></a>`; })}</div>
-    <p class="small muted" style="margin-top:8px">Die Liste steht in der Reihenfolge, in der gedrückt wird. Tasten mit derselben Nummer drücken beide im selben Moment. Die Knöpfe heißen auf beiden Sendern A bis D. Auf den Flügeln A und E steht nur F2.</p>
+    <p>Jede Taste hat einen Buchstaben, eine Farbe und einen Knopf am Sender. Zu jeder Taste gehört eine Einheit: eine Palette, 90 cm davor ein Rohrbrett und 1,40 m davor die Bodenreihe mit ihren Nestern.</p>
+    <div class="list">${P.order.map(id => { const k = P.KEY[id]; return `<a class="row" href="#/plan/${id}">${key(id).replace('key sm', 'key')}<span class="row-main"><span class="row-title">${k.title}</span><span class="row-meta">${k.side}</span></span><span class="row-end">${esc(k.who)} · Knopf ${k.kn}</span></a>`; })}</div>
+    <p class="small muted" style="margin-top:8px">Die Liste steht in der Reihenfolge, in der gedrückt wird. ${jointPairs().map(p => p.join(' und ')).join(' sowie ')} zünden im selben Moment: Dann drücken beide, jeder auf seinem Sender. Die Knöpfe heißen auf beiden Sendern A bis D. Auf den Flügeln A und E steht nur F2.</p>
     <h2>Schnüre</h2>
     <div class="defs">
       <div>${fz('vi', 'Visco')}<p>Im Plan immer rot gezeichnet, die Schnur selbst ist grün. Sie brennt langsam und gleichmäßig: ${de(rate(), 2)} s je Zentimeter. Jedes Stück ist eine Pause im Ablauf.</p></div>
@@ -340,16 +340,15 @@ const ART = {
     const byOut = m => m.chs.slice().sort((a, b) => P.KEY[a].out - P.KEY[b].out);
     const pairs = P.order.map(id => P.KEY[id]).filter((k, i, a) => a.findIndex(o => o.press === k.press) === i)
       .map(k => P.keys.filter(o => o.press === k.press).map(o => o.id).sort()).filter(a => a.length > 1).map(a => a.join(' mit '));
-    const joint = jointNrs();
     return html`
     <p class="lede">Zwei Sender, vier Module, acht Ausgänge. Vor dem Aufbautag wird einmal geprüft, ob alles so schaltet, wie es im Plan steht.</p>
     <h2>Belegung</h2>
     <div class="list">${P.modules.map(m => `<div class="row"><span class="row-main"><span class="row-title">Modul ${m.id}</span><span class="row-meta">Sender ${m.sender}${who(m.sender) ? ', ' + esc(who(m.sender)) : ''}</span></span><span class="row-end">${byOut(m).map(c => `${key(c)}<span style="margin:0 8px 0 2px">Ausgang ${P.KEY[c].out}</span>`).join('')}</span></div>`)}</div>
     <p class="small muted" style="margin-top:8px">Auf beiden Sendern heißen die Knöpfe A bis D. Sender 1 schaltet damit die Tasten A bis D, Sender 2 die Tasten E bis H.${pairs.length ? ` ${pairs.length === 2 ? 'Zweimal' : pairs.length === 1 ? 'Einmal' : 'Mehrmals'} drücken beide gleichzeitig: ${andList(pairs)}.` : ''}</p>
-    <h2>Reihenfolge beim Drücken</h2>
-    <p>Die ${P.nEins} Einsätze sind durchnummeriert. Klebt die Nummern mit Kreppband auf die Knöpfe, dann drückt jeder nur noch die Nummer, die angesagt wird${joint.length ? `. Zusammen drückt ihr die ${joint.join(' und die ')}, sonst immer nur einer` : ''}.</p>
-    ${nrTable()}
-    <p class="small muted">Die Zeiten und Lieder zu jeder Nummer stehen unter <a href="#/show">Show</a> im Ablauf (Knopf mit den drei Strichen oben rechts).</p>
+    <h2>Reihenfolge der Knöpfe</h2>
+    <p>Jeder drückt seine Knöpfe in dieser Reihenfolge, von links nach rechts. Gefüllte Knöpfe drückt ihr im selben Moment, jeder auf seinem Sender.</p>
+    ${orderTable()}
+    <p class="small muted">Unter <a href="#/show">Show</a> wählt jeder in den Optionen (Zahnrad oben rechts) seinen Namen. Dann läuft im Ohr die eigene Tonspur: Sie sagt nur die eigenen Knöpfe an, mit dem Buchstaben, der auf dem Sender steht. Zeiten und Lieder stehen dort im Ablauf (Knopf mit den drei Strichen).</p>
     <h2>Wo die Module stehen</h2>
     <p>${P.modules.map((m, i) => `Modul ${m.id} ${i ? '' : 'steht '}zwischen ${byOut(m).join(' und ')}`).join(', ')}. Jeder Talon hängt mit seiner eigenen 5-m-Leitung direkt am Modul. Auf der <a href="#/plan">Platzkarte</a> sind die Module eingezeichnet, die Maße stehen in der Tabelle darunter.</p>
     <h2>Probe zu Hause</h2>
@@ -359,7 +358,6 @@ const ART = {
       <li>Abstand nehmen und den Knopf etwa 1 s gedrückt halten.</li>
       <li>Prüfen: Zündet er sicher? Wie lange dauert es, bis das Tapematch brennt? Die Zeit stoppen und aufschreiben. Der Plan rechnet dafür mit ${de(P.show.vorlauf_anz, 1)} s und insgesamt für alle Tasten mit ${de(P.show.vorlauf, 1)} s vom Knopfdruck bis zum ersten Schuss.</li>
       <li>Die Belegung prüfen: Welcher Knopf schaltet welchen Ausgang? Module und Leitungen danach beschriften.</li>
-      <li>Die Nummern 1 bis ${P.nEins} auf die Knöpfe kleben, wie in der Tabelle oben.</li>
       <li>Reichweite prüfen: Am Abend sind es vom Publikum bis zu den Modulen rund 55 m.</li>
     </ol>
     <p class="small muted">Weicht eure gestoppte Zeit vom Planwert ab, ändert sich im Plan nur dieser Vorlauf: Alle acht Tasten werden um denselben Betrag früher oder später gedrückt. Die Schnüre bleiben, wie sie sind.</p>
