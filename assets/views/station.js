@@ -94,7 +94,8 @@ export async function mount({ view, params, setTop }) {
     <div class="stage" id="stage">
       <div class="stage-load">Bild wird aufgebaut</div>
       <div class="stage-filter" id="filter" role="group" aria-label="Im Bild zeigen">
-        <button type="button" data-l="all" aria-pressed="true">Alles</button>
+        <button type="button" data-l="cur" aria-pressed="false" hidden></button>
+        <button type="button" data-l="all" aria-pressed="false">Alles</button>
         ${LAYERS.map(([l, name]) => `<button type="button" data-l="${l}" aria-pressed="false">${l === 'tm' || l === 'vi' ? `<i class="sw ${l}"></i>` : ''}${name}</button>`)}
       </div>
       <div class="stage-ui" id="views">
@@ -125,7 +126,8 @@ export async function mount({ view, params, setTop }) {
   const stageEl = $('#stage', view), body = $('#seg-body', view);
 
   let stage = null, disposed = false, tagsOn = store.get('tags', true), seg = lastSeg;
-  let layers = null;      // null = alles, sonst die Menge der sichtbaren Ebenen
+  let layers = null;      // Filter im Bild: null = keiner, sonst die Menge der sichtbaren Ebenen
+  let whole = false;      // „Alles“ ist angetippt: alles fest zu sehen, auch wenn ein Schritt offen ist. Gilt bis zum nächsten Schritt.
   let pin = null;         // in "Teile" und "Zündschnur": das angetippte Teil oder Stück, { it } oder { f }
   let open = Math.max(0, steps.findIndex(s => !done.has(k.id + ':' + s.id)));
   if (steps.every(s => done.has(k.id + ':' + s.id))) open = -1;
@@ -149,7 +151,7 @@ export async function mount({ view, params, setTop }) {
     }
     return out;
   }
-  /** Was gerade hervortritt und was beschriftet ist: Filter vor angetipptem Stück vor offenem Schritt. */
+  /** Was gerade hervortritt und was beschriftet ist: Filter vor angetipptem Stück vor „Alles“ vor offenem Schritt. */
   function picture() {
     const s = curStep();
     if (layers) return { focus: null, tags: defaultTags(null) };
@@ -161,11 +163,12 @@ export async function mount({ view, params, setTop }) {
       const f = pin.f;
       return { focus: ['f:' + f.id, 'p*', 'r*', 'n*', ...(f.items || []).map(id => 'b:' + id)], tags: [f.kind === 'vi' ? viTag(f) : tmTag(f)] };
     }
-    if (s) return { focus: s.sel, tags: s.tags && s.tags.length ? s.tags : defaultTags(new Set(s.sel)) };
+    if (s && !whole) return { focus: s.sel, tags: s.tags && s.tags.length ? s.tags : defaultTags(new Set(s.sel)) };
     return { focus: null, tags: defaultTags(null) };
   }
-  /** Bild neu einstellen. move: 'step' fährt die Kamera zum Schritt, 'pin' zum angetippten Stück, 'all' zeigt die ganze Palette. */
+  /** Bild neu einstellen. move: 'step' fährt die Kamera zum Schritt, 'pin' zum angetippten Stück, 'all' zeigt die ganze Palette aus derselben Richtung. */
   function apply(move, instant) {
+    syncFilter();
     if (!stage) return;
     const sc = picture(), s = curStep();
     stage.setLayers(layers ? Object.fromEntries(LAYERS.map(([l]) => [l, layers.has(l)])) : null);
@@ -173,27 +176,38 @@ export async function mount({ view, params, setTop }) {
     stage.setTags(tagsOn ? sc.tags.filter(t => on(TAG_LAYER[t.cls] || 'teile')) : []);
     if (move === 'step' && s) { stage.view(s.dir || 'iso', s.frame || s.sel, instant, s.zoom); setDirBtn(s.dir || 'iso'); }
     else if (move === 'pin' && pin) stage.view(pin.it ? 'iso' : null, pin.it ? ['b:' + pin.it.id] : ['f:' + pin.f.id, ...(pin.f.items || []).map(id => 'b:' + id)], instant, pin.it ? 0 : 0.3);
-    else if (move === 'all' || move === 'step') { stage.view('iso', null, instant); setDirBtn('iso'); }
+    else if (move === 'all') stage.view(null, null, instant);
+    else if (move === 'step') { stage.view('iso', null, instant); setDirBtn('iso'); }
     if (move === 'pin' && pin && pin.it) setDirBtn('iso');
   }
+  /** Leiste über dem Bild: Der erste Knopf nennt, was gerade hervortritt (Schritt oder angetipptes Teil). „Alles“ ist nur gedrückt, wenn wirklich alles fest zu sehen ist. */
   function syncFilter() {
-    $$('#filter button', view).forEach(b => b.setAttribute('aria-pressed', b.dataset.l === 'all' ? !layers : !!layers && layers.has(b.dataset.l)));
+    const s = curStep(), cur = pin ? (pin.it ? 'Dieses Teil' : 'Dieses Stück') : s ? 'Schritt ' + (open + 1) : '';
+    const full = layers ? layers.size === LAYERS.length : !pin && (whole || !s);
+    $$('#filter button', view).forEach(b => {
+      const l = b.dataset.l;
+      if (l === 'cur') { b.hidden = !cur; b.textContent = cur; }
+      b.setAttribute('aria-pressed', l === 'all' ? full : l === 'cur' ? !layers && !full : !!layers && layers.has(l));
+    });
   }
-  /** Filter im Bild: Solange alles zu sehen ist, zeigt ein Tipp nur diese eine Ebene. Weitere Tipps nehmen Ebenen dazu oder weg. */
+  /** Filter im Bild: Der erste Tipp auf eine Ebene zeigt nur diese, weitere nehmen Ebenen dazu oder weg. Sind alle fünf an, ist alles zu sehen.
+      Die Kamera bleibt dabei, wo sie ist. „Alles“ zeigt die ganze Palette, der erste Knopf führt zurück zum Schritt. */
   function tapLayer(l) {
-    const hadPin = !!pin;
-    if (l === 'all') { layers = null; if (pin) markRows(null); pin = null; }
-    else if (!layers) layers = new Set([l]);
-    else {
-      if (layers.has(l)) layers.delete(l); else layers.add(l);
-      if (!layers.size || layers.size === LAYERS.length) layers = null;
+    if (l === 'cur') {
+      if (pin && !layers) { pin = null; markRows(null); }      // noch einmal getippt: das Teil wieder loslassen
+      layers = null; whole = false; apply(pin ? 'pin' : 'step'); return;
     }
-    syncFilter(); apply(l === 'all' && hadPin ? 'step' : null);      // die Kamera bleibt, wo sie ist
+    if (l === 'all') { layers = null; whole = true; if (pin) { pin = null; markRows(null); } apply('all'); return; }
+    if (!layers) layers = new Set([l]);
+    else if (layers.has(l)) layers.delete(l);
+    else layers.add(l);
+    if (!layers.size) layers = null;
+    apply(null);
   }
   const markRows = p => $$('[data-row]', body).forEach(r => r.classList.toggle('on', !!p && r.dataset.row === (p.it ? 'b:' + p.it.id : 'f:' + p.f.id)));
   function setPin(p) {
     pin = p;
-    if (p && layers) { layers = null; syncFilter(); }
+    if (p) layers = null;
     markRows(p);
     apply(p ? 'pin' : 'step');
   }
@@ -277,17 +291,17 @@ export async function mount({ view, params, setTop }) {
   function onClick(e) {
     const t = e.target;
     const fl = t.closest('#filter button'); if (fl) { tapLayer(fl.dataset.l); return; }
-    const segBtn = t.closest('.seg button'); if (segBtn) { seg = segBtn.dataset.seg; renderSeg(); apply('step'); return; }
+    const segBtn = t.closest('.seg button'); if (segBtn) { seg = segBtn.dataset.seg; whole = false; renderSeg(); apply('step'); return; }
     const vb = t.closest('#views button');
     if (vb && stage) {
-      const s = curStep(), sel = layers ? null : pin ? (pin.it ? ['b:' + pin.it.id] : ['f:' + pin.f.id]) : s ? (s.frame || s.sel) : null;
-      stage.view(vb.dataset.v, sel, false, s && !layers && !pin ? s.zoom : 0); setDirBtn(vb.dataset.v); return;
+      const s = curStep(), sel = layers ? null : pin ? (pin.it ? ['b:' + pin.it.id] : ['f:' + pin.f.id]) : s && !whole ? (s.frame || s.sel) : null;
+      stage.view(vb.dataset.v, sel, false, s && !layers && !pin && !whole ? s.zoom : 0); setDirBtn(vb.dataset.v); return;
     }
     if (t.closest('#tags')) { tagsOn = !tagsOn; store.set('tags', tagsOn); $('#tags', view).setAttribute('aria-pressed', tagsOn); apply(null); return; }
     const dn = t.closest('[data-done]');
     if (dn) {
       const i = +dn.dataset.done, id = k.id + ':' + steps[i].id, was = done.has(id);
-      done.set(id, !was); pin = null;
+      done.set(id, !was); pin = null; whole = false;
       if (!was) { const nx = steps.findIndex((s, j) => j > i && !done.has(k.id + ':' + s.id)); open = nx >= 0 ? nx : steps.findIndex(s => !done.has(k.id + ':' + s.id)); }
       renderSteps(); apply('step');
       const li = $('.step.open', body); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
@@ -312,10 +326,10 @@ export async function mount({ view, params, setTop }) {
     }
     const fu = t.closest('[data-fuse]'); if (fu) { const f = P.FUSE[fu.dataset.fuse]; fuseSheet(f, k, () => focusFuse(f)); return; }
     const head = t.closest('.step-head');
-    if (head) { const i = +head.parentElement.dataset.i; open = open === i ? -1 : i; pin = null; renderSteps(); apply('step'); const li = $('.step.open', body); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+    if (head) { const i = +head.parentElement.dataset.i; open = open === i ? -1 : i; pin = null; whole = false; renderSteps(); apply('step'); const li = $('.step.open', body); if (li) li.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
   }
 
-  renderSeg();
+  renderSeg(); syncFilter();
   import('../scene.js').then(m => m.createStage(stageEl, k.id, {
     tagTop: 56,      // Platz für die Filterleiste
     uiBottom: true,  // unten links und rechts liegen Knöpfe

@@ -136,6 +136,8 @@ const ART = {
       <dt>B·N3·2</dt><dd>Taste B, Nest 3, zweites Visco</dd>
       <dt>G·N·4</dt><dd>Taste G, Bodenreihe mit einer Kette für alle Nester, viertes Visco</dd>
     </dl>
+    <h2>Knöpfe über dem Bild</h2>
+    <p><b>Schritt</b> hebt hervor, was gerade dran ist, alles andere wird durchsichtig. <b>Alles</b> zeigt die ganze Palette mit Rohrbrett und Bodenreihe. Tapematch, Visco, Zünder, Batterien und Paletten zeigen nur das, was angetippt ist, auch mehreres zusammen.</p>
     <h2>Begriffe</h2>
     <dl class="gloss">
       <dt>Einheit</dt><dd>Alles, was an einer Taste hängt: Palette, Rohrbrett und Bodenreihe</dd>
