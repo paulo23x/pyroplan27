@@ -330,7 +330,8 @@ export async function mount({ view, params, setTop }) {
     const l = $('.stage-load', stageEl); if (l) l.remove();
     apply('step', true);
     if (!store.get('hint3d', false)) {
-      const h = document.createElement('div'); h.className = 'stage-hint'; h.textContent = 'Ein Finger dreht, zwei Finger zoomen und schieben';
+      const h = document.createElement('div'); h.className = 'stage-hint'; h.textContent = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches
+        ? 'Ziehen dreht, das Mausrad zoomt, die rechte Maustaste schiebt' : 'Ein Finger dreht, zwei Finger zoomen und schieben';
       stageEl.append(h); setTimeout(() => { h.style.opacity = 0; }, 4200); setTimeout(() => h.remove(), 4800);
       store.set('hint3d', true);
     }

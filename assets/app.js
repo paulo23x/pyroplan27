@@ -18,7 +18,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '2.5';
+export const VERSION = '2.6';
 
 /* Haken aus einem älteren Plan passen nicht zu den neuen Teilen und Längen: beim ersten Start mit diesem Plan einmal leeren. */
 const PLAN_REV = 'finale-1';
@@ -45,6 +45,8 @@ if (store.get('planrev.r') !== PLAN_REV_R) {
 
 const top = $('#top'), view = $('#view'), tabs = $('#tabs');
 let cleanup = null, token = 0;
+/* Sichtbare Höhe der Ansicht als Maß für den Stil: Am großen Bildschirm bleibt die Karte im Aufbau links in voller Höhe stehen. */
+if (window.ResizeObserver) new ResizeObserver(() => view.style.setProperty('--vh', view.clientHeight + 'px')).observe(view);
 
 /* ---------- Kopfzeile ---------- */
 export function setTop({ title, sub, back, big, right } = {}) {
@@ -121,7 +123,7 @@ export function openSettings() {
       offlineState().then(s => {
         const el = sheet.querySelector('#set-off'); if (!el) return;
         el.textContent = !s ? 'Ohne Netz: Der Speicher ist noch nicht bereit. Die App einmal mit Netz schließen und wieder öffnen.'
-          : s.have >= s.need ? 'Ohne Netz nutzbar: Alles ist auf diesem Handy gespeichert.'
+          : s.have >= s.need ? 'Ohne Netz nutzbar: Alles ist auf diesem Gerät gespeichert.'
           : `Ohne Netz: Es fehlen noch ${s.need - s.have} von ${s.need} Dateien. Mit Netz kurz geöffnet lassen.`;
       });
       sheet.querySelector('#set-theme').addEventListener('click', e => {

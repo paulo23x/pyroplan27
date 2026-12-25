@@ -1,6 +1,6 @@
 # Pyroplan 27
 
-Web-App für ein Bauteam: Aufbauplan eines Feuerwerks mit 3D-Ansicht je Palette, Zündschnur-Längen, Visco-Rechner, Zuschnittliste, Tipps und einem Countdown für die Show. Läuft auf dem Handy und nach dem ersten Öffnen ohne Netz.
+Web-App für ein Bauteam: Aufbauplan eines Feuerwerks mit 3D-Ansicht je Palette, Zündschnur-Längen, Visco-Rechner, Zuschnittliste, Tipps und einem Countdown für die Show. Läuft auf dem Handy und nach dem ersten Öffnen ohne Netz. Im Browser am PC (ab 1100 px Fensterbreite) steht im Aufbau links die Karte oder das 3D-Bild in voller Höhe, rechts die Spalte mit Schritten, Teilen und Zündschnur.
 
 Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildschirm“.
 
