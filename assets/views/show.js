@@ -2,7 +2,7 @@
 // Die Uhr des Handys gibt den Takt vor (die Musikanlage läuft unabhängig davon in Echtzeit),
 // der Ton wird daran ausgerichtet. Der Lauf übersteht auch einen Wechsel der Ansicht.
 // Regie-Spur und Showmusik starten im selben Moment (kein Vorlauf): Zeit in der Spur = Showzeit.
-import { P, t0Txt } from '../data.js';
+import { P, t0Txt, nrTable, jointNrs } from '../data.js';
 import { $, $$, html, de, mmss, store, clamp, esc } from '../lib.js';
 import { icon } from '../icons.js';
 import { openSheet, toast } from '../app.js';
@@ -118,7 +118,7 @@ export async function mount({ view, setTop }) {
   view.innerHTML = html`<div class="regie">
     <div class="ring-wrap"><div class="ring" id="ring">
       <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="trk" cx="50" cy="50" r="46" fill="none" stroke-width="3"/><circle class="arc" id="arc" cx="50" cy="50" r="46" fill="none" stroke-width="3" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg>
-      <div class="ring-in"><div class="ring-keys" id="rkeys"></div><div class="ring-time" id="rtime"></div><div class="ring-label" id="rlabel"></div></div>
+      <div class="ring-in"><div class="ring-nr" id="rnr"></div><div class="ring-keys" id="rkeys"></div><div class="ring-time" id="rtime"></div><div class="ring-label" id="rlabel"></div></div>
     </div></div>
     <div class="hands"><div class="hand" id="hand1"><small>${esc(whoOf(1))} · Sender 1</small><b></b></div><div class="hand" id="hand2"><small>${esc(whoOf(2))} · Sender 2</small><b></b></div></div>
     <div class="timeline" id="tline" role="button" tabindex="0" aria-label="Ablauf ansehen"><div class="tl"><i id="tlbar" style="width:0"></i></div>
@@ -135,14 +135,14 @@ export async function mount({ view, setTop }) {
     for (let i = x.length - 1; i >= 0; i--) x[i] = Math.min(x[i], i < x.length - 1 ? x[i + 1] - hw[i + 1] - hw[i] - GAP : W - hw[i]);
     $$('.tkl', view).forEach((el, i) => { el.style.left = (x[i] - at[i]).toFixed(1) + 'px'; });
   })();
-  const ring = $('#ring', view), arc = $('#arc', view), rkeys = $('#rkeys', view), rtime = $('#rtime', view), rlabel = $('#rlabel', view);
+  const ring = $('#ring', view), arc = $('#arc', view), rkeys = $('#rkeys', view), rnr = $('#rnr', view), rtime = $('#rtime', view), rlabel = $('#rlabel', view);
   const hands = { 1: $('#hand1', view), 2: $('#hand2', view) }, tlbar = $('#tlbar', view), rclock = $('#rclock', view), rmark = $('#rmark', view), ctl = $('#ctl', view);
 
   const mine = c => !opt.who || c.keys.some(k => senderOf(k) === opt.who);
   const myKeys = c => (opt.who ? c.keys.filter(k => senderOf(k) === opt.who) : c.keys);
   const caps = keys => keys.map(k => `<span class="key xl" style="--k:${P.KEY[k].col};--ki:${P.KEY[k].ink}">${k}</span>`).join('');
   const markAt = t => { const m = t - R.lead; if (m < 0) return 'Gleich startet die Musik'; let name = ''; for (const [mt, n] of P.marks) if (m >= mt) name = n; return name === 'Countdown' ? 'Vorspiel und Countdown bis 0 Uhr' : name; };
-  const setKeys = ks => { const sig = ks.join(''); if (rkeys.dataset.sig !== sig) { rkeys.dataset.sig = sig; rkeys.innerHTML = caps(ks); } };
+  const setKeys = ks => { const sig = ks.join(''); if (rkeys.dataset.sig !== sig) { rkeys.dataset.sig = sig; rkeys.innerHTML = caps(ks); rnr.textContent = ks.length ? `Nr. ${P.KEY[ks[0]].nr} von ${P.nEins}` : ''; } };
   const handTxt = (s, txt, cls) => { const h = hands[s]; if (h.dataset.c !== cls) { h.dataset.c = cls; h.className = 'hand' + (cls ? ' ' + cls : '') + (opt.who && opt.who !== s ? ' off' : ''); } const b = h.lastElementChild; if (b.textContent !== txt) b.textContent = txt; };
 
   function controls() {
@@ -155,9 +155,9 @@ export async function mount({ view, setTop }) {
   function idle() {
     const c = cues.find(mine);
     ring.className = 'ring'; arc.style.strokeDashoffset = C; rkeys.dataset.sig = '';
-    if (E.finished) { rkeys.innerHTML = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Fertig. Beide Sender ausschalten.'; }
+    if (E.finished) { rkeys.innerHTML = ''; rnr.textContent = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Fertig. Beide Sender ausschalten.'; }
     else { setKeys(myKeys(c)); rtime.innerHTML = `${Math.round(c.t)}<small> s</small>`; rlabel.textContent = 'vom Start bis zum ersten Drücken'; }
-    for (const s of [1, 2]) { const n = cues.find(x => x.keys.some(k => senderOf(k) === s)), key = n.keys.find(k => senderOf(k) === s); hands[s].dataset.c = '?'; handTxt(s, `${key} · Knopf ${P.KEY[key].knopf}`, ''); }
+    for (const s of [1, 2]) { const n = cues.find(x => x.keys.some(k => senderOf(k) === s)), key = n.keys.find(k => senderOf(k) === s); hands[s].dataset.c = '?'; handTxt(s, `Nr. ${P.KEY[key].nr} · Knopf ${P.KEY[key].kn}`, ''); }
     tlbar.style.width = '0'; rclock.textContent = `Start ${startClock} · ${mmss(P.show.dur)} lang`;
     rmark.textContent = !opt.sound ? 'Ohne Ton' : opt.track === 'musik' && vault.has('team') ? 'Tonspur mit Musik' : 'Tonspur nur Ansagen';
   }
@@ -175,7 +175,7 @@ export async function mount({ view, setTop }) {
       tlbar.style.width = (t / END * 100).toFixed(2) + '%';
       rclock.textContent = `${mmss(Math.floor(t))} / ${mmss(END)}`; rmark.textContent = (E.probe ? 'Probelauf · ' : '') + markAt(t);
       if (!c) {
-        ring.className = 'ring'; arc.style.strokeDashoffset = 0; rkeys.innerHTML = ''; rkeys.dataset.sig = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Alle Tasten gedrückt.';
+        ring.className = 'ring'; arc.style.strokeDashoffset = 0; rkeys.innerHTML = ''; rnr.textContent = ''; rkeys.dataset.sig = ''; rtime.innerHTML = icon('check', 'huge'); rlabel.textContent = 'Alle Tasten gedrückt.';
       } else {
         const prev = cues.slice(0, i).reverse().find(mine), tp = prev ? prev.t + R.beep : 0, left = c.t - t;
         setKeys(myKeys(c));
@@ -192,7 +192,7 @@ export async function mount({ view, setTop }) {
         const n = cues.find(x => t < x.t + R.beep && x.keys.some(k => senderOf(k) === s));
         if (!n) { handTxt(s, 'fertig', ''); continue; }
         const key = n.keys.find(k => senderOf(k) === s), left = n.t - t;
-        handTxt(s, left <= 0 ? `${key} drücken` : `${key} · Knopf ${P.KEY[key].knopf} · ${left < 60 ? Math.ceil(left) + ' s' : mmss(left)}`, left <= 0 ? 'now' : left <= 8 ? 'next' : '');
+        handTxt(s, left <= 0 ? `Nr. ${P.KEY[key].nr} drücken` : `Nr. ${P.KEY[key].nr} · Knopf ${P.KEY[key].kn} · ${left < 60 ? Math.ceil(left) + ' s' : mmss(left)}`, left <= 0 ? 'now' : left <= 8 ? 'next' : '');
       }
     } else return;
     raf = requestAnimationFrame(paint);
@@ -203,15 +203,15 @@ export async function mount({ view, setTop }) {
 
   /** Der ganze Ablauf zum Nachlesen: Start, die Einsätze in der Reihenfolge des Drückens, die drei Lieder. */
   function rundown() {
-    const nKeys = cues.reduce((s, c) => s + c.keys.length, 0);
+    const nKeys = cues.reduce((s, c) => s + c.keys.length, 0), joint = jointNrs();
     const rows = cues.map(c => {
       const ks = c.keys.map(k => P.KEY[k]), k0 = ks[0];
       const hit = esc(String(k0.accn || '').replace(/\s*\(mit [A-H]\)/, ''));
       return `<div class="run-row">
-        <span class="run-keys">${ks.map(k => `<span class="key" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`).join('')}</span>
+        <span class="run-keys"><b class="run-nr">Nr. ${k0.nr}</b>${ks.map(k => `<span class="key" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`).join('')}</span>
         <span class="run-main"><b>Drücken ${at0(k0.press0)}</b>
-          ${ks.map(k => `<span>${esc(k.who)}: Sender ${k.sender}, Knopf ${k.knopf}</span>`).join('')}
-          <span>Einsatz: ${hit}${Math.abs(k0.acc0) < 0.05 ? '' : ', ' + t0Txt(k0.acc0)}</span></span>
+          ${ks.map(k => `<span>${esc(k.who)}: Sender ${k.sender}, Knopf ${k.kn}</span>`).join('')}
+          <span>Erster Schuss: ${hit}${Math.abs(k0.acc0) < 0.05 ? '' : ', ' + t0Txt(k0.acc0)}</span></span>
         <span class="run-end">${mmss(c.t)}<small>nach Start</small></span></div>`;
     });
     const songs = P.marks.map(([t, n]) => `<div class="result"><span>${esc(n === 'Countdown' ? 'Vorspiel und Countdown' : n)}${t > P.show.t0 + 0.05 ? `<small class="sub">${t0Txt(t - P.show.t0)}</small>` : ''}</span><span>${mmss(R.lead + t)}</span></div>`);
@@ -222,11 +222,14 @@ export async function mount({ view, setTop }) {
         <div class="result"><span>Der Knall um 0 Uhr<small class="sub">${cues[0].keys.join(' und ')}${cues[0].keys.length > 1 ? ' zusammen' : ''}, fällt ${lateTxt}</small></span><b>${de(firstBeat, 1)} s nach Start</b></div>
         <div class="result"><span>Länge der Show</span><b>${mmss(P.show.dur)}</b></div>
         <h3 class="h2">${cues.length} Einsätze, ${nKeys} Tasten</h3>
-        <p class="small muted">In der Reihenfolge des Drückens. Bei zwei Tasten drücken beide im selben Moment, jeder auf seinem Sender. Vom Drücken bis zum ersten Schuss rechnet der Plan ${de(P.show.vorlauf, 1)} s.</p>
+        <p class="small muted">Die Einsätze sind in der Reihenfolge des Drückens nummeriert. Bei zwei Tasten drücken beide im selben Moment, jeder auf seinem Sender. Vom Drücken bis zum ersten Schuss rechnet der Plan ${de(P.show.vorlauf, 1)} s.</p>
         <div class="run">${rows}</div>
+        <h3 class="h2">Nummern auf die Knöpfe kleben</h3>
+        <p class="small muted">Mit Kreppband und Stift. Dann drückt jeder nur noch die Nummer, die angesagt wird${joint.length ? `. Zusammen drückt ihr die ${joint.join(' und die ')}` : ''}.</p>
+        ${nrTable()}
         <h3 class="h2">Musik</h3>
         ${songs}
-        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz Sender und Knopf, zählt drei, zwei, eins, dann kommt der Piepton.</p>`,
+        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz die Nummer, wer drückt und den Knopf, zählt drei, zwei, eins, dann kommt der Piepton.</p>`,
     });
   }
 

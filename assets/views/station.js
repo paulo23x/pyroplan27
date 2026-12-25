@@ -34,7 +34,7 @@ function ignLine(it) {
 export function itemSheet(it, k, onShow) {
   const v = viOf(it), feed = feedOf(it), chain = feed ? ancestors(feed) : [];
   const dur = it.end - it.vis, tilt = tiltNote(it);
-  const rows = [`<li>${fzChip('ta', '', 'Talon ' + k.id)} <span class="muted small">${esc(k.who || '')}, Sender ${k.sender}, Knopf ${k.knopf}</span></li>`]
+  const rows = [`<li>${fzChip('ta', '', 'Talon ' + k.id)} <span class="muted small">${esc(k.who || '')}, Sender ${k.sender}, Knopf ${k.kn}</span></li>`]
     .concat(chain.map(f => `<li>${f.kind === 'vi' ? fzChip('vi', f.lab, cmT(viCm(f)) + ', ' + sec(f.dsec)) : fzChip('tm', '', esc(fuseName(f)) + ', ' + lenT(f.len))}</li>`))
     .concat([`<li><b>${esc(it.short)}</b></li>`]);
   openSheet({
@@ -106,7 +106,7 @@ export async function mount({ view, params, setTop }) {
     </div>
     <div class="pane" id="pane">
       <div class="press">
-        <p class="press-who"><b>Taste ${k.id} · ${esc(k.who || '')}</b> · Sender ${k.sender}, Knopf ${k.knopf} · Modul ${k.mod}, Ausgang ${k.out}</p>
+        <p class="press-who"><b>Taste ${k.id} · ${esc(k.who || '')}</b> · Nr. ${k.nr} von ${P.nEins} · Sender ${k.sender}, Knopf ${k.kn} · Modul ${k.mod}, Ausgang ${k.out}</p>
         <p class="press-when">drücken <b>${t0Txt(k.press0)}</b> <span>(Showzeit ${mmss(k.press, 1)})</span>${mates.map(o => `<span class="press-mate">gleichzeitig mit ${o.id} (${esc(o.who || '')})</span>`)}</p>
         <p class="press-pos">Lage: ${k.pos}</p>
       </div>

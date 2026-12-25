@@ -1,5 +1,5 @@
 // Plandaten laden, verknüpfen und alles ableiten, was die Ansichten brauchen.
-import { store, de, lenT } from './lib.js';
+import { store, de, lenT, esc } from './lib.js';
 
 export const P = { ready: false };
 
@@ -62,6 +62,11 @@ export async function loadPlan() {
     k.rackLen = (k.racks || []).reduce((s, r) => s + (r.x1 - r.x0), 0);
     k.pos = posTxt(k.x, k.z);
   });
+  // Einsätze in der Reihenfolge des Drückens: gleiche Drückzeit = ein Einsatz mit einer Nummer.
+  // Die Knöpfe heißen auf beiden Sendern A bis D (Knopf 1 bis 4 in den Daten).
+  const presses = [...new Set(d.keys.map(k => k.press))].sort((a, b) => a - b);
+  d.keys.forEach(k => { k.nr = presses.indexOf(k.press) + 1; k.kn = 'ABCD'[k.knopf - 1] || String(k.knopf); });
+  P.nEins = presses.length;
   d.zones.forEach(z => {
     z.its = z.items.map(id => P.ITEM[id]);
     z.fuses = d.fuses.filter(f => f.zone === z.id);
@@ -71,6 +76,18 @@ export async function loadPlan() {
   P.ready = true;
   return P;
 }
+
+/* ---------- Nummern der Einsätze auf den Sendern ---------- */
+/** Je Sender: wer ihn hält und welche Nummer auf welchem Knopf klebt (A bis D). */
+export const senderNrs = () => [...new Set(P.keys.map(k => k.sender))].sort().map(s => {
+  const ks = P.keys.filter(k => k.sender === s);
+  return { sender: s, who: (ks[0] || {}).who || '', nrs: [1, 2, 3, 4].map(n => (ks.find(k => k.knopf === n) || {}).nr || 0) };
+});
+/** Nummern, bei denen beide Sender im selben Moment drücken. */
+export const jointNrs = () => [...new Set(P.keys.filter(k => P.keys.some(o => o !== k && o.press === k.press)).map(k => k.nr))].sort((a, b) => a - b);
+/** Tabelle zum Bekleben der Sender: eine Zeile je Sender, eine Spalte je Knopf. */
+export const nrTable = () => `<div class="nrtab"><span></span>${['A', 'B', 'C', 'D'].map(b => `<span class="nh">Knopf ${b}</span>`).join('')}${senderNrs().map(r =>
+  `<span class="nw">${esc(r.who || 'Sender ' + r.sender)}<small>Sender ${r.sender}</small></span>${r.nrs.map(n => `<span class="nn">${n || '–'}</span>`).join('')}`).join('')}</div>`;
 
 /* ---------- Visco: Brenndauer und Längen ---------- */
 export const ZUGABE = 4;       // cm je Stück zum Überlappen (2 cm vorn, 2 cm hinten)
