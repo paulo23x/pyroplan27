@@ -2,6 +2,7 @@
 import { $, esc, store, html } from './lib.js';
 import { icon } from './icons.js';
 import { loadPlan } from './data.js';
+import { offlineState, renew, search, startUpdates } from './update.js';
 
 const TABS = [
   ['plan', 'Aufbau', 'plan'],
@@ -18,7 +19,10 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '2.7';
+export const VERSION = '2.8';
+/* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
+const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
+store.set('version', VERSION);
 
 /* Haken aus einem älteren Plan passen nicht zu den neuen Teilen und Längen: beim ersten Start mit diesem Plan einmal leeren. */
 const PLAN_REV = 'finale-1';
@@ -86,6 +90,7 @@ export function toast(text, action, fn, ms = 4200, keep = false) {
   document.body.append(el);
   requestAnimationFrame(() => el.classList.add('in'));
   if (ms) setTimeout(() => { el.classList.remove('in'); setTimeout(() => el.remove(), 250); }, ms);
+  return el;
 }
 
 /* ---------- Darstellung ---------- */
@@ -93,17 +98,6 @@ export function applyTheme(t) {
   if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
   const bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   const m = document.querySelector('meta[name="theme-color"]'); if (m && bg) m.content = bg;
-}
-
-/** Fragt den Offline-Speicher, ob alle Dateien da sind. */
-function offlineState() {
-  const sw = navigator.serviceWorker && navigator.serviceWorker.controller;
-  if (!sw) return Promise.resolve(null);
-  return new Promise(res => {
-    const ch = new MessageChannel(), t = setTimeout(() => res(null), 2000);
-    ch.port1.onmessage = e => { clearTimeout(t); res(e.data); };
-    sw.postMessage('status', [ch.port2]);
-  });
 }
 
 export function openSettings() {
@@ -116,9 +110,10 @@ export function openSettings() {
       <div class="choice" id="set-theme">${[['auto', 'Automatisch'], ['light', 'Hell'], ['dark', 'Dunkel']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>
       <p class="small muted" style="margin:6px 0 18px">Hell für draußen bei Tageslicht, dunkel für den Abend.</p>
       ${standalone ? '' : `<div class="note"><b>Als App aufs Handy:</b> in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“. Danach läuft alles auch ohne Netz.</div>`}
+      <button class="opt" id="set-new" type="button"><span class="opt-main">Nach neuer Version suchen<small role="status">Auf diesem Gerät läuft Version ${VERSION}. Neue Versionen holt sich die App von selbst, sobald du sie öffnest und Netz hast.</small></span>${icon('load')}</button>
       <button class="opt" id="set-reset" type="button"><span class="opt-main">Abgehakte Schritte zurücksetzen<small>Haken bei Schritten und Zuschnitt auf diesem Gerät löschen</small></span>${icon('reset')}</button>
       <p class="small muted" style="margin-top:16px" id="set-off"></p>
-      <p class="small muted" style="margin-top:6px">Pyroplan 27, Version ${VERSION}. Haken, Messwerte und geöffnete Schlösser bleiben nur auf diesem Gerät.</p>`,
+      <p class="small muted" style="margin-top:6px">Haken, Messwerte und geöffnete Schlösser bleiben nur auf diesem Gerät, auch wenn sich die App erneuert.</p>`,
     onMount(sheet, close) {
       offlineState().then(s => {
         const el = sheet.querySelector('#set-off'); if (!el) return;
@@ -131,6 +126,21 @@ export function openSettings() {
         store.set('theme', b.dataset.v); applyTheme(b.dataset.v);
         sheet.querySelectorAll('#set-theme button').forEach(x => x.setAttribute('aria-pressed', x === b));
         route(true);
+      });
+      const neu = sheet.querySelector('#set-new'), txt = neu.querySelector('small');
+      neu.addEventListener('click', async () => {
+        if (neu.disabled) return;
+        neu.disabled = true; txt.textContent = 'Suche läuft. Gibt es etwas Neues, wird es gleich geladen.';
+        const r = await search();
+        txt.textContent = {
+          neu: 'Neue Version geladen, die App startet neu.',
+          aktuell: `Version ${VERSION} ist die neueste.`,
+          netz: 'Kein Netz. Bitte später noch einmal versuchen.',
+          fehler: 'Das Laden ist abgebrochen. Bitte mit gutem Netz noch einmal versuchen.',
+          ohne: 'In diesem Browser gibt es keinen Speicher für die App. Die Seite einfach neu laden.',
+        }[r];
+        neu.disabled = false;
+        if (r === 'neu') setTimeout(renew, 500);
       });
       sheet.querySelector('#set-reset').addEventListener('click', () => {
         const old = store.get('done', {});
@@ -177,24 +187,23 @@ tabs.innerHTML = TABS.map(([id, label, ic]) => `<a href="#/${id}" data-tab="${id
 window.addEventListener('hashchange', () => route());
 applyTheme(store.get('theme', 'auto'));
 if (window.matchMedia) matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { applyTheme(store.get('theme', 'auto')); route(true); });
-route();
+route().then(() => {
+  // Hat sich die App eben erneuert, steht sie wieder an derselben Stelle der Liste.
+  try {
+    const [hash, y, at] = JSON.parse(sessionStorage.getItem('pp27.ort') || '[]'); sessionStorage.removeItem('pp27.ort');
+    if (hash === location.hash && Date.now() - at < 30e3) view.scrollTop = y;
+  } catch (e) { /* egal */ }
+});
 
 // Alle Bereiche kurz nach dem Start vorladen: Danach braucht kein Wechsel mehr das Netz,
 // und eine neue Version kann sich nicht mitten in der Nutzung mit der alten mischen.
 setTimeout(() => { for (const load of Object.values(VIEWS)) load().catch(() => {}); }, 1500);
 
-/* ---------- Ohne Netz nutzbar ---------- */
-if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-  const hadWorker = !!navigator.serviceWorker.controller;   // beim ersten Installieren gibt es nichts zu melden
-  let told = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (!hadWorker || told) return;
-    told = true;
-    const tell = () => {
-      if ($('#app').classList.contains('live')) { setTimeout(tell, 20000); return; }   // nicht mitten in der Show
-      toast('Neue Version ist da.', 'Neu laden', () => location.reload(), 12000, true);
-    };
-    tell();
-  });
-  navigator.serviceWorker.register('sw.js').catch(() => { /* ohne Offline-Speicher weiter */ });
-}
+/* ---------- Ohne Netz nutzbar, neue Versionen von selbst ---------- */
+let offered = null;
+startUpdates({
+  live: () => $('#app').classList.contains('live'),
+  offer() { if (!offered || !offered.isConnected) offered = toast('Neue Version ist da.', 'Neu laden', renew, 0, true); },     // bleibt stehen, in der Show unsichtbar
+  leave() { try { sessionStorage.setItem('pp27.ort', JSON.stringify([location.hash, view.scrollTop, Date.now()])); } catch (e) { /* egal */ } },
+});
+if (wasVersion && wasVersion !== VERSION) setTimeout(() => toast(`Die App ist erneuert: Version ${VERSION}.`, null, null, 5000, true), 700);

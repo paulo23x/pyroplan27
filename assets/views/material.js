@@ -3,6 +3,7 @@ import { P, viCm, viBurn, cmT, viscoTotals, rate, rateIsMeasured, fuseName, name
 import { $, html, esc, de, sec, lenT, done, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
 import { toast } from '../app.js';
+import { hold } from '../update.js';
 
 const ROLLE_TM = 15;      // Meter Tapematch je Rolle
 const keyTag = k => `<span class="key sm" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`;
@@ -152,7 +153,7 @@ function calc(view) {
     const t = e.target;
     if (t.closest('#sw')) {
       if (running) { running = false; cancelAnimationFrame(raf); elapsed = (performance.now() - t0) / 1000; }
-      else { running = true; t0 = performance.now(); elapsed = 0; tick(); }
+      else { running = true; t0 = performance.now(); elapsed = 0; hold('messung', true); tick(); }      // bis zum Eintragen kein Neuladen
       const cmv = $('#in-cm', el).value; render(); $('#in-cm', el).value = cmv; return;
     }
     if (t.closest('#add')) {
@@ -160,7 +161,7 @@ function calc(view) {
       if (!(cm >= 5 && cm <= 300) || !(s >= 1 && s <= 900)) { toast('Bitte Länge (5 bis 300 cm) und Zeit (ab 1 s) eintragen.'); return; }
       const rr = s / cm;
       if (rr < 0.2 || rr > 3) { toast('Das ergibt ' + de(rr, 2) + ' s je cm. Das passt nicht zu Visco, bitte Werte prüfen.'); return; }
-      store.set('probe', cm); store.set('meas', meas().concat([{ cm, s }])); elapsed = 0; render(); return;
+      store.set('probe', cm); store.set('meas', meas().concat([{ cm, s }])); elapsed = 0; hold('messung', false); render(); return;
     }
     const del = t.closest('[data-del]'); if (del) { const l = meas(); l.splice(+del.dataset.del, 1); store.set('meas', l); render(); return; }
     if (t.closest('#apply')) {
@@ -171,7 +172,7 @@ function calc(view) {
   });
   render();
   view.append(el);
-  return () => cancelAnimationFrame(raf);
+  return () => { cancelAnimationFrame(raf); hold('messung', false); };
 }
 
 /* ---------- Zuschnittliste ---------- */

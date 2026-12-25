@@ -1,48 +1,184 @@
-// Pyroplan 27: hält die App ohne Netz verfügbar.
+// Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = '20b3e6f540';
+const VERSION = 'deb7827c6c', APP = '2.8';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
-const CORE = ["assets/app.css", "assets/app.js", "assets/crypto.js", "assets/data.js", "assets/fonts/barlow-condensed-latin-500-normal.woff2", "assets/fonts/barlow-condensed-latin-600-normal.woff2", "assets/fonts/barlow-latin-400-normal.woff2", "assets/fonts/barlow-latin-500-normal.woff2", "assets/fonts/barlow-latin-600-normal.woff2", "assets/fonts/barlow-semi-condensed-latin-600-normal.woff2", "assets/icons.js", "assets/lib.js", "assets/scene.js", "assets/steps.js", "assets/views/kasse.js", "assets/views/material.js", "assets/views/plan.js", "assets/views/show.js", "assets/views/station.js", "assets/views/wissen.js", "data/kasse.bin", "data/locks.json", "data/plan.json", "icons/apple-touch-icon.png", "icons/icon-192.png", "icons/icon-512.png", "index.html", "manifest.webmanifest"];
-const EXTRA = ["assets/vendor/OrbitControls.js", "assets/vendor/RoomEnvironment.js", "assets/vendor/RoundedBoxGeometry.js", "assets/vendor/three.module.min.js", "audio/regie_ansagen.mp3", "audio/regie_ansagen_1.mp3", "audio/regie_ansagen_2.mp3", "data/bilder.bin", "img/teile/bengalfeuer-rot.webp", "img/teile/bengalfeuer-violett.webp", "img/teile/big-bang.webp", "img/teile/big-color-orc-gold.webp", "img/teile/big-color-orc-gruen.webp", "img/teile/blitz-rums.webp", "img/teile/brokat-pastell.webp", "img/teile/bujny-crackling.webp", "img/teile/bujny-plum.webp", "img/teile/bujny-strobe.webp", "img/teile/corolla-blue.webp", "img/teile/el-titanio.webp", "img/teile/faecher-roemische-lichter.webp", "img/teile/faecher-single-shot.webp", "img/teile/faecher-thunder-kong.webp", "img/teile/faecher-thunderking.webp", "img/teile/fermata-100a.webp", "img/teile/fingerspitzengefuehl.webp", "img/teile/flash.webp", "img/teile/flashback.webp", "img/teile/funken-finale.webp", "img/teile/gatlinga-570.webp", "img/teile/kameleon.webp", "img/teile/kilo-one.webp", "img/teile/lemon-crossette.webp", "img/teile/nebula.webp", "img/teile/neon-zwerg.webp", "img/teile/pyroshow-2000.webp", "img/teile/red-crossette.webp", "img/teile/silber-fontaene.webp", "img/teile/snowblind-z-1.webp", "img/teile/solar-flare.webp", "img/teile/strobe-iskierka.webp", "img/teile/strobo-gnome.webp", "img/teile/stroboskop-gelb.webp", "img/teile/stroboskop-gruen.webp", "img/teile/stroboskop-rot.webp", "img/teile/terremoto.webp", "img/teile/untamed-warrior.webp", "img/teile/wilk.webp", "img/teile/wzor.webp", "img/teile/xxl-vulkan-gold.webp", "img/teile/xxl-vulkan-silber.webp"];
+// Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
+const CORE = {
+ "assets/app.css": "d4926794c715241d",
+ "assets/app.js": "c8bed0a01efd1d18",
+ "assets/crypto.js": "4d1640cde7b98dfb",
+ "assets/data.js": "180d2a00c287644d",
+ "assets/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
+ "assets/fonts/barlow-condensed-latin-600-normal.woff2": "215a93c696f44203",
+ "assets/fonts/barlow-latin-400-normal.woff2": "b0a8ad37ac45f5fb",
+ "assets/fonts/barlow-latin-500-normal.woff2": "cd759df8ef9efc98",
+ "assets/fonts/barlow-latin-600-normal.woff2": "4b52ddd4836b592d",
+ "assets/fonts/barlow-semi-condensed-latin-600-normal.woff2": "f158417e9207b536",
+ "assets/icons.js": "f837bb3c88f38cb0",
+ "assets/lib.js": "71b2c9eb7e7ef731",
+ "assets/scene.js": "5ded60f05408c1f2",
+ "assets/steps.js": "60f04a0f5abdad0d",
+ "assets/update.js": "4229bbe03678f8d5",
+ "assets/views/kasse.js": "9ad3bd85b81e5aaf",
+ "assets/views/material.js": "53214cf200460f1c",
+ "assets/views/plan.js": "be549ee0760b23f8",
+ "assets/views/show.js": "dad7f07d8200850d",
+ "assets/views/station.js": "5071860d65a8ddaa",
+ "assets/views/wissen.js": "33d506772aed92b4",
+ "data/kasse.bin": "4d858650f335cc94",
+ "data/locks.json": "06d78ff077cd4625",
+ "data/plan.json": "3506ac9980827fee",
+ "icons/apple-touch-icon.png": "69b782074bb1d16b",
+ "icons/icon-192.png": "18d69f21e396ad92",
+ "icons/icon-512.png": "757d36975de05d18",
+ "index.html": "6a3405478767fe18",
+ "manifest.webmanifest": "58d147ce245ff0b1"
+};
+const EXTRA = {
+ "assets/vendor/OrbitControls.js": "e9c4f26866d39a36",
+ "assets/vendor/RoomEnvironment.js": "625d0d8ac8690a73",
+ "assets/vendor/RoundedBoxGeometry.js": "f0cb82abfa308703",
+ "assets/vendor/three.module.min.js": "08fd7545d13d2c7f",
+ "audio/regie_ansagen.mp3": "1dd58d18587e8b6b",
+ "audio/regie_ansagen_1.mp3": "adb4827b11a792a9",
+ "audio/regie_ansagen_2.mp3": "af670c4b7b651dcf",
+ "data/bilder.bin": "cd26398a4cdc5a48",
+ "img/teile/bengalfeuer-rot.webp": "310f22937d1ddd82",
+ "img/teile/bengalfeuer-violett.webp": "f8effe7c00300601",
+ "img/teile/big-bang.webp": "88d867ae843cf2f7",
+ "img/teile/big-color-orc-gold.webp": "9451db438b574a9f",
+ "img/teile/big-color-orc-gruen.webp": "19dbd3f72b4a6c78",
+ "img/teile/blitz-rums.webp": "335cccf69b47a062",
+ "img/teile/brokat-pastell.webp": "d45bb1e90888980c",
+ "img/teile/bujny-crackling.webp": "e251286e433631df",
+ "img/teile/bujny-plum.webp": "50d6ededcefa82d9",
+ "img/teile/bujny-strobe.webp": "bb2267d2db7032d7",
+ "img/teile/corolla-blue.webp": "8a48998aa2411c8e",
+ "img/teile/el-titanio.webp": "f127f24ab6ec7979",
+ "img/teile/faecher-roemische-lichter.webp": "df8ab10fe7bd34e8",
+ "img/teile/faecher-single-shot.webp": "f475ad0a0a9da832",
+ "img/teile/faecher-thunder-kong.webp": "ae2e5016cda8b038",
+ "img/teile/faecher-thunderking.webp": "ba4130d811adfd12",
+ "img/teile/fermata-100a.webp": "c6ba21c5cea0ebf2",
+ "img/teile/fingerspitzengefuehl.webp": "8859cb7fb17fd0bf",
+ "img/teile/flash.webp": "7264c7d03c327340",
+ "img/teile/flashback.webp": "13e3fdf8f936e242",
+ "img/teile/funken-finale.webp": "ff9ac3c6dfdab38f",
+ "img/teile/gatlinga-570.webp": "db669d62f7786271",
+ "img/teile/kameleon.webp": "de82078b722c23fb",
+ "img/teile/kilo-one.webp": "b15329384aeecba5",
+ "img/teile/lemon-crossette.webp": "ed9ca777d7f34d71",
+ "img/teile/nebula.webp": "4dea6e895b0dfa7e",
+ "img/teile/neon-zwerg.webp": "5506cda797dd1557",
+ "img/teile/pyroshow-2000.webp": "474b1a162582c4a2",
+ "img/teile/red-crossette.webp": "380f57321a100118",
+ "img/teile/silber-fontaene.webp": "3c40c8d92c5717d6",
+ "img/teile/snowblind-z-1.webp": "a263413bbe0ad595",
+ "img/teile/solar-flare.webp": "04b33ae0e46f7c96",
+ "img/teile/strobe-iskierka.webp": "4e9a8c4d6a2bf60d",
+ "img/teile/strobo-gnome.webp": "e95821c806d0e426",
+ "img/teile/stroboskop-gelb.webp": "b1254b819e3f3c3d",
+ "img/teile/stroboskop-gruen.webp": "651ac543c024ce3e",
+ "img/teile/stroboskop-rot.webp": "215f034bdd7fead9",
+ "img/teile/terremoto.webp": "9425f9f586a48836",
+ "img/teile/untamed-warrior.webp": "e658e85a16059778",
+ "img/teile/wilk.webp": "73245e8c267338e0",
+ "img/teile/wzor.webp": "b725a7ba4d70cb26",
+ "img/teile/xxl-vulkan-gold.webp": "16a6850adbd994ee",
+ "img/teile/xxl-vulkan-silber.webp": "3a7060c932d36aba"
+};
+const SUM = { ...CORE, ...EXTRA };
+const BASE = new URL('./', location.href).pathname;
 
-const fresh = f => fetch(new Request(f, { cache: 'reload' })).then(r => { if (!r.ok) throw new Error(f); return r; });
-const store = (c, f) => fresh(f).then(r => c.put(f, r));
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const sumOf = async buf => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
+const pack = (buf, res) => new Response(buf, { headers: { 'Content-Type': res.headers.get('Content-Type') || 'application/octet-stream' } });
 
-// Erst der Kern (muss vollständig sein), dann die großen Dateien. Fehlt davon eine, wird sie beim ersten Gebrauch nachgeholt.
+/** Eine Datei genau in der Fassung dieser Version: aus einem Speicher auf dem Gerät, wenn sie dort gleich ist, sonst aus dem Netz.
+    So lädt eine neue Version nur, was sich geändert hat. Die Prüfsumme verhindert außerdem, dass sich alte und neue Dateien mischen,
+    solange der Server noch eine alte Kopie ausgibt. */
+async function get(f, boxes, tries) {
+  for (const box of boxes) {
+    const hit = await box.match(f);
+    if (hit) { const buf = await hit.arrayBuffer(); if (await sumOf(buf) === SUM[f]) return pack(buf, hit); }
+  }
+  for (let i = 1; i <= tries; i++) {
+    if (i > 1) await wait(1500 * (i - 1));
+    try {
+      const res = await fetch(`${f}?v=${SUM[f]}${i > 1 ? '-' + i : ''}`, { cache: 'reload' });
+      if (res.ok) { const buf = await res.arrayBuffer(); if (await sumOf(buf) === SUM[f]) return pack(buf, res); }
+    } catch (e) { /* nächster Versuch */ }
+  }
+  throw new Error('nicht geladen: ' + f);
+}
+
+// Der Kern muss vollständig sein, sonst bleibt die alte Version in Betrieb. Was schon geladen ist, bleibt für den nächsten Versuch liegen.
+// Fehlt eine der großen Dateien, wird sie beim ersten Gebrauch nachgeholt.
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE)
-    .then(c => Promise.all(CORE.map(f => store(c, f)))
-      .then(() => Promise.all(EXTRA.map(f => store(c, f).catch(() => store(c, f)).catch(() => {})))))
-    .then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const box = await caches.open(CACHE);
+    const old = (await caches.keys()).filter(k => k.startsWith('pp27-') && !k.startsWith('pp27-media-') && k !== CACHE);
+    const boxes = [box, ...await Promise.all(old.map(k => caches.open(k)))];
+    const put = async f => box.put(f, await get(f, boxes, 3));
+    await Promise.all(Object.keys(CORE).map(put));
+    await Promise.all(Object.keys(EXTRA).map(f => put(f).catch(() => {})));
+    stale = await unaware().catch(() => []);
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys()
-    .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== MEDIA).map(k => caches.delete(k))))
-    .then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k.startsWith('pp27-') && k !== CACHE && k !== MEDIA).map(k => caches.delete(k)));
+    await self.clients.claim();
+    for (const id of stale) { const c = await self.clients.get(id); if (c && c.navigate) c.navigate(BASE).catch(() => {}); }     // nicht abwarten: Das Laden braucht diesen Speicher fertig
+  })());
 });
 
-// Immer zuerst aus dem Speicher. Das Netz ist nur Ersatz, und was von dort kommt, wird behalten.
+let stale = [];
+/** Seiten bis Version 2.7 können sich nicht selbst erneuern und zeigen ihren Hinweis nur kurz: Sie werden einmal neu geladen.
+    Neuere Seiten antworten auf die Frage und wählen den Moment selbst. Ab dem 29.12. bleibt jede Seite in Ruhe, damit nichts in die Show platzt. */
+async function unaware() {
+  if (Date.now() > Date.UTC(2026, 11, 28, 23)) return [];
+  const pages = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(c => c.visibilityState === 'visible');
+  const knows = await Promise.all(pages.map(c => new Promise(res => {
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => res(true);
+    setTimeout(() => res(false), 1500);
+    c.postMessage('neu', [ch.port2]);
+  })));
+  return pages.filter((c, i) => !knows[i]).map(c => c.id);
+}
+
+/** Aus dem Speicher dieser Version. Fehlt die Datei dort, kommt sie aus dem Netz und wird behalten. */
+async function mine(f) {
+  const box = await caches.open(CACHE), hit = await box.match(f);
+  if (hit) return hit;
+  const res = await get(f, [], 1);
+  await box.put(f, res.clone());
+  return res;
+}
+async function media(req) {
+  const box = await caches.open(MEDIA), hit = await box.match(req, { ignoreSearch: true });
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.status === 200 && res.type === 'basic') box.put(req, res.clone());
+  return res;
+}
 self.addEventListener('fetch', e => {
   const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(caches.open(CACHE).then(c => c.match('index.html')).then(hit => hit || fetch(req)));
-    return;
-  }
-  const media = url.pathname.includes('/media/');
-  e.respondWith(caches.open(media ? MEDIA : CACHE).then(cache => cache.match(req, { ignoreSearch: true }).then(hit => hit || fetch(req).then(res => {
-    if (res.status === 200 && res.type === 'basic') cache.put(req, res.clone());
-    return res;
-  }))));
+  if (req.method !== 'GET' || url.origin !== location.origin || !url.pathname.startsWith(BASE)) return;
+  const f = req.mode === 'navigate' ? 'index.html' : decodeURI(url.pathname.slice(BASE.length));
+  if (SUM[f]) e.respondWith(mine(f).catch(() => fetch(req)));
+  else if (f.startsWith('media/')) e.respondWith(media(req));
 });
 
-// Die App fragt, ob alles gespeichert ist.
+// Die App fragt, welche Version hier liegt und ob alles gespeichert ist.
 self.addEventListener('message', e => {
   if (e.data !== 'status' || !e.ports[0]) return;
   e.waitUntil(caches.open(CACHE).then(c => c.keys()).then(keys => {
-    const have = new Set(keys.map(k => new URL(k.url).pathname));
-    const need = CORE.concat(EXTRA), base = new URL('./', location.href).pathname;
-    e.ports[0].postMessage({ version: VERSION, need: need.length, have: need.filter(f => have.has(base + encodeURI(f))).length });
+    const have = new Set(keys.map(k => new URL(k.url).pathname)), need = Object.keys(SUM);
+    e.ports[0].postMessage({ version: VERSION, app: APP, need: need.length, have: need.filter(f => have.has(BASE + encodeURI(f))).length });
   }));
 });

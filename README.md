@@ -11,7 +11,7 @@ Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildsc
 - `data/plan.json`: der Plan (Paletten, Teile, Zündleitungen, Zeiten). Erzeugt von `tools/build_data.py`.
 - `img/teile/`: Bilder der Teile, aus den 3D-Modellen gerechnet.
 - `audio/`: Tonspuren mit Ansagen und Countdown: eine für beide Sender, je eine eigene für Sender 1 und Sender 2.
-- `sw.js`: Offline-Speicher. Erzeugt von `tools/build_sw.py`.
+- `sw.js`: Offline-Speicher mit Prüfsummen aller Dateien. Erzeugt von `tools/build_sw.py`.
 
 ## Geschützte Inhalte
 
@@ -25,4 +25,4 @@ Dieses Projekt ist öffentlich. Einkauf, Budget, die Bilder dazu und die Tonspur
 2. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
 3. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
 
-Die Handys holen die neue Version beim nächsten Öffnen mit Netz und melden „Neue Version ist da“.
+Neue Versionen kommen von selbst auf die Handys (`assets/update.js`, `tools/sw.template.js`): Die App sucht beim Öffnen und bei jeder Rückkehr, lädt nur die geänderten Dateien und startet neu, solange noch nichts angetippt ist. Sonst meldet sie „Neue Version ist da“ und erneuert sich beim nächsten Öffnen, nie in der Show oder mitten in einer Messung. Unter Einstellungen steht die Version, dort lässt sich auch von Hand suchen.
