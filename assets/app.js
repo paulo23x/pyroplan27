@@ -19,7 +19,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '2.8';
+export const VERSION = '2.9';
 /* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
 const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
 store.set('version', VERSION);
@@ -45,6 +45,14 @@ if (store.get('planrev.r') !== PLAN_REV_R) {
   const weg = Object.keys(d).filter(id => keys.some(k => steps.some(s => id === k + ':' + s) || id.startsWith('cut:' + k + '-R-') || id.startsWith('cut:' + k + '-N-m')));
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.r', PLAN_REV_R);
+}
+/* Version 2.9: Auf dem Rohrbrett von B stehen die drei Bujny für 0 Uhr jetzt innen, die fünf Fächer außen (Abstand zum Garten).
+   Nur die beiden Schritte dieses Rohrbretts einmal leeren. Die Längen von Visco und Tapematch bleiben, deren Haken auch. */
+const PLAN_REV_B = 'b-1';
+if (store.get('planrev.b') !== PLAN_REV_B) {
+  const d = store.get('done', {}), weg = ['B:rack', 'B:fz-R'].filter(id => id in d);
+  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
+  store.set('planrev.b', PLAN_REV_B);
 }
 
 const top = $('#top'), view = $('#view'), tabs = $('#tabs');
