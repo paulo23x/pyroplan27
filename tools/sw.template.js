@@ -7,6 +7,8 @@ const CORE = __CORE__;
 const EXTRA = __EXTRA__;
 const SUM = { ...CORE, ...EXTRA };
 const BASE = new URL('./', location.href).pathname;
+// Dieselbe Startseite für App und Offline-Speicher, auch wenn der Webserver HTML beim Abruf verändert.
+const SHELL = __SHELL__;
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const sumOf = async buf => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
@@ -16,6 +18,11 @@ const pack = (buf, res) => new Response(buf, { headers: { 'Content-Type': res.he
     So lädt eine neue Version nur, was sich geändert hat. Die Prüfsumme verhindert außerdem, dass sich alte und neue Dateien mischen,
     solange der Server noch eine alte Kopie ausgibt. */
 async function get(f, boxes, tries) {
+  if (f === 'index.html') {
+    const bytes = new TextEncoder().encode(SHELL);
+    if (await sumOf(bytes) !== SUM[f]) throw new Error('Prüfsumme der Startseite stimmt nicht');
+    return new Response(bytes, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
   for (const box of boxes) {
     const hit = await box.match(f);
     if (hit) { const buf = await hit.arrayBuffer(); if (await sumOf(buf) === SUM[f]) return pack(buf, hit); }

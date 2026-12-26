@@ -1,11 +1,11 @@
 // Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = 'add61aa1a7', APP = '3.1';
+const VERSION = '1f853504ac', APP = '3.1.1';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
 // Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
 const CORE = {
  "assets/app.css": "547414ac2a869ae2",
- "assets/app.js": "41524f7d5f8a0390",
+ "assets/app.js": "d1d4506de60d4b5b",
  "assets/bestand.js": "71b7cb28b8b5c40d",
  "assets/crypto.js": "4d1640cde7b98dfb",
  "assets/data.js": "180d2a00c287644d",
@@ -91,6 +91,8 @@ const EXTRA = {
 };
 const SUM = { ...CORE, ...EXTRA };
 const BASE = new URL('./', location.href).pathname;
+// Dieselbe Startseite für App und Offline-Speicher, auch wenn der Webserver HTML beim Abruf verändert.
+const SHELL = "<!doctype html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">\n<meta name=\"robots\" content=\"noindex, nofollow\">\n<title>Pyroplan 27</title>\n<meta name=\"description\" content=\"Aufbauplan fürs Feuerwerk: Stationen, Zündschnur-Längen, Visco-Rechner und Countdown.\">\n<meta name=\"theme-color\" content=\"#f1f2ef\">\n<meta name=\"mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-capable\" content=\"yes\">\n<meta name=\"apple-mobile-web-app-title\" content=\"Pyroplan 27\">\n<meta name=\"apple-mobile-web-app-status-bar-style\" content=\"default\">\n<meta name=\"format-detection\" content=\"telephone=no\">\n<link rel=\"manifest\" href=\"manifest.webmanifest\">\n<link rel=\"icon\" href=\"icons/icon-192.png\">\n<link rel=\"apple-touch-icon\" href=\"icons/apple-touch-icon.png\">\n<link rel=\"preload\" href=\"assets/fonts/barlow-latin-400-normal.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"preload\" href=\"assets/fonts/barlow-latin-600-normal.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<script>\n  // Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt.\n  try { var t = JSON.parse(localStorage.getItem('pp27.theme') || 'null'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}\n  if (navigator.standalone) document.documentElement.classList.add('homescreen');      // iPhone oder iPad, vom Home-Bildschirm geöffnet\n</script>\n<link rel=\"stylesheet\" href=\"assets/app.css\">\n</head>\n<body>\n<div id=\"app\">\n  <header id=\"top\"></header>\n  <main id=\"view\" tabindex=\"-1\"></main>\n  <nav id=\"tabs\" aria-label=\"Bereiche\"></nav>\n</div>\n<noscript><p style=\"padding:24px\">Pyroplan 27 braucht JavaScript.</p></noscript>\n<script type=\"module\" src=\"assets/app.js\"></script>\n</body>\n</html>\n";
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const sumOf = async buf => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', buf)).slice(0, 8), b => b.toString(16).padStart(2, '0')).join('');
@@ -100,6 +102,11 @@ const pack = (buf, res) => new Response(buf, { headers: { 'Content-Type': res.he
     So lädt eine neue Version nur, was sich geändert hat. Die Prüfsumme verhindert außerdem, dass sich alte und neue Dateien mischen,
     solange der Server noch eine alte Kopie ausgibt. */
 async function get(f, boxes, tries) {
+  if (f === 'index.html') {
+    const bytes = new TextEncoder().encode(SHELL);
+    if (await sumOf(bytes) !== SUM[f]) throw new Error('Prüfsumme der Startseite stimmt nicht');
+    return new Response(bytes, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+  }
   for (const box of boxes) {
     const hit = await box.match(f);
     if (hit) { const buf = await hit.arrayBuffer(); if (await sumOf(buf) === SUM[f]) return pack(buf, hit); }
