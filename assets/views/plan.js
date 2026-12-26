@@ -4,6 +4,7 @@ import { html, esc, de, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
 import { progress, progressAll } from '../steps.js';
 import { openSettings } from '../app.js';
+import { inventoryLink } from './bestand.js';
 
 const r1 = v => Math.round(v * 10) / 10;
 /** Von links nach rechts, vom Publikum aus gesehen. In der Mitte erst die hintere, dann die vordere Palette. */
@@ -136,6 +137,7 @@ export function mount({ view, setTop }) {
     const [d, n] = progressAll(), v = viscoTotals(), byPress = store.get('planorder', 'lr') === 'press';
     const keys = byPress ? P.order.map(id => P.KEY[id]) : leftToRight();
     view.innerHTML = html`
+    ${inventoryLink('plan')}
     <div class="map">${mapSvg()}</div>
     <p class="small muted" style="margin-top:8px">Zahlen oben: Meter links und rechts von der Mitte der Reihe. Zahlen links: Meter hinter der Mittellinie. Farbige Fläche = Palette, grauer Strich davor = Rohrbrett, farbige Punkte = Bodennester, schwarzes Quadrat = Modul. Eine Palette antippen öffnet ihren Bauplan.</p>
     <div class="progress"><span>${d} von ${n} Schritten erledigt</span><div class="bar"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></div></div>

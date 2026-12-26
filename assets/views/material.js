@@ -4,6 +4,7 @@ import { $, html, esc, de, sec, lenT, done, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
 import { toast } from '../app.js';
 import { hold } from '../update.js';
+import { inventoryLink, mountInventory } from './bestand.js';
 
 const ROLLE_TM = 15;      // Meter Tapematch je Rolle
 const keyTag = k => `<span class="key sm" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`;
@@ -214,6 +215,7 @@ function cuts() {
 }
 
 export function mount({ view, params, setTop }) {
+  if (params[0] === 'bestand') return mountInventory({ view, setTop, from: params[1] });
   const seg = ['rechner', 'zuschnitt'].includes(params[0]) ? params[0] : 'bedarf';
   setTop({ title: 'Material', big: true, sub: 'Zündschnur, Visco-Rechner, Zuschnitt' });
   view.innerHTML = html`<div class="seg" role="tablist">
@@ -224,7 +226,7 @@ export function mount({ view, params, setTop }) {
   const body = $('#mat-body', view);
   let off = null;
   if (seg === 'rechner') off = calc(body);
-  else body.innerHTML = seg === 'zuschnitt' ? cuts() : `<div style="height:14px"></div>` + overview();
+  else body.innerHTML = seg === 'zuschnitt' ? cuts() : inventoryLink('material') + overview();
   const onClick = e => {
     const go = e.target.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
     const cut = e.target.closest('[data-cut]'); if (cut) { const on = cut.getAttribute('aria-checked') !== 'true'; done.set(cut.dataset.cut, on); cut.setAttribute('aria-checked', on); return; }

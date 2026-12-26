@@ -762,3 +762,26 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .rk.pic .th { width: 52px; height: 52px; }
 .rk.pic .rk-more { padding-left: 0; }
 .kv .bar > i { background: var(--k, var(--ink-2)); }
+
+/* Abgeschlossener Bestandsvergleich, eigene Ansicht unter Material */
+.stock-link { display: flex; align-items: center; gap: 12px; padding: 11px 1px; min-height: 60px; text-decoration: none; }
+.stock-link .pill { margin-left: 5px; }
+.stock-link:active { background: var(--line-2); }
+.stock { max-width: 720px; margin: 0 auto; padding-top: 5px; }
+.stock-counts { display: grid; grid-template-columns: repeat(3, 1fr); padding: 12px 0; border-block: 1px solid var(--line); }
+.stock-counts div { text-align: center; }
+.stock-counts div + div { border-left: 1px solid var(--line); }
+.stock-counts dt { font: 500 15px/1.3 var(--fs); color: var(--ink-2); }
+.stock-counts dd { font: 600 36px/1.16 var(--fc); font-variant-numeric: tabular-nums; }
+.stock-counts div:nth-child(2) dd { color: var(--accent); }
+.stock-find { position: relative; }
+.stock-find input { width: 100%; padding: 9px 48px 9px 13px; border: 1px solid var(--ink-3); background: var(--raise); border-radius: 10px; min-height: 46px; }
+.stock-find input::placeholder { opacity: 1; color: var(--ink-2); }
+.stock-find input::-webkit-search-cancel-button { display: none; }
+.stock-find button { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
+.stock-output:not(:empty) { margin-top: 12px; font-size: 15px; color: var(--ink-2); }
+.stock-result .h2:first-child { margin-top: 18px; }
+.stock-result li { display: flex; gap: 12px; padding: 11px 0; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--line); }
+.stock-result .row-title { overflow-wrap: anywhere; }
+.stock-qty { flex: none; font: 600 21px/1.2 var(--fc); font-variant-numeric: tabular-nums; }
+.stock-help { margin-top: 20px; }
