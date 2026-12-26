@@ -19,7 +19,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '2.9';
+export const VERSION = '3.0';
 /* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
 const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
 store.set('version', VERSION);
@@ -46,14 +46,8 @@ if (store.get('planrev.r') !== PLAN_REV_R) {
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.r', PLAN_REV_R);
 }
-/* Version 2.9: Auf dem Rohrbrett von B stehen die drei Bujny für 0 Uhr jetzt innen, die fünf Fächer außen (Abstand zum Garten).
-   Nur die beiden Schritte dieses Rohrbretts einmal leeren. Die Längen von Visco und Tapematch bleiben, deren Haken auch. */
-const PLAN_REV_B = 'b-1';
-if (store.get('planrev.b') !== PLAN_REV_B) {
-  const d = store.get('done', {}), weg = ['B:rack', 'B:fz-R'].filter(id => id in d);
-  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
-  store.set('planrev.b', PLAN_REV_B);
-}
+/* Version 3.0: Das Rohrbrett von B steht wieder wie bis 2.8, so ist es gebaut (für den Abstand zum Garten rückt das Team das Brett nach innen).
+   Die Umstellung aus 2.9 ist zurückgenommen, dabei wird kein Haken geleert. Geräte, die 2.9 nie geöffnet haben, behalten alle Haken. */
 
 const top = $('#top'), view = $('#view'), tabs = $('#tabs');
 let cleanup = null, token = 0;

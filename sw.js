@@ -1,11 +1,11 @@
 // Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = '34b55fa829', APP = '2.9';
+const VERSION = '66bf016fc7', APP = '3.0';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
 // Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
 const CORE = {
  "assets/app.css": "d4926794c715241d",
- "assets/app.js": "895ea4f1226d8880",
+ "assets/app.js": "21c839e0e16224fe",
  "assets/crypto.js": "4d1640cde7b98dfb",
  "assets/data.js": "180d2a00c287644d",
  "assets/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
@@ -27,7 +27,7 @@ const CORE = {
  "assets/views/wissen.js": "33d506772aed92b4",
  "data/kasse.bin": "4d858650f335cc94",
  "data/locks.json": "06d78ff077cd4625",
- "data/plan.json": "4df5c08b1b193c25",
+ "data/plan.json": "3506ac9980827fee",
  "icons/apple-touch-icon.png": "69b782074bb1d16b",
  "icons/icon-192.png": "18d69f21e396ad92",
  "icons/icon-512.png": "757d36975de05d18",
