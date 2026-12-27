@@ -1,12 +1,12 @@
 // Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = '1f853504ac', APP = '3.1.1';
+const VERSION = 'eb509f3c9a', APP = '3.2';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
 // Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
 const CORE = {
  "assets/app.css": "547414ac2a869ae2",
- "assets/app.js": "d1d4506de60d4b5b",
- "assets/bestand.js": "71b7cb28b8b5c40d",
+ "assets/app.js": "8b27a90b708798f6",
+ "assets/bestand.js": "c268cb4576899781",
  "assets/crypto.js": "4d1640cde7b98dfb",
  "assets/data.js": "180d2a00c287644d",
  "assets/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
@@ -20,7 +20,7 @@ const CORE = {
  "assets/scene.js": "5ded60f05408c1f2",
  "assets/steps.js": "60f04a0f5abdad0d",
  "assets/update.js": "4229bbe03678f8d5",
- "assets/views/bestand.js": "0d7fd957531579d9",
+ "assets/views/bestand.js": "43e19347e6fe76f1",
  "assets/views/kasse.js": "9ad3bd85b81e5aaf",
  "assets/views/material.js": "07c1b0ef37ae7d8a",
  "assets/views/plan.js": "243889e172170b62",
@@ -29,7 +29,7 @@ const CORE = {
  "assets/views/wissen.js": "33d506772aed92b4",
  "data/kasse.bin": "4d858650f335cc94",
  "data/locks.json": "06d78ff077cd4625",
- "data/plan.json": "3506ac9980827fee",
+ "data/plan.json": "a2adb09e3f2429f7",
  "icons/apple-touch-icon.png": "69b782074bb1d16b",
  "icons/icon-192.png": "18d69f21e396ad92",
  "icons/icon-512.png": "757d36975de05d18",
@@ -67,6 +67,7 @@ const EXTRA = {
  "img/teile/flashback.webp": "13e3fdf8f936e242",
  "img/teile/funken-finale.webp": "ff9ac3c6dfdab38f",
  "img/teile/gatlinga-570.webp": "db669d62f7786271",
+ "img/teile/godny.webp": "492ba26954408ed1",
  "img/teile/kameleon.webp": "de82078b722c23fb",
  "img/teile/kilo-one.webp": "b15329384aeecba5",
  "img/teile/lemon-crossette.webp": "ed9ca777d7f34d71",
@@ -74,6 +75,7 @@ const EXTRA = {
  "img/teile/neon-zwerg.webp": "5506cda797dd1557",
  "img/teile/pyroshow-2000.webp": "474b1a162582c4a2",
  "img/teile/red-crossette.webp": "380f57321a100118",
+ "img/teile/sharp.webp": "db6bcfbdc9b40007",
  "img/teile/silber-fontaene.webp": "3c40c8d92c5717d6",
  "img/teile/snowblind-z-1.webp": "a263413bbe0ad595",
  "img/teile/solar-flare.webp": "04b33ae0e46f7c96",

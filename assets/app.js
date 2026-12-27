@@ -19,7 +19,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '3.1.1';
+export const VERSION = '3.2';
 /* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
 const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
 store.set('version', VERSION);
@@ -45,6 +45,14 @@ if (store.get('planrev.r') !== PLAN_REV_R) {
   const weg = Object.keys(d).filter(id => keys.some(k => steps.some(s => id === k + ':' + s) || id.startsWith('cut:' + k + '-R-') || id.startsWith('cut:' + k + '-N-m')));
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.r', PLAN_REV_R);
+}
+/* Version 3.2: Zwei Godny auf Palette C, Sharp auf Palette G. Nur die Haken dieser beiden Paletten einmal leeren. */
+const PLAN_REV_CG = 'cg-1';
+if (store.get('planrev.cg') !== PLAN_REV_CG) {
+  const d = store.get('done', {}), steps = ['boxes', 'fz-P', 'cover'];
+  const weg = Object.keys(d).filter(id => ['C', 'G'].some(k => steps.some(s => id === k + ':f.' + s) || id.startsWith('cut:' + k + '-P-')));
+  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
+  store.set('planrev.cg', PLAN_REV_CG);
 }
 /* Version 3.0: Das Rohrbrett von B steht wieder wie bis 2.8, so ist es gebaut (für den Abstand zum Garten rückt das Team das Brett nach innen).
    Die Umstellung aus 2.9 ist zurückgenommen, dabei wird kein Haken geleert. Geräte, die 2.9 nie geöffnet haben, behalten alle Haken. */

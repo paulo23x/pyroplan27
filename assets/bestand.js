@@ -1,8 +1,7 @@
-// Bestandsvergleich vom 26.12.2026. Nur Artikelname und Anzahl der Einträge im alten Plan und in V2.
+// Vergleich vom 27.12.2026: Artikelname, Anzahl der Einträge bis Version 3.1 und im jetzigen Plan (wie in FWsim).
 export const inventory = [
-  ["Iskra Godny", 0, 1],
+  ["Iskra Godny", 0, 2],
   ["Piromax Sharp", 0, 1],
-  ["SRPyro Uranium 235", 0, 1],
   ["5× Klasek Single Shot 20 mm als Fächer", 8, 8],
   ["5× Lesli Thunder Kong als Fächer", 19, 19],
   ["6× Römisches Licht 10 als Fächer", 4, 4],
@@ -35,7 +34,7 @@ export const inventory = [
   ["Iskra Kameleon", 1, 1],
   ["Iskra Untamed Warrior", 1, 1],
   ["Iskra Wilk", 1, 1],
-  ["Iskra Wzór", 2, 2],
+  ["Iskra Wzór", 2, 1],
   ["Lesli Big Color Orc Gold", 3, 3],
   ["Lesli Big Color Orc Grün", 3, 3],
   ["Magnum Thunderking, Fünferfächer", 16, 16],
