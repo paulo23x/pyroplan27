@@ -12,7 +12,7 @@ const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f
 export function inventoryLink(from) {
   return html`<a class="stock-link" href="#/material/bestand${from === 'plan' ? '/plan' : ''}">
     <span class="row-main"><span class="row-title">Bestand V2 <span class="pill hot">${plus} neu</span></span>
-    <span class="row-meta">2× Godny und Sharp stehen im Plan · ${after} Einträge</span></span>
+    <span class="row-meta">Godny, Sharp und stärkeres Finale · ${after} Einträge</span></span>
     <span class="row-end">${icon('next')}</span>
   </a>`;
 }
@@ -25,7 +25,7 @@ export function mountInventory({ view, setTop, from }) {
       <div><dt>Neu / raus</dt><dd>+${plus} / −${minus}</dd></div>
       <div><dt>Jetzt</dt><dd>${after}</dd></div>
     </dl>
-    <p class="note"><b>Der Aufbauplan ist auf demselben Stand wie FWsim.</b> Auf Palette C stehen zwei Godny statt des Wzór, auf Palette G kommt Sharp dazu.</p>
+    <p class="note">Auf Palette C stehen zwei Godny statt des Wzór, auf Palette G kommt Sharp dazu. Im Finale stehen auf Palette D der Wzór und ein zweites Funken-Finale statt Solar Flares und Big Bang, auf Palette E ein Brokat-Pastell statt Albert Flash. <b>Beide Wzór zünden früher als in FWsim: sie brennen gut 65 s, das FWsim-Modell nur 45 s.</b></p>
     <div class="stock-find">
       <input type="search" aria-label="Artikel suchen" placeholder="Artikel suchen" autocomplete="off" spellcheck="false">
       <button type="button" class="iconbtn" aria-label="Suche löschen" hidden>${icon('close')}</button>
