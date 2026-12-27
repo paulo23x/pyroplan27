@@ -266,7 +266,7 @@ const ART = {
     <h2>Gekippte Batterien</h2>
     <p>${nWedge} Batterien stehen schräg auf einem Holzkeil. So entstehen am Himmel X, V und Fächer. Dafür gelten feste Regeln:</p>
     <ul class="dot">
-      <li>Gekippt wird nur F2, höchstens 30°.</li>
+      <li>Gekippt wird nur F2, höchstens 30°. Einzige Ausnahme sind die zwei Godny (F3) auf Palette C mit 15° nach außen.</li>
       <li>Immer nur zur Seite, also nach links oder rechts. Nie zum Publikum und nie nach hinten.</li>
       <li>Holzkeil unterschrauben, Batterie auf den Keil, links und rechts eine Latte dagegen schrauben, Spanngurt oder Gewebeband darüber.</li>
       <li>Vorher von Hand kräftig rütteln. Es darf nichts wandern.</li>

@@ -58,7 +58,7 @@ const mainRow = (f, its) => `<div class="part" data-fuse="${f.id}"><span class="
 const TXT_TM = '<p>Tapematch wie Klebeband über die Zündschnüre der Teile kleben, die sofort zünden. Von der Rolle abrollen und erst am Ende des Stücks schneiden.</p>';
 const TXT_VI = '<p>In dieser Reihenfolge vom Strang aus. Jedes Visco-Stück liegt direkt vor seinem Ziel und steckt vorn und hinten je 2 cm unter dem Tapematch. Klebestellen fest andrücken.</p>';
 const TXT_COLL = '<p class="muted small">Der Sammler ist das Stück Tapematch nach dem Visco. Er läuft über die Zündschnüre aller Teile, die gleichzeitig kommen. Ist ein Visco-Stück länger als der Weg bis zu seinem Ziel, zeigt das Bild es als Zickzack.</p>';
-const TXT_KEIL = `<p><b>Gekippt wird nur F2</b>, höchstens 30°, immer nur zur Seite (nach links oder rechts), nie zum Publikum und nie nach hinten. Holzkeil unterschrauben, Batterie auf den Keil, links und rechts eine Latte dagegen schrauben, Spanngurt oder Gewebeband darüber. Vorher von Hand kräftig rütteln, es darf nichts wandern.</p>
+const txtKeil = its => `<p><b>Gekippt wird nur F2</b>, höchstens 30°${its.some(i => i.f3) ? `. Einzige Ausnahme: ${esc(namesTilt(its.filter(i => i.f3)))}, das ist F3` : ''}. Immer nur zur Seite (nach links oder rechts), nie zum Publikum und nie nach hinten. Holzkeil unterschrauben, Batterie auf den Keil, links und rechts eine Latte dagegen schrauben, Spanngurt oder Gewebeband darüber. Vorher von Hand kräftig rütteln, es darf nichts wandern.</p>
   <p><b>In Kipprichtung steht in derselben Reihe nichts.</b> Die Reihen sind danach eingeteilt, also Reihe und Reihenfolge genau so einhalten wie im Bild.</p>
   <p class="note warn">Die Gebrauchsanleitungen verlangen senkrechten Stand. Wer kippt, weicht davon ab und verantwortet das als Erlaubnisinhaber. Ohne Keile bleiben alle Zeiten gleich, dann fehlen nur X, V und Fächer.</p>`;
 
@@ -111,7 +111,7 @@ function unitSteps(k) {
       <p class="muted small">Die Zahl rechts ist der Abstand vom ${side} Rand der Palette bis zur Mitte des Kartons.</p>
       <div class="parts">${boxes.map((it, i) => partRow(it, i + 1, [rowTxt(it), faceTxt(it), tiltNote(it)].filter(Boolean).join(', '), `<span class="len">${fromEdge(it)}</span>`)).join('')}</div>
       <p>Die orange Kante im Bild zeigt, wo die Zündschnur herauskommt. Kartons mit Klebeband oder einem Gurt gegen Umkippen sichern.</p>
-      ${tilted.length ? TXT_KEIL : ''}`,
+      ${tilted.length ? txtKeil(tilted) : ''}`,
     sel: ['p', ...selI(boxes)], dir: 'iso', frame: ['p'],
     tags: boxes.map((it, i) => ({ at: topOf(it), text: String(i + 1), cls: 'n' })),
   });
@@ -176,7 +176,7 @@ function unitSteps(k) {
         <div class="parts">${nests.map(n => { const b = board(n.n), its = byNest(n.n); return `<div class="part"><span class="pn">${n.n}</span><span class="part-main">Nest ${k.id}${n.n}: ${nestOff(k, n.x)}<small>${esc(namesTilt(its))}${b ? ` · Brett ${Math.round((b.x1 - b.x0) * 100)} × ${Math.round((b.z1 - b.z0) * 100)} cm` : ''}</small></span></div>`; }).join('')}</div>
         <p>Die Nester zu Hause fertig bauen, samt Visco-Kette. Auf dem Platz nur noch hinstellen. Alle Bodenteile stehen auf Brett oder Blech, nie direkt auf dem Rasen.</p>
         ${bigF ? '<p class="note">Große Fontänen (XXL-Vulkan) stehen mindestens 1,2 m von jedem Nest weg, das nach ihnen brennt.</p>' : ''}
-        ${gTilt.length ? TXT_KEIL : ''}`,
+        ${gTilt.length ? txtKeil(gTilt) : ''}`,
       sel: [...selN(k), ...selI(ground), 'r*', 'p*'], dir: 'iso', frame: selN(k),
       tags: nests.map(n => { const b = board(n.n); return { at: b ? [(b.x0 + b.x1) / 2, 0.14, (b.z0 + b.z1) / 2] : [n.x, 0.14, k.gz], text: 'Nest ' + n.n, cls: 'n' }; }),
     });

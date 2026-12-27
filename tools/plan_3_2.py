@@ -76,12 +76,14 @@ def step(v):
 
 
 # ---------- Palette C ----------
-GODNY = 'zwei Godny nebeneinander durch den letzten Refrain: Farbwechsel und Silber. F3, steht deshalb gerade (in FWsim 15° nach außen)'
+# Beide Godny kippen 15° nach außen wie in FWsim. Ihre oberen Kanten ragen dabei außen bis 2,5 cm über den Palettenrand,
+# neben jeder Unterkante bleiben 2,5 cm für die Latte und links dahinter der Weg für das Tapematch.
+GODNY = 'zwei Godny als V durch den letzten Refrain: Farbwechsel und Silber. F3, auf Keilen 15° nach außen wie in FWsim'
 size, src = (0.34, 0.34, 0.2), 'geschätzt aus 100 Rohren à 25 mm, bitte am Karton nachmessen'
-g1 = battery('i174', 'Iskra Godny', 'Godny', 'Iskra', size, [10, 10], 100, -3.19, -26.35, 'F', 'vorn', 'C', 0.0, 43.3, 1.7,
-             GODNY, src, fpz=-26.14, fx='Silber', fz='C-P-m')
-g2 = battery('i175', 'Iskra Godny', 'Godny', 'Iskra', size, [10, 10], 100, -3.97, -26.35, 'F', 'vorn', 'C', 0.9, 43.3, 1.7,
-             GODNY, src, fpz=-26.14, fx='Silber', node='C-P-n1', fz='C-P-c1')
+g1 = battery('i174', 'Iskra Godny', 'Godny', 'Iskra', size, [10, 10], 100, -3.165, -26.35, 'F', 'vorn', 'C', 0.0, 43.3, 1.7,
+             GODNY, src, fpz=-26.14, fx='Silber', fz='C-P-m', tilt=15.0)
+g2 = battery('i175', 'Iskra Godny', 'Godny', 'Iskra', size, [10, 10], 100, -3.997, -26.35, 'F', 'vorn', 'C', 0.9, 43.3, 1.7,
+             GODNY, src, fpz=-26.14, fx='Silber', node='C-P-n1', fz='C-P-c1', tilt=-15.0)
 ITEM['i52']['pos'][0] = ITEM['i52']['fp'][0] = -3.58
 
 old = {f['id']: f for f in d['fuses']}
@@ -117,6 +119,7 @@ d['items'] = sorted([i for i in d['items'] if i['id'] != 'i56'] + [g1, g2, sh], 
 d['show']['n_items'] = len(d['items'])
 d['show']['n_eff'] += 2                    # Godny und Sharp; der Wzór bleibt auf Taste G in der Show
 mat = d['mat']
+mat['wedges'] += 2                         # je ein Keil unter den beiden Godny
 for ch in 'CG':
     fs = [f for f in d['fuses'] if f['ch'] == ch]
     vi = [f['cm'] for f in fs if f['kind'] == 'vi']
