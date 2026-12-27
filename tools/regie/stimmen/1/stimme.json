@@ -1,0 +1,6 @@
+{
+ "modell": "Qwen3-TTS 12Hz 1.7B (VoiceDesign für die Sprechprobe, Base für die Sätze)",
+ "beschreibung": "A male voice, about 40 years old, native German speaker with clear standard High German pronunciation. Deep, warm baritone. Calm, confident and precise, like an experienced launch director giving instructions over a headset. Moderate, steady pace with crisp articulation. Clean studio recording without background noise.",
+ "sprechprobe": "referenz.flac",
+ "text_der_sprechprobe": "Achtung, hier ist die Regie. In dreißig Sekunden kommt dein nächster Knopf. Bleib ruhig stehen und warte auf den Piepton."
+}

@@ -18,6 +18,11 @@ const opt = {
   get sound() { return store.get('sound', true); },
 };
 const HINT_OPEN = 'Mit Musik läuft die Showmusik leise mit. So hört ihr sofort, ob Ohr und Anlage gleich laufen.';
+/* Die Spuren mit Musik in media/ sind vor Version 3.4 gemischt: alte Stimme, zählt ab drei. Sobald tools/seal.py neu gemischte
+   Spuren verschließt, heißen die Dateien anders, und der Hinweis verschwindet von selbst. */
+const MUSIK_VOR_3_4 = ['media/musik-62745fd134.bin', 'media/musik1-49903d942a.bin', 'media/musik2-639c425aec.bin'];
+const HINT_ALT = ' Die Fassung mit Musik hat noch die alte Stimme und zählt erst ab drei. Der Piepton kommt zur selben Zeit.';
+let musikAlt = false;
 const now = () => (Date.now() - E.t0) / 1000;
 const pad2 = n => String(n).padStart(2, '0');
 const hms = s => { s = Math.ceil(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + pad2(m) : m) + ':' + pad2(s % 60); };
@@ -107,6 +112,8 @@ function arm(at) {
 /* ---------- Ansicht ---------- */
 export async function mount({ view, setTop }) {
   const R = P.regie, END = R.len, C = 2 * Math.PI * 46;
+  const COUNT = R.count || 3;      // ab so vielen Sekunden vor dem Piepton zählt die Stimme herunter
+  vault.fileOf('musik').then(f => { musikAlt = MUSIK_VOR_3_4.includes(f); }).catch(() => {});
   const cues = R.cues.map(c => ({ t: c.t, keys: c.keys.split('') }));
   const senderOf = k => P.KEY[k].sender;
   const whoOf = s => (P.keys.find(k => k.sender === s) || {}).who || 'Sender ' + s;     // wer den Sender hält
@@ -206,7 +213,7 @@ export async function mount({ view, setTop }) {
           ring.className = 'ring press'; arc.style.strokeDashoffset = C * clamp(1 + left / R.beep, 0, 1);
           rtime.textContent = 'DRÜCKEN'; rlabel.textContent = 'halten, bis der Ton endet';
         } else {
-          ring.className = 'ring' + (left <= 3 ? ' hot' : ''); arc.style.strokeDashoffset = C * (1 - clamp(left / (c.t - tp), 0, 1));
+          ring.className = 'ring' + (left <= COUNT ? ' hot' : ''); arc.style.strokeDashoffset = C * (1 - clamp(left / (c.t - tp), 0, 1));
           rtime.innerHTML = left < 10 ? `${Math.floor(left)}<small>,${Math.floor(left * 10) % 10} s</small>` : left < 60 ? `${Math.ceil(left)}<small> s</small>` : mmss(left);
           rlabel.textContent = 'bis zum Drücken';
         }
@@ -244,6 +251,8 @@ export async function mount({ view, setTop }) {
         <div class="result"><span>Start („los“)<small class="sub">Handy und Showmusik im selben Moment, für den Knall um 0 Uhr</small></span><b>${startClock} Uhr</b></div>
         <div class="result"><span>Der Knall um 0 Uhr<small class="sub">${cues[0].keys.join(' und ')}${cues[0].keys.length > 1 ? ' zusammen' : ''}, fällt ${lateTxt}</small></span><b>${de(firstBeat, 1)} s nach Start</b></div>
         <div class="result"><span>Länge der Show</span><b>${mmss(P.show.dur)}</b></div>
+        ${P.show.film ? `<a class="btn line" href="${esc(P.show.film)}" target="_blank" rel="noopener" style="margin-top:14px">${icon('play')}Film der Show ansehen</a>
+        <p class="small muted" style="margin-top:8px">Die ganze Show aus dem Simulator, auf YouTube. Braucht Netz.</p>` : ''}
         <h3 class="h2">${nKeys} Tasten in ${cues.length} Momenten</h3>
         <p class="small muted">Jede Taste hat ihren eigenen Zünder und ihren eigenen Kanal.${pairTxt ? ` ${pairTxt} zünden im selben Moment: Dann drücken beide, jeder auf seinem Sender.` : ''} Vom Drücken bis zum ersten Schuss rechnet der Plan ${de(P.show.vorlauf, 1)} s.</p>
         <div class="run">${rows}</div>
@@ -252,7 +261,7 @@ export async function mount({ view, setTop }) {
         ${orderTable()}
         <h3 class="h2">Musik</h3>
         ${songs}
-        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz den Knopf, so wie er auf dem Sender steht, zählt drei, zwei, eins, dann kommt der Piepton. Bei „Beide Sender“ sagt sie auch, wer drückt.</p>`,
+        <p class="small muted" style="margin-top:12px">Die Zeiten rechts zählen ab dem Start. Die Ansage im Ohr nennt vor jedem Einsatz den Knopf, so wie er auf dem Sender steht: A wie Alpha, B wie Bravo, C wie Charlie, D wie Dora. Dann zählt sie ${COUNT === 5 ? 'fünf, vier, drei, zwei, eins' : 'drei, zwei, eins'}, und beim Piepton wird gedrückt. Bei „Beide Sender“ sagt sie auch, wer drückt.</p>`,
     });
   }
 
@@ -266,7 +275,7 @@ export async function mount({ view, setTop }) {
         <p class="small muted" style="margin:6px 0 0">Mit deinem Namen zeigt das Handy nur deine Knöpfe, und im Ohr läuft deine eigene Tonspur. Mit „Beide Sender“ kommen alle acht Tasten, die Ansage nennt dann, wer drückt.</p>
         <p class="small muted" style="margin-top:16px">Tonspur im Ohr</p>
         <div class="choice" id="o-track"><button type="button" data-v="ansagen" aria-pressed="${track === 'ansagen'}">Nur Ansagen</button><button type="button" data-v="musik" aria-pressed="${track === 'musik'}">Mit Musik</button></div>
-        <p class="small muted" style="margin:6px 0 10px" id="o-hint">${teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.'}</p>
+        <p class="small muted" style="margin:6px 0 10px" id="o-hint">${(teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.') + (musikAlt ? HINT_ALT : '')}</p>
         <form class="pw" id="o-pw" autocomplete="off" hidden><input type="password" placeholder="Team-Passwort" aria-label="Team-Passwort" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="btn sm" type="submit">Öffnen</button></form>
         <p class="err" id="o-err" role="alert" hidden></p>
         <button class="opt" type="button" role="switch" aria-checked="${opt.sound}" id="o-sound"><span class="opt-main">Ton abspielen<small>Ansagen, Countdown und Piepton über Ohrhörer</small></span><span class="switch"></span></button>
@@ -298,7 +307,7 @@ export async function mount({ view, setTop }) {
           btn.disabled = true; err.hidden = true;
           try { await vault.unlock(field.value); } catch (x) { /* ohne Netz: Meldung unten */ }
           btn.disabled = false;
-          if (vault.has('team')) { pw.hidden = true; $('#o-hint', sheet).textContent = HINT_OPEN; setTrack('musik'); toast('Tonspur mit Musik ist frei.'); }
+          if (vault.has('team')) { pw.hidden = true; $('#o-hint', sheet).textContent = HINT_OPEN + (musikAlt ? HINT_ALT : ''); setTrack('musik'); toast('Tonspur mit Musik ist frei.'); }
           else { err.hidden = false; err.textContent = navigator.onLine ? 'Das Passwort passt nicht.' : 'Für das erste Öffnen braucht die App einmal Netz.'; field.select(); }
         });
         sheet.addEventListener('click', e => {

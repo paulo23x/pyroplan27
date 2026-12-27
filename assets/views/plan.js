@@ -4,7 +4,6 @@ import { html, esc, de, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
 import { progress, progressAll } from '../steps.js';
 import { openSettings } from '../app.js';
-import { inventoryLink } from './bestand.js';
 
 const r1 = v => Math.round(v * 10) / 10;
 /** Von links nach rechts, vom Publikum aus gesehen. In der Mitte erst die hintere, dann die vordere Palette. */
@@ -137,7 +136,6 @@ export function mount({ view, setTop }) {
     const [d, n] = progressAll(), v = viscoTotals(), byPress = store.get('planorder', 'lr') === 'press';
     const keys = byPress ? P.order.map(id => P.KEY[id]) : leftToRight();
     view.innerHTML = html`
-    ${inventoryLink('plan')}
     <div class="map">${mapSvg()}</div>
     <p class="small muted" style="margin-top:8px">Zahlen oben: Meter links und rechts von der Mitte der Reihe. Zahlen links: Meter hinter der Mittellinie. Farbige Fläche = Palette, grauer Strich davor = Rohrbrett, farbige Punkte = Bodennester, schwarzes Quadrat = Modul. Eine Palette antippen öffnet ihren Bauplan.</p>
     <div class="progress"><span>${d} von ${n} Schritten erledigt</span><div class="bar"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></div></div>
@@ -168,6 +166,7 @@ export function mount({ view, setTop }) {
     <div class="list">
       <a class="row" href="#/wissen/ablauf"><span class="row-main"><span class="row-title">Reihenfolge am Aufbautag</span><span class="row-meta" style="display:block">Zu Hause, auf dem Platz, kurz vor 0 Uhr</span></span><span class="row-end">${icon('next')}</span></a>
       <a class="row" href="#/material"><span class="row-main"><span class="row-title">Material und Zuschnitt</span><span class="row-meta" style="display:block">Was ihr insgesamt braucht und jede Schnittlänge</span></span><span class="row-end">${icon('next')}</span></a>
+      ${P.show.film ? `<a class="row" href="${esc(P.show.film)}" target="_blank" rel="noopener"><span class="row-main"><span class="row-title">Film der Show</span><span class="row-meta" style="display:block">Die ganze Show aus dem Simulator, auf YouTube</span></span><span class="row-end">${icon('play')}</span></a>` : ''}
     </div>`;
   };
   paint();
