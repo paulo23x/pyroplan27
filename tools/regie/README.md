@@ -32,6 +32,9 @@ klingt als die anderen. Der Piepton ist deutlich lauter als die Stimme.
   `referenz.flac` ist die Sprechprobe der Stimme, `stimme.json` nennt ihre Beschreibung und den Text der Probe.
 - `build_regie.py`: baut aus den Clips die drei Spuren und schreibt `ablauf.json` (was wann in welcher Spur liegt).
 - `check_regie.py`: prüft die fertigen Spuren (Länge, Pegel, Piepton zur Drückzeit, Zählwörter auf der Sekunde, auf Wunsch den Text per Spracherkennung).
+- `mix_musik.py`: mischt die Showmusik leise unter die drei Spuren, für die Fassung „Mit Musik“. Das Ergebnis liegt außerhalb des Projekts.
+- `musik_einbauen.py`: baut die verschlossenen Spuren mit Musik in die App ein. `../musik_verschliessen.html` ist die Vorlage der Seite,
+  die sie im Browser mit dem Team-Passwort verschließt.
 - `stimmen_erzeugen/`: so sind die Clips entstanden (Sprachmodell Qwen3-TTS). Nur nötig für neue Sätze oder eine andere Stimme.
 
 ## Neu bauen
@@ -79,8 +82,36 @@ und die in Tempo und Tonlage zu den anderen passt. Die Messwerte stehen in `stim
 
 ## Fassung mit Musik
 
-Die Spuren mit Musik (`media/`, verschlüsselt) werden außerhalb dieses Projekts gemischt und mit `tools/seal.py` verschlossen.
-Sie enthalten die Ansagen von vor Version 3.4 (zählen ab drei, Knöpfe als Anton, Berta, Cäsar, Dora), bis sie mit den neuen
-Spuren neu gemischt sind. Die Drückzeiten sind dieselben. Solange das so ist, sagt die App es in den Optionen der Show.
-Der Hinweis hängt an den drei Dateinamen in `assets/views/show.js` und verschwindet von selbst, sobald `tools/seal.py`
-neue Spuren verschlossen hat.
+In der App lässt sich die Show auch „Mit Musik“ üben: dieselben Ansagen, darunter leise die Showmusik. Diese drei Spuren liegen
+verschlüsselt in `media/`. Das Projekt ist öffentlich, die Musik darf nie offen hinein.
+
+So entstehen sie neu, zum Beispiel nach geänderten Ansagen:
+
+1. Mischen. Musikdatei und Zielordner liegen außerhalb des Projekts:
+
+       python3 tools/regie/mix_musik.py MUSIKDATEI ZIELORDNER
+
+   Im Zielordner liegen danach `musik.mp3` (beide Sender), `musik1.mp3`, `musik2.mp3` und `Musik_verschliessen.html`.
+   Die Musik läuft 21,5 dB leiser als in der Datei und geht von jeder Ansage bis nach dem Piepton um weitere 8 dB zurück,
+   so wie in den Spuren vor Version 3.4. Das Skript misst beides in den fertigen Spuren nach und nennt die Werte.
+   `check_regie.py` prüft auch diese Spuren, wenn sie in einem eigenen Ordner wie die Spuren aus `audio/` heißen und
+   `ablauf.json` daneben liegt.
+2. Verschließen. `Musik_verschliessen.html` im Browser öffnen, das Team-Passwort eingeben und die Datei
+   `Pyroplan_Musik_verschlossen.json` speichern. Die Seite enthält die drei Spuren und `data/locks.json`. Sie arbeitet ganz
+   im Browser, lädt nichts und schickt nichts. Das Passwort öffnet darin den Schlüssel der Tonspur, mit dem auch die
+   bisherigen Spuren verschlossen sind: Wer die App schon geöffnet hat, bleibt drin.
+3. Einbauen:
+
+       python3 tools/regie/musik_einbauen.py ZIELORDNER/Pyroplan_Musik_verschlossen.json --spuren ZIELORDNER
+       python3 tools/build_sw.py
+
+   Das prüft die Datei, soweit das ohne Passwort geht (siehe Kopf des Skripts), legt die Spuren nach `media/` und trägt
+   ihre Namen in `data/locks.json` ein.
+
+Dieser Weg braucht den privaten Schlüsselspeicher von `tools/seal.py` nicht. Dessen Speicher kennt die so eingebauten Dateien
+aber auch nicht: Wer später `tools/seal.py` laufen lässt, gibt dort die drei neu gemischten Spuren als `--musik`, `--musik1`
+und `--musik2` an. Sonst verschließt es die alte Spur noch einmal und lässt die Spuren je Sender weg.
+
+Solange `media/` noch die Spuren von vor Version 3.4 enthält (zählen ab drei, Knöpfe als Anton, Berta, Cäsar, Dora), sagt die
+App das in den Optionen der Show. Der Hinweis hängt an den drei Dateinamen in `assets/views/show.js` und verschwindet von
+selbst, sobald neue Spuren eingebaut sind.

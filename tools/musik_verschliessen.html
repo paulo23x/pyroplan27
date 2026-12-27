@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Diese Seite lädt nichts aus dem Netz und schickt nichts ins Netz: Alles geschieht in diesem Browser. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; form-action 'none'; base-uri 'none'">
+<title>Pyroplan: Tonspuren mit Musik verschließen</title>
+<style>
+  :root { color-scheme: light; --ink: #16181b; --muted: #5d646c; --line: #d9d7d0; --bg: #f3f2ee; --card: #fff; --ok: #1d7a46; --bad: #b3261e; --accent: #16181b; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 28px 20px 60px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  p { margin: 0 0 12px; }
+  .muted { color: var(--muted); font-size: 14px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin-top: 16px; }
+  .step { display: inline-block; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: #fff; text-align: center; line-height: 26px; font-size: 14px; font-weight: 600; margin-right: 8px; }
+  label { display: block; font-size: 14px; color: var(--muted); margin-bottom: 6px; }
+  input[type=password] { width: 100%; font: inherit; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+  input[type=password]:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  button { font: inherit; font-weight: 600; padding: 12px 18px; border-radius: 10px; border: 1px solid var(--ink); background: var(--accent); color: #fff; cursor: pointer; margin-top: 12px; }
+  button.line { background: #fff; color: var(--ink); }
+  button.klein { font-size: 13px; padding: 4px 10px; margin: 0; border-color: var(--line); }
+  #ziel code { display: block; margin: 6px 0 8px; padding: 8px 10px; }
+  button:disabled { opacity: .4; cursor: default; }
+  .row { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+  .row span { flex: 0 0 130px; font-size: 14px; }
+  .row audio { flex: 1; min-width: 0; height: 36px; }
+  .msg { margin: 12px 0 0; font-weight: 600; }
+  .msg.ok { color: var(--ok); }
+  .msg.bad { color: var(--bad); }
+  code { font: 13px/1.4 ui-monospace, Consolas, monospace; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 2px 6px; word-break: break-all; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Tonspuren mit Musik verschließen</h1>
+  <p class="muted">Für den Pyroplan. Die drei Spuren stecken schon in dieser Seite. Sie werden hier im Browser mit dem Team-Schlüssel verschlossen, so wie die App sie erwartet. Das Passwort bleibt auf diesem Gerät: Die Seite lädt nichts aus dem Netz und schickt nichts dorthin.</p>
+
+  <p class="msg bad" id="leer" hidden>In dieser Seite stecken noch keine Spuren. Sie ist die Vorlage: <code>tools/regie/mix_musik.py</code> füllt sie und legt die fertige Seite neben die gemischten Spuren.</p>
+  <p class="msg bad" id="alt" hidden>Dieser Browser kann hier nicht verschlüsseln. Bitte die Seite mit Chrome oder Edge öffnen.</p>
+
+  <div id="werk" hidden>
+    <section>
+      <h2><span class="step">1</span>Reinhören</h2>
+      <p class="muted">Die neuen Ansagen mit der Showmusik leise darunter. Zeit in der Spur ist Showzeit.</p>
+      <div id="spuren"></div>
+    </section>
+
+    <section>
+      <h2><span class="step">2</span>Verschließen</h2>
+      <form id="form" autocomplete="off">
+        <label for="pw">Team-Passwort (das Kassen-Passwort geht auch)</label>
+        <input type="password" id="pw" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false">
+        <button type="submit" id="los">Verschließen</button>
+      </form>
+      <p class="msg" id="stand" role="status" hidden></p>
+    </section>
+
+    <section>
+      <h2><span class="step">3</span>Ergebnis speichern</h2>
+      <p class="muted">Eine Datei mit den drei verschlossenen Spuren und dem neuen Schlossverzeichnis. Ohne Passwort ist darin nur Zeichensalat.</p>
+      <p id="ziel" hidden>Speichere sie in den Ordner, in dem diese Seite liegt:<code id="ordner"></code><button type="button" class="line klein" id="kopieren">Pfad kopieren</button></p>
+      <button type="button" id="sichern" disabled>Pyroplan_Musik_verschlossen.json speichern</button>
+      <p class="msg ok" id="wohin" role="status" hidden></p>
+    </section>
+  </div>
+</main>
+
+<script type="application/json" id="paket">null</script>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const paket = JSON.parse($('paket').textContent);
+  const NAMEN = { musik: 'Beide Sender', musik1: 'Zünderkit 1', musik2: 'Zünderkit 2' };
+  const DATEI = 'Pyroplan_Musik_verschlossen.json';
+  if (!paket) { $('leer').hidden = false; return; }
+  if (!window.isSecureContext || !window.crypto || !crypto.subtle) { $('alt').hidden = false; return; }
+  $('werk').hidden = false;
+
+  const ab64 = s => { const bin = atob(s), out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; };
+  const b64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); };
+  const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, '0')).join('');
+  const norm = pw => pw.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');      // wie in der App und in tools/seal.py
+  const spuren = Object.fromEntries(Object.entries(paket.spuren).map(([name, s]) => [name, ab64(s)]));
+
+  for (const [name, bytes] of Object.entries(spuren)) {
+    const row = document.createElement('div'); row.className = 'row';
+    const label = document.createElement('span'); label.textContent = NAMEN[name] || name;
+    const audio = document.createElement('audio'); audio.controls = true; audio.preload = 'metadata';
+    audio.src = URL.createObjectURL(new Blob([bytes], { type: 'audio/mpeg' }));
+    row.append(label, audio); $('spuren').append(row);
+  }
+
+  const stand = (text, art) => { const el = $('stand'); el.hidden = false; el.textContent = text; el.className = 'msg' + (art ? ' ' + art : ''); };
+  let ergebnis = null;
+
+  /** Holt den Team-Schlüssel aus dem Schlossverzeichnis: Das Passwort öffnet eines der Schlösser, darin liegt der Schlüssel. */
+  async function teamKey(password) {
+    const L = paket.locks, keks = new Map();
+    const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(norm(password)), 'PBKDF2', false, ['deriveKey']);
+    for (const k of L.keys) {
+      const g = k.grants && k.grants.team;
+      if (!g) continue;
+      if (!keks.has(k.salt)) keks.set(k.salt, await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: ab64(k.salt), iterations: L.iter }, base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']));
+      try { return await crypto.subtle.decrypt({ name: 'AES-GCM', iv: ab64(g.iv) }, keks.get(k.salt), ab64(g.ct)); } catch (e) { /* dieses Schloss öffnet das Passwort nicht */ }
+    }
+    return null;
+  }
+
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const feld = $('pw'), knopf = $('los');
+    if (!feld.value.trim() || knopf.disabled) return;
+    knopf.disabled = true; ergebnis = null; $('sichern').disabled = true; $('wohin').hidden = true; $('ziel').hidden = true;
+    stand('Das Passwort wird geprüft. Das dauert ein paar Sekunden.');
+    try {
+      const raw = await teamKey(feld.value);
+      if (!raw) { stand('Das Passwort passt nicht.', 'bad'); feld.select(); return; }
+      feld.value = '';
+      const key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+      const locks = JSON.parse(JSON.stringify(paket.locks)), dateien = {}, info = {};
+      for (const [name, klar] of Object.entries(spuren)) {
+        stand(`Verschließe die Spur „${NAMEN[name] || name}“.`);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, klar));
+        const blob = new Uint8Array(12 + ct.length); blob.set(iv); blob.set(ct, 12);
+        // Gegenprobe wie in der App: wieder öffnen und mit der Vorlage vergleichen
+        const summe = hex(await crypto.subtle.digest('SHA-256', klar));
+        const auf = new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: blob.slice(0, 12) }, key, blob.slice(12)));
+        if (auf.length !== klar.length || hex(await crypto.subtle.digest('SHA-256', auf)) !== summe) throw new Error('Gegenprobe');
+        const pfad = `media/${name}-${hex(await crypto.subtle.digest('SHA-256', blob)).slice(0, 10)}.bin`;
+        locks.files[name] = pfad; dateien[pfad] = b64(blob); info[name] = { datei: pfad, bytes: klar.length, sha256: summe };
+      }
+      ergebnis = JSON.stringify({ art: 'pyroplan-musik', v: 1, locks, spuren: info, dateien });
+      $('sichern').disabled = false; $('ziel').hidden = !ordner;
+      stand(`Verschlossen und gegengeprüft: ${Object.keys(dateien).length} Spuren. Jetzt unten speichern.`, 'ok');
+    } catch (x) {
+      stand('Das Verschließen ist fehlgeschlagen. Es wurde nichts gespeichert.', 'bad');
+    } finally { knopf.disabled = false; }
+  });
+
+  /** Der Ordner dieser Seite, so wie ihn der Speichern-Dialog versteht. Nur wenn die Seite als Datei geöffnet ist. */
+  const ordner = (() => {
+    if (location.protocol !== 'file:') return '';
+    try {
+      const p = decodeURIComponent(location.pathname).replace(/\/[^/]*$/, '');
+      if (/^\/[A-Za-z]:/.test(p)) return p.slice(1).replace(/\//g, '\\');
+      return location.host ? '\\\\' + location.host + p.replace(/\//g, '\\') : p;
+    } catch (e) { return ''; }
+  })();
+  $('ordner').textContent = ordner;
+  $('kopieren').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(ordner); $('kopieren').textContent = 'Kopiert'; } catch (e) { $('kopieren').textContent = 'Bitte von Hand markieren'; }
+  });
+
+  const laden = blob => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = DATEI; document.body.append(a); a.click(); a.remove(); };
+  $('sichern').addEventListener('click', async () => {
+    if (!ergebnis) return;
+    const blob = new Blob([ergebnis], { type: 'application/json' });
+    let ort = 'Sie liegt im Ordner Downloads, außer dein Browser hat nach dem Ort gefragt.';
+    try {
+      if (!window.showSaveFilePicker) laden(blob);
+      else {
+        const h = await window.showSaveFilePicker({ suggestedName: DATEI, types: [{ description: 'Pyroplan', accept: { 'application/json': ['.json'] } }] });
+        const w = await h.createWritable(); await w.write(blob); await w.close();
+        ort = '';
+      }
+    } catch (x) {
+      if (x && x.name === 'AbortError') return;      // Dialog abgebrochen: nichts gespeichert
+      laden(blob);
+    }
+    const el = $('wohin'); el.hidden = false;
+    el.textContent = `Gespeichert: ${DATEI}. ${ort} Damit ist hier alles getan. Eingebaut wird die Datei mit tools/regie/musik_einbauen.py.`.replace(/\s+/g, ' ');
+  });
+})();
+</script>
+</body>
+</html>

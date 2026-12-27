@@ -39,20 +39,25 @@ ENDE = 4.0        # der Schlusssatz beginnt so lange vor dem Ende der Spur
 ZAHL_PLUS = 4.0   # ein Zählwort ist so viel lauter als ein ganzer Satz im Mittel: wie dessen betonte Silben
 
 
-def encode(mix, ziel):
+def encode(mix, ziel, kbps=64):
     """Schreibt die Spur als MP3 und gibt die Spitze zurück, die beim Abspielen wirklich herauskommt."""
     with tempfile.TemporaryDirectory() as tmp:
         wav = os.path.join(tmp, 'spur.wav')
         sf.write(wav, mix, SR, subtype='PCM_16')
-        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-ar', str(SR), '-c:a', 'libmp3lame', '-b:a', '64k',
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', wav, '-ac', '1', '-ar', str(SR), '-c:a', 'libmp3lame', '-b:a', f'{kbps}k',
                         '-map_metadata', '-1', '-fflags', '+bitexact', '-flags:a', '+bitexact', ziel], check=True)
-    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', ziel, '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
-    return float(np.abs(np.frombuffer(raw, dtype=np.float32)).max())
+    return float(np.abs(decode(ziel)).max())
 
 
-def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'audio')
-    plan = A.plan(os.path.join(ROOT, 'data', 'plan.json'))
+def decode(pfad):
+    """Die Spur so, wie sie beim Abspielen herauskommt."""
+    raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', pfad, '-ac', '1', '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, dtype=np.float32)
+
+
+def bauen(plan):
+    """Setzt die drei Spuren aus den Clips zusammen. Rückgabe je Spur: (Signal, Töne).
+    Ein Ton ist (Start in s, Signal, Text, Stimme, Art)."""
     vdir = {v: os.path.join(HERE, 'stimmen', str(v)) for v in (1, 2)}
     idx = {v: json.load(open(os.path.join(d, 'index.json'), encoding='utf-8'))['clips'] for v, d in vdir.items()}
     cache = {}
@@ -72,10 +77,9 @@ def main():
         for n, w in zip(zahlen, T.match_words([roh(v, f'#{n}') for n in zahlen], T.LUFS + ZAHL_PLUS)):
             cache[(v, f'#{n}')] = T.fade(w)
 
-    os.makedirs(out, exist_ok=True)
     N = int(round(plan['len'] * SR))
     piep = T.beep(dur=plan['beep'])
-    report = {}
+    spuren = {}
     for name, sp in A.spuren(plan['namen']).items():
         ev = []   # (Start in s, Signal, Text, Stimme, Art)
 
@@ -122,12 +126,25 @@ def main():
             if i < 0 or i + len(c) > N:
                 raise SystemExit(f"Spur '{name}': '{text}' passt nicht in die Spur ({t:.2f} s)")
             mix[i:i + len(c)] += c
+        spuren[name] = (mix, ev)
+    return spuren
+
+
+def bericht(ev):
+    return [{'t': round(t, 3), 'end': round(t + len(c) / SR, 3), 'text': text, 'v': v, 'art': art} for t, c, text, v, art in ev]
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'audio')
+    plan = A.plan(os.path.join(ROOT, 'data', 'plan.json'))
+    os.makedirs(out, exist_ok=True)
+    report = {}
+    for name, (mix, ev) in bauen(plan).items():
         ziel = os.path.join(out, 'regie_ansagen' + ('_' + name if name else '') + '.mp3')
         spitze = encode(mix, ziel)
         if spitze >= 0.97:      # MP3 schwingt über: die ganze Spur etwas leiser und noch einmal
-            mix *= 0.94 / spitze
-            spitze = encode(mix, ziel)
-        report[name] = [{'t': round(t, 3), 'end': round(t + len(c) / SR, 3), 'text': text, 'v': v, 'art': art} for t, c, text, v, art in ev]
+            spitze = encode(mix * (0.94 / spitze), ziel)
+        report[name] = bericht(ev)
         print(f"Spur '{name or 'beide'}': {len(ev)} Töne, {os.path.getsize(ziel)} Bytes, Spitze {spitze:.2f}")
     ablauf = os.path.join(HERE if len(sys.argv) < 2 else out, 'ablauf.json')
     with open(ablauf, 'w', encoding='utf-8') as f:

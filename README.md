@@ -19,10 +19,12 @@ Dieses Projekt ist öffentlich. Einkauf, Budget, die Bilder dazu und die Tonspur
 
 `tools/seal.py` verschließt die Inhalte. Klartext, Passwörter und Schlüssel liegen außerhalb des Projekts und gehören nie hinein.
 
+Die Tonspuren mit Musik lassen sich auch ohne den Schlüsselspeicher von `tools/seal.py` erneuern: mischen, im Browser mit dem Team-Passwort verschließen, einbauen. Der Weg steht in `tools/regie/README.md` unter „Fassung mit Musik“.
+
 ## Nach einer Änderung
 
 1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp), `python3 tools/plan_3_3.py` (Finale auf D und E, Wzór auf G früher) und `python3 tools/plan_3_4.py` (neue Ansagen, Zählen ab fünf, Film der Show), solange der Quelldatensatz das nicht enthält
-2. Bei geänderten Drückzeiten: `python3 tools/regie/build_regie.py` baut die drei Tonspuren neu, danach `python3 tools/plan_3_4.py` und `python3 tools/regie/check_regie.py`. Neue Sätze oder Namen brauchen erst neue Sprachclips (siehe `tools/regie/README.md`)
+2. Bei geänderten Drückzeiten: `python3 tools/regie/build_regie.py` baut die drei Tonspuren neu, danach `python3 tools/plan_3_4.py` und `python3 tools/regie/check_regie.py`. Neue Sätze oder Namen brauchen erst neue Sprachclips (siehe `tools/regie/README.md`). Danach die Fassung mit Musik neu mischen, verschließen und einbauen (ebenda)
 3. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
 4. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
 
