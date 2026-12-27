@@ -21,7 +21,7 @@ Dieses Projekt ist öffentlich. Einkauf, Budget, die Bilder dazu und die Tonspur
 
 ## Nach einer Änderung
 
-1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp) und `python3 tools/plan_3_3.py` (Finale auf D und E), solange der Quelldatensatz beides nicht enthält
+1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp) und `python3 tools/plan_3_3.py` (Finale auf D und E, Wzór auf G früher), solange der Quelldatensatz beides nicht enthält
 2. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
 3. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
 

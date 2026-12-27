@@ -54,11 +54,14 @@ if (store.get('planrev.cg') !== PLAN_REV_CG) {
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.cg', PLAN_REV_CG);
 }
-/* Version 3.3: Stärkeres Finale auf den Paletten D und E. Nur die Haken dieser beiden Paletten einmal leeren. */
+/* Version 3.3: Stärkeres Finale. Die Paletten D und E sind neu bestückt, auf Palette G und am Rohrbrett D haben Visco-Stücke
+   neue Längen. Nur die Haken dieser Schritte und Stücke einmal leeren. */
 const PLAN_REV_DE = 'de-1';
 if (store.get('planrev.de') !== PLAN_REV_DE) {
-  const d = store.get('done', {}), steps = ['boxes', 'fz-P', 'cover'];
-  const weg = Object.keys(d).filter(id => ['D', 'E'].some(k => steps.some(s => id === k + ':f.' + s) || id.startsWith('cut:' + k + '-P-')));
+  const d = store.get('done', {}), steps = { D: ['boxes', 'fz-P', 'fz-R', 'cover'], E: ['boxes', 'fz-P', 'cover'], G: ['fz-P', 'cover'] };
+  const cuts = ['cut:D-R-v2', 'cut:D-R-v5', 'cut:G-P-v1', 'cut:G-P-c1', 'cut:G-P-v2'];
+  const weg = Object.keys(d).filter(id => Object.entries(steps).some(([k, ss]) => ss.some(s => id === k + ':f.' + s))
+    || ['D', 'E'].some(k => id.startsWith('cut:' + k + '-P-')) || cuts.includes(id));
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.de', PLAN_REV_DE);
 }

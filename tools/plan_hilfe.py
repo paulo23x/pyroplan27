@@ -30,10 +30,22 @@ def tape(fid, role, pts, items, r0, par=None, node=None):
 
 def visco(fid, pts, dsec, r0, par, items, k):
     z = fid[:3]
-    cm = max(5, round(dsec / VS + 4))      # 2 cm Zugabe an jedem Ende
+    cm = max(5, math.floor(dsec / VS + 4.5))   # 2 cm Zugabe an jedem Ende, gerundet wie in der App (Math.round)
     return {'id': fid, 'ch': fid[0], 'zone': z, 'kind': 'vi', 'role': 'chain', 'pts': pts, 'len': cm / 100, 'cm': cm,
             'bcm': cm - 4, 'dsec': round(dsec, 2), 'lab': f'{fid[0]}·P·{k}', 'par': par, 'items': items,
             'node': f'{z}-n{k}', 'k': k, 'r0': r0, 'r1': round(r0 + dsec, 2)}
+
+
+def snake(a, b, bcm, inward):
+    """Zeichenweg für ein Visco-Stück zwischen a und b: im Zickzack zur Palettenmitte hin, so lang wie die Brennlänge."""
+    span, burn = math.dist(a, b), bcm / 100
+    if burn <= span + 0.005:
+        return [a, b]
+    n = 2
+    while math.sqrt((burn / n) ** 2 - (span / n) ** 2) > 0.035:
+        n += 2
+    amp = math.sqrt((burn / n) ** 2 - (span / n) ** 2) * inward
+    return [[round(a[0] + (b[0] - a[0]) * k / n, 3), a[1], round(a[2] + (amp if k % 2 else 0), 3)] for k in range(n + 1)]
 
 
 def battery(iid, name, short, brand, size, grid, shots, x, z, face, row, key, dl, dur, rise, note, msrc, **more):
@@ -61,6 +73,28 @@ def replace_zone(zone, items, chain, fuses):
 
 def step(v):
     return {'k': v['k'], 'vi': v['id'], 'cm': v['cm'], 'dsec': v['dsec'], 'dl': v['r1'], 'items': v['items']}
+
+
+def retime(zone, dsecs):
+    """Verzögerungen einer vorhandenen Kette neu setzen: Visco-Stücke, Sammler, Knoten, Kettenliste und die Zeiten der Teile."""
+    fuse = {f['id']: f for f in d['fuses'] if f.get('zone') == zone}
+    node = {n['id']: n for n in d['nodes'] if n['zone'] == zone}
+    r = 0.0
+    for c, dsec in zip([c for c in ZONE[zone]['chain'] if c.get('vi')], dsecs, strict=True):
+        v = fuse[c['vi']]
+        shift = round(r + dsec - v['r1'], 2)
+        v.update({k: x for k, x in visco(v['id'], v['pts'], dsec, r, v['par'], v['items'], v['k']).items() if k != 'lab'})
+        r = v['r1']
+        c.update(step(v))
+        node[v['node']].update(dl=r, t=r)
+        for f in fuse.values():
+            if f['kind'] == 'tm' and f.get('par') == v['id']:
+                f.update(r0=r, r1=r)
+        for i in v['items']:
+            it = ITEM[i]
+            it['dl'] = r
+            for a in ('t', 'vis', 'end'):
+                it[a] = round(it[a] + shift, 2)
 
 
 def finish(keys):
