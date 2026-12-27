@@ -1,0 +1,920 @@
+{
+ "tempo": 13.9,
+ "tonlage": 126.0,
+ "sätze": {
+  "Das war dein letzter Knopf. Michi drückt noch den Schlussschlag.": {
+   "gewählt": "ca6a2a0da4ba_s3.wav",
+   "note": -11.67,
+   "sim": 1.0,
+   "asr": "Das war dein letzter Knopf. Michi drückt noch den Schlussschlag.",
+   "dur": 3.46,
+   "cps": 19.9,
+   "f0": 121.2,
+   "pause_max": 0.54,
+   "ovr": 3.47,
+   "andere": [
+    {
+     "datei": "ca6a2a0da4ba_s1.wav",
+     "note": -12.25,
+     "sim": 1.0,
+     "asr": "Das war dein letzter Knopf. Michi drückt noch den Schlussschlag.",
+     "ovr": 3.41
+    },
+    {
+     "datei": "ca6a2a0da4ba_s2.wav",
+     "note": -20.85,
+     "sim": 1.0,
+     "asr": "Das war dein letzter Knopf. Michi drückt noch den Schlussschlag.",
+     "ovr": 3.32
+    }
+   ]
+  },
+  "In dreißig Sekunden: Knopf A wie Alpha, zusammen mit Michi.": {
+   "gewählt": "ed8dfe01aefd_s1.wav",
+   "note": 0.81,
+   "sim": 1.0,
+   "asr": "In 30 Sekunden Knopf A wie Alpha zusammen mit Michi.",
+   "dur": 4.24,
+   "cps": 14.1,
+   "f0": 128.0,
+   "pause_max": 0.51,
+   "ovr": 3.43,
+   "andere": [
+    {
+     "datei": "ed8dfe01aefd_s2.wav",
+     "note": -0.89,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden Knopf A wie Alpha zusammen mit Michi.",
+     "ovr": 3.47
+    },
+    {
+     "datei": "ed8dfe01aefd_s3.wav",
+     "note": -1.21,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden Knopf A wie Alpha zusammen mit Michi.",
+     "ovr": 3.49
+    }
+   ]
+  },
+  "Regie für beide Sender. Jeder drückt vier Knöpfe.": {
+   "gewählt": "69b10793c465_s3.wav",
+   "note": 0.42,
+   "sim": 1.0,
+   "asr": "Regie für beide Sender. Jeder drückt vier Knöpfe.",
+   "dur": 3.51,
+   "cps": 14.2,
+   "f0": 129.0,
+   "pause_max": 0.56,
+   "ovr": 3.49,
+   "andere": [
+    {
+     "datei": "69b10793c465_s1.wav",
+     "note": -1.97,
+     "sim": 1.0,
+     "asr": "Regie für beide Sender. Jeder drückt vier Knöpfe.",
+     "ovr": 3.49
+    },
+    {
+     "datei": "69b10793c465_s2.wav",
+     "note": -2.43,
+     "sim": 1.0,
+     "asr": "Regie für beide Sender. Jeder drückt vier Knöpfe.",
+     "ovr": 3.43
+    }
+   ]
+  },
+  "Beim Piepton drücken und halten, bis er aufhört.": {
+   "gewählt": "b41c426967c7_s3.wav",
+   "note": -6.01,
+   "sim": 1.0,
+   "asr": "Beim Piepton drücken und halten, bis er aufhört.",
+   "dur": 2.72,
+   "cps": 17.5,
+   "f0": 127.0,
+   "pause_max": 0.24,
+   "ovr": 3.46,
+   "andere": [
+    {
+     "datei": "b41c426967c7_s1.wav",
+     "note": -10.23,
+     "sim": 1.0,
+     "asr": "Beim Piepton drücken und halten bis er aufhört.",
+     "ovr": 3.55
+    },
+    {
+     "datei": "b41c426967c7_s2.wav",
+     "note": -11.3,
+     "sim": 1.0,
+     "asr": "Beim Piepton drücken und halten, bis er aufhört.",
+     "ovr": 3.38
+    }
+   ]
+  },
+  "In dreißig Sekunden: Paul, Knopf C wie Charlie.": {
+   "gewählt": "a9dc03115e98_s2.wav",
+   "note": -0.33,
+   "sim": 1.0,
+   "asr": "In 30 Sekunden. Paul, Knopf C wie Charlie.",
+   "dur": 3.83,
+   "cps": 13.3,
+   "f0": 118.5,
+   "pause_max": 0.39,
+   "ovr": 3.48,
+   "andere": [
+    {
+     "datei": "a9dc03115e98_s3.wav",
+     "note": -1.38,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden Paul Knopf C wie Charlie.",
+     "ovr": 3.45
+    },
+    {
+     "datei": "a9dc03115e98_s1.wav",
+     "note": -18.87,
+     "sim": 0.919,
+     "asr": "In 30 Sekunden Paul, Knopf C, Vichali.",
+     "ovr": 3.5
+    }
+   ]
+  },
+  "In dreißig Sekunden: beide, Knopf A wie Alpha.": {
+   "gewählt": "8f7157191a65_s1.wav",
+   "note": 0.15,
+   "sim": 1.0,
+   "asr": "In 30 Sekunden, beide, Knopf A wie Alpha.",
+   "dur": 3.54,
+   "cps": 13.5,
+   "f0": 120.3,
+   "pause_max": 0.36,
+   "ovr": 3.46,
+   "andere": [
+    {
+     "datei": "8f7157191a65_s3.wav",
+     "note": -0.78,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden. Beide. Knopf A wie Alpha.",
+     "ovr": 3.41
+    },
+    {
+     "datei": "8f7157191a65_s2.wav",
+     "note": -2.57,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden. Beide. Knopf A wie Alpha.",
+     "ovr": 3.38
+    }
+   ]
+  },
+  "Gleich Knopf B wie Bravo, zusammen mit Michi.": {
+   "gewählt": "516ddaca9c21_s1.wav",
+   "note": 0.33,
+   "sim": 1.0,
+   "asr": "Gleich Knopf B wie Bravo zusammen mit Michi.",
+   "dur": 3.11,
+   "cps": 14.1,
+   "f0": 128.0,
+   "pause_max": 0.36,
+   "ovr": 3.39,
+   "andere": [
+    {
+     "datei": "516ddaca9c21_s2.wav",
+     "note": -2.73,
+     "sim": 1.0,
+     "asr": "Gleich Knopf B wie Bravo zusammen mit Michi.",
+     "ovr": 3.34
+    },
+    {
+     "datei": "516ddaca9c21_s3.wav",
+     "note": -4.09,
+     "sim": 1.0,
+     "asr": "Gleich Knopf B wie Bravo zusammen mit Michi.",
+     "ovr": 3.22
+    }
+   ]
+  },
+  "Gleich Knopf A wie Alpha, zusammen mit Michi.": {
+   "gewählt": "6317fa5cc4c3_s2.wav",
+   "note": 0.33,
+   "sim": 1.0,
+   "asr": "Gleich Knopf A wie Alpha zusammen mit Michi.",
+   "dur": 2.88,
+   "cps": 13.6,
+   "f0": 120.8,
+   "pause_max": 0.14,
+   "ovr": 3.45,
+   "andere": [
+    {
+     "datei": "6317fa5cc4c3_s1.wav",
+     "note": -1.46,
+     "sim": 1.0,
+     "asr": "Gleich Knopf A wie Alpha, zusammen mit Michi.",
+     "ovr": 3.39
+    },
+    {
+     "datei": "6317fa5cc4c3_s3.wav",
+     "note": -1.68,
+     "sim": 1.0,
+     "asr": "Gleich Knopf A wie Alpha zusammen mit Michi.",
+     "ovr": 3.39
+    }
+   ]
+  },
+  "Nur drücken, wenn der Sperrbereich frei ist.": {
+   "gewählt": "abb5db879151_s1.wav",
+   "note": -5.74,
+   "sim": 1.0,
+   "asr": "Nur drücken, wenn der Sperrbereich frei ist.",
+   "dur": 2.54,
+   "cps": 17.3,
+   "f0": 124.0,
+   "pause_max": 0.31,
+   "ovr": 3.46,
+   "andere": [
+    {
+     "datei": "abb5db879151_s3.wav",
+     "note": -8.89,
+     "sim": 1.0,
+     "asr": "Nur drücken, wenn der Sperrbereich frei ist.",
+     "ovr": 3.39
+    },
+    {
+     "datei": "abb5db879151_s2.wav",
+     "note": -9.42,
+     "sim": 1.0,
+     "asr": "Nur drücken, wenn der Sperrbereich frei ist.",
+     "ovr": 3.41
+    }
+   ]
+  },
+  "Noch eine Minute bis Paul, Knopf D wie Dora.": {
+   "gewählt": "1ff68404df86_s3.wav",
+   "note": -5.99,
+   "sim": 1.0,
+   "asr": "Noch eine Minute bis Paul, Knopf D wie Dora.",
+   "dur": 3.3,
+   "cps": 12.0,
+   "f0": 108.8,
+   "pause_max": 0.25,
+   "ovr": 3.37,
+   "andere": [
+    {
+     "datei": "1ff68404df86_s2.wav",
+     "note": -11.32,
+     "sim": 0.947,
+     "asr": "Noch eine Minute bis Paul, Knopf D, Vidora.",
+     "ovr": 3.37
+    },
+    {
+     "datei": "1ff68404df86_s1.wav",
+     "note": -11.34,
+     "sim": 0.947,
+     "asr": "Noch eine Minute bis Paul, Knopf D, Vidora.",
+     "ovr": 3.4
+    }
+   ]
+  },
+  "In dreißig Sekunden: Paul, Knopf D wie Dora.": {
+   "gewählt": "a0c6164d61f5_s3.wav",
+   "note": 0.41,
+   "sim": 1.0,
+   "asr": "In 30 Sekunden Paul Knopf D wie Dora.",
+   "dur": 3.41,
+   "cps": 14.2,
+   "f0": 132.2,
+   "pause_max": 0.53,
+   "ovr": 3.47,
+   "andere": [
+    {
+     "datei": "a0c6164d61f5_s1.wav",
+     "note": -2.53,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden Paul, Knopf D wie Dora.",
+     "ovr": 3.39
+    },
+    {
+     "datei": "a0c6164d61f5_s2.wav",
+     "note": -12.77,
+     "sim": 0.943,
+     "asr": "In 30 Sekunden. Paul. Knopf D. Vidora.",
+     "ovr": 3.36
+    }
+   ]
+  },
+  "In dreißig Sekunden: Knopf C wie Charlie.": {
+   "gewählt": "856848c0f7fd_s3.wav",
+   "note": -0.28,
+   "sim": 1.0,
+   "asr": "In 30 Sekunden. Knopf C wie Charlie.",
+   "dur": 3.93,
+   "cps": 13.1,
+   "f0": 127.5,
+   "pause_max": 0.68,
+   "ovr": 3.44,
+   "andere": [
+    {
+     "datei": "856848c0f7fd_s2.wav",
+     "note": -0.37,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden Knopf C wie Charlie.",
+     "ovr": 3.45
+    },
+    {
+     "datei": "856848c0f7fd_s1.wav",
+     "note": -5.63,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden. Knopf C wie Charlie.",
+     "ovr": 3.44
+    }
+   ]
+  },
+  "Noch eine Minute bis Knopf D wie Dora.": {
+   "gewählt": "a5b283e6e86a_s2.wav",
+   "note": 1.32,
+   "sim": 1.0,
+   "asr": "Noch eine Minute bis Knopf D wie Dora.",
+   "dur": 2.36,
+   "cps": 13.5,
+   "f0": 123.1,
+   "pause_max": 0.08,
+   "ovr": 3.52,
+   "andere": [
+    {
+     "datei": "a5b283e6e86a_s1.wav",
+     "note": -2.14,
+     "sim": 1.0,
+     "asr": "Noch eine Minute bis Knopf D wie Dora.",
+     "ovr": 3.23
+    },
+    {
+     "datei": "a5b283e6e86a_s3.wav",
+     "note": -3.15,
+     "sim": 1.0,
+     "asr": "Noch eine Minute bis Knopf D wie Dora.",
+     "ovr": 3.36
+    }
+   ]
+  },
+  "In dreißig Sekunden: Knopf D wie Dora.": {
+   "gewählt": "164731110ccc_s3.wav",
+   "note": 0.05,
+   "sim": 1.0,
+   "asr": "In 30 Sekunden Knopf D wie Dora.",
+   "dur": 2.82,
+   "cps": 13.8,
+   "f0": 131.1,
+   "pause_max": 0.44,
+   "ovr": 3.39,
+   "andere": [
+    {
+     "datei": "164731110ccc_s2.wav",
+     "note": -1.25,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden. Knopf D wie Dora.",
+     "ovr": 3.49
+    },
+    {
+     "datei": "164731110ccc_s1.wav",
+     "note": -2.35,
+     "sim": 1.0,
+     "asr": "In 30 Sekunden Knopf D wie Dora.",
+     "ovr": 3.38
+    }
+   ]
+  },
+  "Fertig. Beide Sender ausschalten.": {
+   "gewählt": "f2e72c82ff26_s1.wav",
+   "note": -3.25,
+   "sim": 1.0,
+   "asr": "Fertig. Beide Sender ausschalten.",
+   "dur": 2.48,
+   "cps": 16.1,
+   "f0": 131.7,
+   "pause_max": 0.67,
+   "ovr": 3.5,
+   "andere": [
+    {
+     "datei": "f2e72c82ff26_s3.wav",
+     "note": -3.8,
+     "sim": 1.0,
+     "asr": "Fertig. Beide Sender ausschalten.",
+     "ovr": 3.48
+    },
+    {
+     "datei": "f2e72c82ff26_s2.wav",
+     "note": -6.66,
+     "sim": 1.0,
+     "asr": "Fertig. Beide Sender ausschalten.",
+     "ovr": 3.46
+    }
+   ]
+  },
+  "Gleich Paul, Knopf C wie Charlie.": {
+   "gewählt": "301a0c030a50_s3.wav",
+   "note": 0.79,
+   "sim": 1.0,
+   "asr": "Gleich Paul, Knopf C wie Charlie.",
+   "dur": 2.42,
+   "cps": 14.2,
+   "f0": 124.5,
+   "pause_max": 0.38,
+   "ovr": 3.44,
+   "andere": [
+    {
+     "datei": "301a0c030a50_s2.wav",
+     "note": -0.97,
+     "sim": 1.0,
+     "asr": "Gleich Paul, Knopf C wie Charlie.",
+     "ovr": 3.37
+    },
+    {
+     "datei": "301a0c030a50_s1.wav",
+     "note": -3.44,
+     "sim": 1.0,
+     "asr": "Gleich Paul, Knopf C wie Charlie.",
+     "ovr": 3.23
+    }
+   ]
+  },
+  "Gleich beide, Knopf B wie Bravo.": {
+   "gewählt": "ccfbc7719642_s2.wav",
+   "note": -0.97,
+   "sim": 1.0,
+   "asr": "Gleich beide, Knopf B wie Bravo.",
+   "dur": 2.49,
+   "cps": 13.2,
+   "f0": 122.6,
+   "pause_max": 0.46,
+   "ovr": 3.39,
+   "andere": [
+    {
+     "datei": "ccfbc7719642_s3.wav",
+     "note": -0.98,
+     "sim": 1.0,
+     "asr": "Gleich beide, Knopf B wie Bravo.",
+     "ovr": 3.29
+    },
+    {
+     "datei": "ccfbc7719642_s1.wav",
+     "note": -7.67,
+     "sim": 1.0,
+     "asr": "Gleich beide, Knopf B wie Bravo.",
+     "ovr": 3.37
+    }
+   ]
+  },
+  "Gleich beide, Knopf A wie Alpha.": {
+   "gewählt": "a614dcb9c218_s1.wav",
+   "note": -1.25,
+   "sim": 1.0,
+   "asr": "Gleich beide, Knopf A wie Alpha.",
+   "dur": 2.14,
+   "cps": 14.5,
+   "f0": 128.0,
+   "pause_max": 0.33,
+   "ovr": 3.33,
+   "andere": [
+    {
+     "datei": "a614dcb9c218_s3.wav",
+     "note": -2.69,
+     "sim": 1.0,
+     "asr": "Gleich beide. Knopf A wie Alpha.",
+     "ovr": 3.22
+    },
+    {
+     "datei": "a614dcb9c218_s2.wav",
+     "note": -2.88,
+     "sim": 1.0,
+     "asr": "Gleich beide, Knopf A wie Alpha.",
+     "ovr": 3.34
+    }
+   ]
+  },
+  "Gleich Paul, Knopf D wie Dora.": {
+   "gewählt": "e7b170adb837_s2.wav",
+   "note": -3.06,
+   "sim": 1.0,
+   "asr": "Gleich Paul, Knopf D wie Dora.",
+   "dur": 2.22,
+   "cps": 12.8,
+   "f0": 121.7,
+   "pause_max": 0.3,
+   "ovr": 3.3,
+   "andere": [
+    {
+     "datei": "e7b170adb837_s1.wav",
+     "note": -4.42,
+     "sim": 1.0,
+     "asr": "gleich Paul, Knopf D wie Dora.",
+     "ovr": 3.23
+    },
+    {
+     "datei": "e7b170adb837_s3.wav",
+     "note": -4.45,
+     "sim": 1.0,
+     "asr": "Gleich Paul, Knopf D wie Dora.",
+     "ovr": 3.23
+    }
+   ]
+  },
+  "Regie für Paul. Vier Knöpfe.": {
+   "gewählt": "9a21525994f1_s2.wav",
+   "note": -0.87,
+   "sim": 1.0,
+   "asr": "Regie für Paul. Vier Knöpfe.",
+   "dur": 2.25,
+   "cps": 13.8,
+   "f0": 115.1,
+   "pause_max": 0.54,
+   "ovr": 3.39,
+   "andere": [
+    {
+     "datei": "9a21525994f1_s3.wav",
+     "note": -2.92,
+     "sim": 1.0,
+     "asr": "Regie für Paul. Vier Knöpfe.",
+     "ovr": 3.37
+    },
+    {
+     "datei": "9a21525994f1_s1.wav",
+     "note": -5.59,
+     "sim": 1.0,
+     "asr": "Regie für Paul. Vier Knöpfe.",
+     "ovr": 3.51
+    }
+   ]
+  },
+  "Fertig. Sender ausschalten.": {
+   "gewählt": "d76b63f66c20_s3.wav",
+   "note": -2.16,
+   "sim": 1.0,
+   "asr": "Fertig. Sender ausschalten.",
+   "dur": 2.27,
+   "cps": 15.0,
+   "f0": 132.2,
+   "pause_max": 0.65,
+   "ovr": 3.4,
+   "andere": [
+    {
+     "datei": "d76b63f66c20_s1.wav",
+     "note": -4.24,
+     "sim": 1.0,
+     "asr": "Fertig. Sender ausschalten.",
+     "ovr": 3.43
+    },
+    {
+     "datei": "d76b63f66c20_s2.wav",
+     "note": -6.91,
+     "sim": 1.0,
+     "asr": "Fertig. Sender ausschalten.",
+     "ovr": 3.35
+    }
+   ]
+  },
+  "Gleich Knopf C wie Charlie.": {
+   "gewählt": "138162dff320_s2.wav",
+   "note": -0.67,
+   "sim": 1.0,
+   "asr": "Gleich Knopf C wie Charlie.",
+   "dur": 1.69,
+   "cps": 14.3,
+   "f0": 121.2,
+   "pause_max": 0.06,
+   "ovr": 3.38,
+   "andere": [
+    {
+     "datei": "138162dff320_s1.wav",
+     "note": -0.88,
+     "sim": 1.0,
+     "asr": "Gleich Knopf C wie Charlie.",
+     "ovr": 3.36
+    },
+    {
+     "datei": "138162dff320_s3.wav",
+     "note": -3.53,
+     "sim": 1.0,
+     "asr": "Gleich Knopf C wie Charlie.",
+     "ovr": 3.3
+    }
+   ]
+  },
+  "Gleich Knopf D wie Dora.": {
+   "gewählt": "0fd797d83ce9_s3.wav",
+   "note": -4.65,
+   "sim": 1.0,
+   "asr": "Gleich Knopf D wie Dora.",
+   "dur": 1.67,
+   "cps": 12.3,
+   "f0": 117.7,
+   "pause_max": 0.06,
+   "ovr": 3.31,
+   "andere": [
+    {
+     "datei": "0fd797d83ce9_s1.wav",
+     "note": -5.85,
+     "sim": 1.0,
+     "asr": "Gleich Knopf D wie Dora.",
+     "ovr": 3.01
+    },
+    {
+     "datei": "0fd797d83ce9_s2.wav",
+     "note": -128.23,
+     "sim": 0.657,
+     "asr": "Gleich Knopf D wie Dora. Gleich Knopf D wie Dora",
+     "ovr": 3.23
+    }
+   ]
+  }
+ },
+ "zählen": {
+  "count_e_s1.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -5.63,
+   "längen": [
+    0.47,
+    0.4,
+    0.36,
+    0.41,
+    0.4
+   ],
+   "pausen": [
+    0.45,
+    0.47,
+    0.46,
+    0.33
+   ],
+   "f0": [
+    98.8,
+    113.1,
+    82.9,
+    90.4,
+    95.6
+   ],
+   "ovr": 3.35
+  },
+  "count_e_s2.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -8.27,
+   "längen": [
+    0.48,
+    0.41,
+    0.4,
+    0.48,
+    0.43
+   ],
+   "pausen": [
+    0.33,
+    0.5,
+    0.55,
+    0.8
+   ],
+   "f0": [
+    100.0,
+    112.3,
+    92.0,
+    97.0,
+    78.8
+   ],
+   "ovr": 3.41
+  },
+  "count_e_s3.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -6.0,
+   "längen": [
+    0.49,
+    0.44,
+    0.45,
+    0.54,
+    0.52
+   ],
+   "pausen": [
+    0.44,
+    0.4,
+    0.37,
+    0.39
+   ],
+   "f0": [
+    97.0,
+    122.1,
+    119.4,
+    106.0,
+    100.0
+   ],
+   "ovr": 3.48
+  },
+  "count_e_s4.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -13.16,
+   "längen": [
+    0.47,
+    0.48,
+    0.44,
+    0.48,
+    0.28
+   ],
+   "pausen": [
+    0.46,
+    0.34,
+    0.27,
+    0.33
+   ],
+   "f0": [
+    158.4,
+    148.8,
+    119.4,
+    122.1,
+    106.0
+   ],
+   "ovr": 3.25
+  },
+  "count_p_s1.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -12.32,
+   "längen": [
+    0.44,
+    0.44,
+    0.38,
+    0.42,
+    0.43
+   ],
+   "pausen": [
+    0.53,
+    0.44,
+    0.33,
+    0.48
+   ],
+   "f0": [
+    116.2,
+    137.4,
+    83.3,
+    125.0,
+    76.0
+   ],
+   "ovr": 3.42
+  },
+  "count_p_s2.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -14.46,
+   "längen": [
+    0.41,
+    0.36,
+    0.32,
+    0.36,
+    0.39
+   ],
+   "pausen": [
+    0.59,
+    0.6,
+    0.64,
+    0.55
+   ],
+   "f0": [
+    142.9,
+    150.5,
+    120.8,
+    82.1,
+    85.6
+   ],
+   "ovr": 3.26
+  },
+  "count_p_s3.wav": {
+   "asr": "5, 4, 3, 2, 1",
+   "wörter": 5,
+   "note": -17.29,
+   "längen": [
+    0.42,
+    0.36,
+    0.3,
+    0.33,
+    0.38
+   ],
+   "pausen": [
+    0.26,
+    0.42,
+    0.38,
+    0.34
+   ],
+   "f0": [
+    154.0,
+    145.5,
+    129.0,
+    159.2,
+    79.8
+   ],
+   "ovr": 3.22
+  },
+  "count_p_s4.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -5.5,
+   "längen": [
+    0.45,
+    0.39,
+    0.38,
+    0.44,
+    0.37
+   ],
+   "pausen": [
+    0.23,
+    0.38,
+    0.28,
+    0.22
+   ],
+   "f0": [
+    108.8,
+    104.9,
+    119.4,
+    92.8,
+    106.0
+   ],
+   "ovr": 3.41
+  },
+  "count_k_s1.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -22.56,
+   "längen": [
+    0.45,
+    0.48,
+    0.4,
+    0.46,
+    0.45
+   ],
+   "pausen": [
+    0.31,
+    0.28,
+    0.31,
+    0.26
+   ],
+   "f0": [
+    173.0,
+    146.8,
+    128.0,
+    133.9,
+    91.1
+   ],
+   "ovr": 3.12
+  },
+  "count_k_s2.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -27.03,
+   "längen": [
+    0.38,
+    0.34,
+    0.41,
+    0.44,
+    0.45
+   ],
+   "pausen": [
+    0.6,
+    0.54,
+    0.51,
+    0.4
+   ],
+   "f0": [
+    176.9,
+    127.5,
+    82.5,
+    103.9,
+    75.5
+   ],
+   "ovr": 3.41
+  },
+  "count_k_s3.wav": {
+   "asr": "5 4 3 2 1",
+   "wörter": 1
+  },
+  "count_k_s4.wav": {
+   "asr": "5, 4, 3, 2, 1.",
+   "wörter": 5,
+   "note": -16.33,
+   "längen": [
+    0.41,
+    0.42,
+    0.34,
+    0.38,
+    0.38
+   ],
+   "pausen": [
+    0.51,
+    0.44,
+    0.37,
+    0.48
+   ],
+   "f0": [
+    124.0,
+    116.4,
+    95.5,
+    71.9,
+    81.6
+   ],
+   "ovr": 3.37
+  },
+  "gewählt": "count_p_s4.wav"
+ }
+}

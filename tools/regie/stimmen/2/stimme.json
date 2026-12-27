@@ -1,0 +1,6 @@
+{
+ "modell": "Qwen3-TTS 12Hz 1.7B (VoiceDesign für die Sprechprobe, Base für die Sätze)",
+ "beschreibung": "Female, early thirties, native German speaker, standard High German. Clear, bright mid-range voice with good projection, like a station announcer speaking calmly into a headset microphone. Friendly but decisive. Slow, even pace, every syllable distinctly articulated. Dry, close studio sound.",
+ "sprechprobe": "referenz.flac",
+ "text_der_sprechprobe": "Achtung, hier ist die Regie. In dreißig Sekunden kommt dein nächster Knopf. Bleib ruhig stehen und warte auf den Piepton."
+}

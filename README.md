@@ -10,7 +10,7 @@ Installieren auf dem iPhone: Seite in Safari öffnen, Teilen, „Zum Home-Bildsc
 - `assets/views/`: je Bereich eine Ansicht. `assets/scene.js` zeichnet die 3D-Bilder (three.js liegt in `assets/vendor/`).
 - `data/plan.json`: der Plan (Paletten, Teile, Zündleitungen, Zeiten). Erzeugt von `tools/build_data.py`.
 - `img/teile/`: Bilder der Teile, aus den 3D-Modellen gerechnet.
-- `audio/`: Tonspuren mit Ansagen und Countdown: eine für beide Sender, je eine eigene für Sender 1 und Sender 2.
+- `audio/`: Tonspuren mit Ansagen und Countdown: eine für beide Sender, je eine eigene für Sender 1 und Sender 2. Gebaut von `tools/regie/build_regie.py` aus den Sprachclips in `tools/regie/stimmen/` (siehe `tools/regie/README.md`).
 - `sw.js`: Offline-Speicher mit Prüfsummen aller Dateien. Erzeugt von `tools/build_sw.py`.
 
 ## Geschützte Inhalte
@@ -21,8 +21,9 @@ Dieses Projekt ist öffentlich. Einkauf, Budget, die Bilder dazu und die Tonspur
 
 ## Nach einer Änderung
 
-1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp) und `python3 tools/plan_3_3.py` (Finale auf D und E, Wzór auf G früher), solange der Quelldatensatz beides nicht enthält
-2. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
-3. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
+1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp), `python3 tools/plan_3_3.py` (Finale auf D und E, Wzór auf G früher) und `python3 tools/plan_3_4.py` (neue Ansagen, Zählen ab fünf, Film der Show), solange der Quelldatensatz das nicht enthält
+2. Bei geänderten Drückzeiten: `python3 tools/regie/build_regie.py` baut die drei Tonspuren neu, danach `python3 tools/plan_3_4.py` und `python3 tools/regie/check_regie.py`. Neue Sätze oder Namen brauchen erst neue Sprachclips (siehe `tools/regie/README.md`)
+3. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
+4. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
 
 Neue Versionen kommen von selbst auf die Handys (`assets/update.js`, `tools/sw.template.js`): Die App sucht beim Öffnen und bei jeder Rückkehr, lädt nur die geänderten Dateien und startet neu, solange noch nichts angetippt ist. Sonst meldet sie „Neue Version ist da“ und erneuert sich beim nächsten Öffnen, nie in der Show oder mitten in einer Messung. Unter Einstellungen steht die Version, dort lässt sich auch von Hand suchen.
