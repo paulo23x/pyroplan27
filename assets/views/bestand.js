@@ -5,26 +5,27 @@ import { inventory } from '../bestand.js';
 
 const sum = (rows, field) => rows.reduce((n, item) => n + item[field], 0);
 const before = sum(inventory, 1), after = sum(inventory, 2);
+const plus = inventory.reduce((n, [, a, b]) => n + Math.max(0, b - a), 0), minus = plus - (after - before);
 const norm = text => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   .replace(/ß/g, 'ss').replace(/[^a-z0-9]/g, '');
 
 export function inventoryLink(from) {
   return html`<a class="stock-link" href="#/material/bestand${from === 'plan' ? '/plan' : ''}">
-    <span class="row-main"><span class="row-title">Bestand V2 <span class="pill hot">${after - before} neu</span></span>
-    <span class="row-meta">Aufbauplan unverändert · ${before} Einträge</span></span>
+    <span class="row-main"><span class="row-title">Bestand V2 <span class="pill hot">${plus} neu</span></span>
+    <span class="row-meta">2× Godny und Sharp stehen im Plan · ${after} Einträge</span></span>
     <span class="row-end">${icon('next')}</span>
   </a>`;
 }
 
 export function mountInventory({ view, setTop, from }) {
-  setTop({ title: 'Bestand V2', sub: 'Vergleich vom 26.12.2026', back: from === 'plan' ? '#/plan' : '#/material' });
+  setTop({ title: 'Bestand V2', sub: 'Vergleich vom 27.12.2026', back: from === 'plan' ? '#/plan' : '#/material' });
   view.innerHTML = html`<section class="stock">
     <dl class="stock-counts">
       <div><dt>Bisher</dt><dd>${before}</dd></div>
-      <div><dt>Ergänzt</dt><dd>+${after - before}</dd></div>
-      <div><dt>Einträge V2</dt><dd>${after}</dd></div>
+      <div><dt>Neu / raus</dt><dd>+${plus} / −${minus}</dd></div>
+      <div><dt>Jetzt</dt><dd>${after}</dd></div>
     </dl>
-    <p class="note warn"><b>Nur Bestandsvergleich.</b> Der Aufbauplan bleibt bei ${before} Einträgen. Die drei Ergänzungen sind dort nicht enthalten.</p>
+    <p class="note"><b>Der Aufbauplan ist auf demselben Stand wie FWsim.</b> Auf Palette C stehen zwei Godny statt des Wzór, auf Palette G kommt Sharp dazu.</p>
     <div class="stock-find">
       <input type="search" aria-label="Artikel suchen" placeholder="Artikel suchen" autocomplete="off" spellcheck="false">
       <button type="button" class="iconbtn" aria-label="Suche löschen" hidden>${icon('close')}</button>
@@ -36,10 +37,10 @@ export function mountInventory({ view, setTop, from }) {
   const field = view.querySelector('input'), clear = view.querySelector('button');
   const result = view.querySelector('.stock-result'), status = view.querySelector('.stock-output');
   const group = (rows, added) => !rows.length ? '' : html`
-    <h2 class="h2">${added ? 'Neu in V2' : 'Unverändert'} <small>${sum(rows, 2)} ${sum(rows, 2) === 1 ? 'Eintrag' : 'Einträge'}</small></h2>
-    <ul class="list">${rows.map(([name, , count]) => html`
+    <h2 class="h2">${added ? 'Geändert' : 'Unverändert'} <small>${sum(rows, 2)} ${sum(rows, 2) === 1 ? 'Eintrag' : 'Einträge'}</small></h2>
+    <ul class="list">${rows.map(([name, old, count]) => html`
       <li><div><span class="row-title">${esc(name)}</span>
-        ${added ? '<span class="row-meta">Keine Zünddaten hinterlegt</span>' : ''}</div>
+        ${added ? `<span class="row-meta">bisher ${old}×</span>` : ''}</div>
         <span class="stock-qty" aria-label="${count} ${count === 1 ? 'Eintrag' : 'Einträge'}">${count}×</span>
       </li>`)}
     </ul>`;
