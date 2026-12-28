@@ -30,14 +30,14 @@ function tiltLines(its) {
 }
 
 const KIT = [
-  ['Paletten', () => `${P.keys.length} Einwegpaletten (1,20 × 0,80 m), eine je Taste`],
+  ['Paletten', () => `${P.keys.length} Einwegpaletten (1,20 × 0,80 m), eine je Buchstabe`],
   ['Rohrbretter', () => `${P.mat.racks} Stück, zusammen ${de(P.mat.rack_m, 1)} m, mindestens 14 cm tief, als T-Form mit Stützbrett. Die Längen stehen oben.`],
   ['Brettchen für Fächer', () => `${P.mat.fans} Stück à 20 cm für je 5 Einzelschüsse, ${P.mat.rfans} Latten à 26 cm für je 6 Römische Lichter`],
   ['Bretter für die Bodennester', () => `${P.mat.nests} Stück nach der Liste oben. Alle Bodenteile stehen auf Brett oder Blech, nie direkt auf dem Rasen.`],
   ['Holzkeile und Latten', () => `${P.keys.reduce((s, k) => s + wedgeItems(k).length, 0)} Keile nach der Liste oben, je Keil zwei Latten zum Gegenschrauben`],
   ['Winkel und Kabelbinder', () => `rund ${Math.ceil(P.mat.rack_m / 0.4 / 5) * 5} Winkel für die Stützbretter, ${P.mat.bujny * 2} breite Kabelbinder für die Rohre und Reserve`, 'winkel'],   // eigene Kennung: ein alter Haken dieser Zeile gilt nicht weiter
   ['Spanngurte', () => 'zum Sichern der Batterien, vor allem der gekippten'],
-  ['Module und Sender', () => `${P.modules.length} Module, 2 Sender, frische Batterien (je Modul 4 × AA) und ein Satz Ersatz`],
+  ['Module und Sender', () => `${P.modules.length} Module (${P.modules.map(m => esc(m.name)).join(', ')}), 2 Sender, frische Batterien (je Modul 4 × AA) und ein Satz Ersatz`],
   ['Alufolie', () => 'mehrere Rollen: für alle Schnüre und für jedes Nest, das später drankommt'],
   ['Klebeband', () => 'Gewebeband zum Sichern, Kreppband und Stift für die Etiketten'],
   ['Werkzeug', () => 'Schere, Seitenschneider, langes Maßband (30 m oder mehr), Richtschnur, Kabelbinder, Akkuschrauber mit Holzbohrer, Schrauben'],
@@ -67,7 +67,7 @@ function overview() {
     </section>
     <section class="meter">
       <div class="meter-top"><span class="meter-name" style="--x:1">Talon-Zünder</span><span class="big">${m.talon}<small>Stück</small></span></div>
-      <p style="margin-top:8px">Einer je Taste, mit 5 m Leitung. Vorrat ${m.stock.talon5} Stück.</p>
+      <p style="margin-top:8px">Einer je Palette, mit 5 m Leitung. Vorrat ${m.stock.talon5} Stück.</p>
     </section>
 
     <h2 class="h2">Je Palette <small>Tapematch und Visco</small></h2>
@@ -87,11 +87,11 @@ function overview() {
 
     <h3 class="h3">Rohrbretter <small>${m.racks} Stück, zusammen ${de(m.rack_m, 1)} m</small></h3>
     <div class="kitlist">${byId().map(k => `<div><span>${keyTag(k)}${esc(k.side)}</span><span><b>${(k.racks || []).map(r => de(r.x1 - r.x0, 2) + ' m').join(' und ') || 'keins'}</b></span></div>`)}</div>
-    <p class="small muted" style="margin-top:6px">Mindestens 14 cm tief, als T-Form mit Stützbrett. Auf dem Rohrbrett stehen alle Rohre und Fächer der Taste nebeneinander. <a href="#/wissen/rohre">So wird es gebaut</a></p>
+    <p class="small muted" style="margin-top:6px">Mindestens 14 cm tief, als T-Form mit Stützbrett. Auf dem Rohrbrett stehen alle Rohre und Fächer der Palette nebeneinander. <a href="#/wissen/rohre">So wird es gebaut</a></p>
 
     <h3 class="h3">Bretter für die Bodennester <small>${m.nests} Stück</small></h3>
     <div class="kitlist">${byId().map(k => `<div><span>${keyTag(k)}${plural((k.boards || []).length, 'Brett', 'Bretter')}</span><span></span><span class="kl-sub">${tally((k.boards || []).map(boardTxt)).map(([t, c]) => t + (c > 1 ? ' (' + c + ' Stück)' : '')).join(' · ')}</span></div>`)}</div>
-    <p class="small muted" style="margin-top:6px">Richtmaß quer × tief, gerechnet aus geschätzten Größen der Teile: lieber etwas größer schneiden. Auf jedes Brett kommen alle Teile seines Nests samt Visco-Kette und ein Etikett mit Taste und Nummer. <a href="#/wissen/reihen">Bodenreihen und Nester</a></p>
+    <p class="small muted" style="margin-top:6px">Richtmaß quer × tief, gerechnet aus geschätzten Größen der Teile: lieber etwas größer schneiden. Auf jedes Brett kommen alle Teile seines Nests samt Visco-Kette und ein Etikett mit Palette und Nummer. <a href="#/wissen/reihen">Bodenreihen und Nester</a></p>
 
     <h3 class="h3">Keile für gekippte Batterien <small>${nWedge} Stück</small></h3>
     <div class="kitlist">${byId().filter(k => wedgeItems(k).length + leanItems(k).length).map(k => `<div><span>${keyTag(k)}${esc(k.side)}</span><span>${plural(wedgeItems(k).length, 'Keil', 'Keile')}</span><span class="kl-sub">${tiltLines(wedgeItems(k)).join('<br>')}${leanItems(k).length ? '<br>ohne Keil, geneigt im Strauß: ' + tiltLines(leanItems(k)).join(', ') : ''}</span></div>`)}</div>
@@ -209,7 +209,7 @@ function cuts() {
         }).join('');
     })}
     ${isVi ? `<div class="cutgroup">Außerdem<span>${cmT(P.mat.anz * ANZ_CM + PROBE_CM)}</span></div>
-      ${row('cut:anz', P.mat.anz + ' Anzündstücke', 'eins je Taste, kommt erst ganz zum Schluss dran', P.mat.anz + ' × ' + cmT(ANZ_CM))}
+      ${row('cut:anz', P.mat.anz + ' Anzündstücke', 'eins je Palette, kommt erst ganz zum Schluss dran', P.mat.anz + ' × ' + cmT(ANZ_CM))}
       ${row('cut:probe', 'Probestück', 'für die Testbrennung im Visco-Rechner', cmT(PROBE_CM))}` : ''}`;
 }
 

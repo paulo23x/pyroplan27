@@ -3,7 +3,7 @@ import { store, de, lenT, esc, mmss } from './lib.js';
 
 export const P = { ready: false };
 
-/** Farbe je Taste: gedeckt, auf hell und dunkel lesbar. Text darauf: [Farbe, Schrift]. */
+/** Farbe je Palette (A bis H): gedeckt, auf hell und dunkel lesbar. Text darauf: [Farbe, Schrift]. */
 export const KEYCOL = {
   A: ['#d9534a', '#fff'], B: ['#dd8a2f', '#1b1208'], C: ['#d2ae2c', '#1b1608'], D: ['#7fa53a', '#10180a'],
   E: ['#2fa596', '#06201c'], F: ['#3b82c4', '#fff'], G: ['#7c6bd3', '#fff'], H: ['#c45b9c', '#fff'],
@@ -39,10 +39,10 @@ export async function loadPlan() {
   d.fuses.forEach(f => { P.FUSE[f.id] = f; if (f.par) (P.KIDS[f.par] = P.KIDS[f.par] || []).push(f.id); });
   d.zones.forEach(z => (P.ZONE[z.id] = z));
   d.nodes.forEach(n => (P.NODE[n.id] = n));
-  d.modules.forEach(m => (P.MOD[m.id] = m));
+  d.modules.forEach(m => { P.MOD[m.id] = m; m.name = m.name || String(m.id); });      // 1a, 1b, 2a, 2b: Ziffer = Sender, a = Knöpfe A und B, b = Knöpfe C und D
   d.keys.forEach(k => {
     P.KEY[k.id] = k;
-    k.row = false;                       // in dieser Fassung ist jede Taste eine Palette mit Rohrbrett und Bodenreihe
+    k.row = false;                       // in dieser Fassung ist jede Einheit eine Palette mit Rohrbrett und Bodenreihe
     k.title = 'Palette ' + k.id;
     k.side = k.pname || '';
     k.col = KEYCOL[k.id][0];
@@ -62,8 +62,8 @@ export async function loadPlan() {
     k.rackLen = (k.racks || []).reduce((s, r) => s + (r.x1 - r.x0), 0);
     k.pos = posTxt(k.x, k.z);
   });
-  // Die Knöpfe heißen auf beiden Sendern A bis D (Knopf 1 bis 4 in den Daten).
-  d.keys.forEach(k => { k.kn = 'ABCD'[k.knopf - 1] || String(k.knopf); });
+  // Die Knöpfe heißen auf beiden Sendern A bis D (Knopf 1 bis 4 in den Daten). E bis H gibt es nur als Paletten, nie als Knopf.
+  d.keys.forEach(k => { k.kn = 'ABCD'[k.knopf - 1] || String(k.knopf); k.wie = wie(k.kn); k.modn = P.MOD[k.mod].name; });
   d.zones.forEach(z => {
     z.its = z.items.map(id => P.ITEM[id]);
     z.fuses = d.fuses.filter(f => f.zone === z.id);
@@ -74,13 +74,26 @@ export async function loadPlan() {
   return P;
 }
 
+/* ---------- Knöpfe ---------- */
+/** Das Wort zu einem Knopf, so wie es die Stimme sagt: „Charlie“. Die Wörter stehen im Plan (regie.wie, aus tools/regie/ansagen.py). */
+export const wieWort = kn => ((P.regie && P.regie.wie) || {})[kn] || '';
+/** „C wie Charlie“. */
+export const wie = kn => (wieWort(kn) ? kn + ' wie ' + wieWort(kn) : kn);
+/** Alle Knöpfe eines Senders der Reihe nach: „A wie Alpha, B wie Bravo, C wie Charlie, D wie Dora“. */
+export const wieAlle = () => [...new Set(P.keys.map(k => k.kn))].sort().map(wie).join(', ');
+/** Die Momente, in denen beide zugleich drücken, als Satzteil: „Knopf B und später Knopf A“. Leer, wenn es keinen gibt. */
+export const jointKnopfTxt = () => [...new Set(P.keys.map(k => k.press))].sort((x, y) => x - y)
+  .map(t => P.keys.filter(k => k.press === t)).filter(ks => ks.length > 1)
+  .map(ks => (new Set(ks.map(k => k.kn)).size === 1 ? 'Knopf ' + ks[0].kn : ks.map(k => `${k.who} Knopf ${k.kn}`).join(' mit ')))
+  .join(' und später ');
+
 /* ---------- Reihenfolge der Knöpfe je Sender ---------- */
-/** Je Sender: wer ihn hält und seine Tasten in der Reihenfolge des Drückens. `mit`: Der andere Sender drückt im selben Moment. */
+/** Je Sender: wer ihn hält und seine Knöpfe in der Reihenfolge des Drückens (je Knopf die Palette, die er zündet). `mit`: Der andere Sender drückt im selben Moment. */
 export const senderOrder = () => [...new Set(P.keys.map(k => k.sender))].sort().map(s => {
   const ks = P.keys.filter(k => k.sender === s).sort((x, y) => x.press - y.press);
   return { sender: s, who: (ks[0] || {}).who || '', keys: ks.map(k => ({ k, mit: P.keys.some(o => o.sender !== s && o.press === k.press) })) };
 });
-/** Tasten, die im selben Moment gedrückt werden, in der Reihenfolge der Show: [['B', 'F'], ['A', 'E']]. */
+/** Paletten, die im selben Moment zünden, in der Reihenfolge der Show: [['B', 'F'], ['A', 'E']]. */
 export const jointPairs = () => [...new Set(P.keys.map(k => k.press))].sort((x, y) => x - y)
   .map(t => P.keys.filter(k => k.press === t).map(k => k.id).sort()).filter(ids => ids.length > 1);
 /** Zeit eines Einsatzes ab 0 Uhr, kurz: „0 Uhr“ für den Einsatz zum Knall, sonst Minuten und Sekunden. */
@@ -88,7 +101,7 @@ export const t0Short = k => (Math.abs(k.acc0) < 0.05 ? '0 Uhr' : mmss(k.press0))
 /** Tabelle: eine Zeile je Sender, die Knöpfe von links nach rechts in der Reihenfolge des Drückens. Gefüllt = beide drücken zusammen. */
 export const orderTable = () => `<div class="ordtab">${senderOrder().map(r =>
   `<span class="nw">${esc(r.who || 'Sender ' + r.sender)}<small>Sender ${r.sender}</small></span>${r.keys.map(({ k, mit }) =>
-    `<span class="ob${mit ? ' mit' : ''}"><b>${k.kn}</b><small>${t0Short(k)}</small></span>`).join('')}`).join('')}</div>`;
+    `<span class="ob${mit ? ' mit' : ''}" title="Knopf ${esc(k.wie)}, zündet Palette ${k.id}"><b>${k.kn}</b><small>${t0Short(k)}</small></span>`).join('')}`).join('')}</div>`;
 
 /* ---------- Visco: Brenndauer und Längen ---------- */
 export const ZUGABE = 4;       // cm je Stück zum Überlappen (2 cm vorn, 2 cm hinten)

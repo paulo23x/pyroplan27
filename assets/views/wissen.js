@@ -1,12 +1,19 @@
 // Wissen: Handgriffe und Regeln, kurz erklärt. Jedes Thema ist eine eigene Seite.
-import { P, viBurn, rate, tiltTxt, orderTable, jointPairs } from '../data.js';
+import { P, viBurn, rate, tiltTxt, orderTable, jointPairs, jointKnopfTxt, wieAlle } from '../data.js';
 import { html, esc, de, done, plural } from '../lib.js';
 import { icon } from '../icons.js';
 
-const key = id => `<span class="key sm" style="--k:${P.KEY[id].col};--ki:${P.KEY[id].ink}">${id}</span>`;
+const key = id => `<span class="key sm" style="--k:${P.KEY[id].col};--ki:${P.KEY[id].ink}">${id}</span>`;      // Palette: eckig, in ihrer Farbe
+const knopf = kn => `<span class="key sm knopf">${kn}</span>`;                                               // Knopf auf dem Sender: rund
 const fz = (cls, t) => `<span class="fz ${cls}">${t}</span>`;
 /** „A, B und C“ */
 const andList = a => (a.length > 1 ? a.slice(0, -1).join(', ') + ' und ' + a[a.length - 1] : a.join(''));
+/** Je Sender: wer ihn hält, seine Paletten in der Reihenfolge der Knöpfe A bis D und als Spanne („E bis H“). */
+const senderRows = () => [...new Set(P.keys.map(k => k.sender))].sort().map(s => {
+  const keys = P.keys.filter(k => k.sender === s).sort((a, b) => a.knopf - b.knopf), ids = keys.map(k => k.id).sort();
+  const run = ids.every((id, i) => !i || id.charCodeAt(0) === ids[i - 1].charCodeAt(0) + 1);
+  return { sender: s, who: keys[0].who || 'Sender ' + s, keys, span: ids.length > 2 && run ? ids[0] + ' bis ' + ids[ids.length - 1] : andList(ids) };
+});
 const ids = () => P.keys.map(k => k.id).sort();
 
 /* ---------- Zeichnungen ---------- */
@@ -77,7 +84,7 @@ const DAY = [
   ['Zu Hause', 'ein paar Tage vorher', [
     ['Visco prüfen und zuschneiden', 'Ein Probestück abbrennen und im Visco-Rechner eintragen. Dann alle Stücke nach der Zuschnittliste schneiden und beschriften.', '#/material/rechner', 'Zum Visco-Rechner'],
     ['Fächer bauen', 'Einzelschüsse und Römische Lichter auf ihre Brettchen setzen, Zündschnüre nach einer Seite.', '#/wissen/faecher', 'So geht ein Fächer'],
-    ['Bodennester vorbauen', 'Je Nest ein Brett mit allen Teilen, die an derselben Stelle stehen, samt Visco-Kette. Jedes Brett mit Taste und Nummer beschriften.', '#/wissen/reihen', 'Bodenreihen und Nester'],
+    ['Bodennester vorbauen', 'Je Nest ein Brett mit allen Teilen, die an derselben Stelle stehen, samt Visco-Kette. Jedes Brett mit Palette und Nummer beschriften.', '#/wissen/reihen', 'Bodenreihen und Nester'],
     ['Rohrbretter und Keile zuschneiden', 'Acht Rohrbretter als T-Form mit Stützbrett, die Lochpaare für die Rohre gleich mitbohren. Dazu die Holzkeile für die gekippten Batterien. Längen und Winkel stehen im Material.', '#/material', 'Zur Liste'],
     ['Zündanlage testen', 'Draußen mit einem Talon: Zündet er sicher, welcher Knopf schaltet welchen Ausgang, reicht der Funk?', '#/wissen/anlage', 'Was zu prüfen ist'],
     ['Alles packen', 'Material nach der Packliste: Schnüre, Bretter, Folie, Klebeband, Werkzeug, Wasser.', '#/material', 'Zur Packliste'],
@@ -118,29 +125,30 @@ const ART = {
     <h2>Richtungen</h2>
     <p><b>Links und rechts gelten immer vom Publikum aus.</b> Vorn heißt zum Publikum hin, hinten heißt vom Publikum weg.</p>
     <p>Quer wird von der Mitte der Reihe gemessen, das ist die Linie durch die Paletten D und H. Sie liegt ${de(P.site.mu, 1)} m links neben der Längsachse des Platzes (Tor zu Tor). Längs wird von der Mittellinie des Platzes gemessen. Die Reihe steht auf der Hälfte, die vom Publikum weg liegt.</p>
-    <h2>Tasten</h2>
-    <p>Jede Taste hat einen Buchstaben, eine Farbe und einen Knopf am Sender. Zu jeder Taste gehört eine Einheit: eine Palette, 90 cm davor ein Rohrbrett und 1,40 m davor die Bodenreihe mit ihren Nestern.</p>
-    <div class="list">${P.order.map(id => { const k = P.KEY[id]; return `<a class="row" href="#/plan/${id}">${key(id).replace('key sm', 'key')}<span class="row-main"><span class="row-title">${k.title}</span><span class="row-meta">${k.side}</span></span><span class="row-end">${esc(k.who)} · Knopf ${k.kn}</span></a>`; })}</div>
-    <p class="small muted" style="margin-top:8px">Die Liste steht in der Reihenfolge, in der gedrückt wird. ${jointPairs().map(p => p.join(' und ')).join(' sowie ')} zünden im selben Moment: Dann drücken beide, jeder auf seinem Sender. Die Knöpfe heißen auf beiden Sendern A bis D. Auf den Flügeln A und E steht nur F2.</p>
+    <h2>Paletten und Knöpfe</h2>
+    <p>Jede Palette hat einen Buchstaben von ${P.keys.map(k => k.id).sort()[0]} bis ${P.keys.map(k => k.id).sort().pop()} und eine Farbe. Zu jeder gehört eine Einheit: die Palette, 90 cm davor ein Rohrbrett und 1,40 m davor die Bodenreihe mit ihren Nestern. Jede Einheit hat ihren eigenen Zünder.</p>
+    <p><b>Gedrückt wird nur ${andList([...new Set(P.keys.map(k => k.kn))].sort())}:</b> Mehr steht auf den Sendern nicht. ${senderRows().map(r => `${esc(r.who)} zündet mit Sender ${r.sender} die Paletten ${r.span}`).join(', ')}. ${senderRows().filter(r => r.keys.some(k => k.kn !== k.id)).map(r => `Bei ${esc(r.who)} heißt das: ${r.keys.map(k => `Knopf ${k.kn} zündet ${k.id}`).join(', ')}.`).join(' ')}</p>
+    <div class="list">${P.order.map(id => { const k = P.KEY[id]; return `<a class="row" href="#/plan/${id}">${key(id).replace('key sm', 'key')}<span class="row-main"><span class="row-title">${k.title}</span><span class="row-meta">${k.side}</span></span><span class="row-end">${esc(k.who)} ${knopf(k.kn)}</span></a>`; })}</div>
+    <p class="small muted" style="margin-top:8px">Die Liste steht in der Reihenfolge, in der gedrückt wird. Eckig und farbig ist die Palette, rund der Knopf auf dem Sender. Die Paletten ${jointPairs().map(p => p.join(' und ')).join(' sowie ')} zünden im selben Moment: ${jointKnopfTxt()} drückt ihr beide zugleich, jeder auf seinem Sender. Die Ansage nennt die Knöpfe so: ${esc(wieAlle())}. Auf den Flügeln A und E steht nur F2.</p>
     <h2>Schnüre</h2>
     <div class="defs">
       <div>${fz('vi', 'Visco')}<p>Im Plan immer rot gezeichnet, die Schnur selbst ist grün. Sie brennt langsam und gleichmäßig: ${de(rate(), 2)} s je Zentimeter. Jedes Stück ist eine Pause im Ablauf.</p></div>
       <div>${fz('tm', 'Tapematch')}<p>Flaches Band, brennt in einem Wimpernschlag durch. Es verteilt das Feuer ohne Verzögerung.</p></div>
-      <div>${fz('ta', 'Talon')}<p>Der elektrische Anzünder der Zündanlage. Einer je Taste, er sitzt am Verteiler.</p></div>
+      <div>${fz('ta', 'Talon')}<p>Der elektrische Anzünder der Zündanlage. Einer je Palette, er sitzt am Verteiler.</p></div>
     </div>
     <h2>Etiketten</h2>
     <p>Jedes Visco-Stück trägt ein Etikett auf Kreppband, das im Plan genauso heißt.</p>
     <dl class="gloss">
-      <dt>D·P·3</dt><dd>Taste D, Palette, drittes Visco der Kette</dd>
-      <dt>D·R·2</dt><dd>Taste D, Rohrbrett, zweites Visco</dd>
-      <dt>B·N3·2</dt><dd>Taste B, Nest 3, zweites Visco</dd>
-      <dt>G·N·4</dt><dd>Taste G, Bodenreihe mit einer Kette für alle Nester, viertes Visco</dd>
+      <dt>D·P·3</dt><dd>Palette D, auf der Palette selbst, drittes Visco der Kette</dd>
+      <dt>D·R·2</dt><dd>Palette D, Rohrbrett, zweites Visco</dd>
+      <dt>B·N3·2</dt><dd>Palette B, Nest 3, zweites Visco</dd>
+      <dt>G·N·4</dt><dd>Palette G, Bodenreihe mit einer Kette für alle Nester, viertes Visco</dd>
     </dl>
     <h2>Knöpfe über dem Bild</h2>
     <p><b>Schritt</b> hebt hervor, was gerade dran ist, alles andere wird durchsichtig. <b>Alles</b> zeigt die ganze Palette mit Rohrbrett und Bodenreihe. Tapematch, Visco, Zünder, Batterien und Paletten zeigen nur das, was angetippt ist, auch mehreres zusammen.</p>
     <h2>Begriffe</h2>
     <dl class="gloss">
-      <dt>Einheit</dt><dd>Alles, was an einer Taste hängt: Palette, Rohrbrett und Bodenreihe</dd>
+      <dt>Einheit</dt><dd>Alles, was ein Knopf zündet: Palette, Rohrbrett und Bodenreihe</dd>
       <dt>Verteiler</dt><dd>Die Ecke der Palette, an der der Talon sitzt und alle Stränge starten</dd>
       <dt>Strang</dt><dd>Ein langes Tapematch, das vom Verteiler an den Teilen entlangläuft</dd>
       <dt>Querstrang</dt><dd>Der Strang an der Bodenlinie, an dem die Nester hängen</dd>
@@ -153,7 +161,7 @@ const ART = {
       <dt>Nest</dt><dd>Ein Brett mit allen Bodenteilen, die an derselben Stelle stehen</dd>
       <dt>Keil</dt><dd>Holzkeil unter einer Batterie, die schräg zur Seite schießt</dd>
       <dt>Bujny</dt><dd>Einzelschuss im Rohr: ein Schuss, ein Effekt</dd>
-      <dt>Modul</dt><dd>Der Empfänger der Zündanlage im Feld, mit Ausgängen für die Talons</dd>
+      <dt>Modul</dt><dd>Der Empfänger der Zündanlage im Feld, mit zwei Ausgängen für die Talons. Die vier heißen ${andList(P.modules.map(m => esc(m.name)))}: Die Ziffer ist der Sender, a schaltet die Knöpfe A und B, b die Knöpfe C und D</dd>
     </dl>`,
 
   verbinden: () => {
@@ -288,7 +296,7 @@ const ART = {
     <p>Ein Nest ist ein Brett oder eine Latte mit allen Teilen, die an derselben Stelle stehen. Was in welches Nest gehört, steht in den Bauschritten jeder Palette. Die Größe der Bretter steht im <a href="#/material">Material</a>.</p>
     <h2>Zu Hause vorbauen</h2>
     <ol class="do">
-      <li>Brett zuschneiden und mit Taste und Nummer beschriften, zum Beispiel B3.</li>
+      <li>Brett zuschneiden und mit Palette und Nummer beschriften, zum Beispiel B3.</li>
       <li>Die Teile des Nests so aufkleben oder festschrauben, wie sie in den Bauschritten stehen. Nichts darf wackeln.</li>
       <li>Die Visco-Kette des Nests gleich mit aufbauen und jedes Stück beschriften.</li>
       <li>Fertige Nester trocken lagern und so transportieren, dass nichts verrutscht.</li>
@@ -340,29 +348,28 @@ const ART = {
   anlage: () => {
     const who = s => (P.keys.find(k => k.sender === s) || {}).who || '';
     const byOut = m => m.chs.slice().sort((a, b) => P.KEY[a].out - P.KEY[b].out);
-    const pairs = P.order.map(id => P.KEY[id]).filter((k, i, a) => a.findIndex(o => o.press === k.press) === i)
-      .map(k => P.keys.filter(o => o.press === k.press).map(o => o.id).sort()).filter(a => a.length > 1).map(a => a.join(' mit '));
+    const nJoint = jointPairs().length;
     return html`
     <p class="lede">Zwei Sender, vier Module, acht Ausgänge. Vor dem Aufbautag wird einmal geprüft, ob alles so schaltet, wie es im Plan steht.</p>
     <h2>Belegung</h2>
-    <div class="list">${P.modules.map(m => `<div class="row"><span class="row-main"><span class="row-title">Modul ${m.id}</span><span class="row-meta">Sender ${m.sender}${who(m.sender) ? ', ' + esc(who(m.sender)) : ''}</span></span><span class="row-end">${byOut(m).map(c => `${key(c)}<span style="margin:0 8px 0 2px">Ausgang ${P.KEY[c].out}</span>`).join('')}</span></div>`)}</div>
-    <p class="small muted" style="margin-top:8px">Auf beiden Sendern heißen die Knöpfe A bis D. Sender 1 schaltet damit die Tasten A bis D, Sender 2 die Tasten E bis H.${pairs.length ? ` ${pairs.length === 2 ? 'Zweimal' : pairs.length === 1 ? 'Einmal' : 'Mehrmals'} drücken beide gleichzeitig: ${andList(pairs)}.` : ''}</p>
+    <div class="list">${P.modules.map(m => `<div class="row"><span class="row-main"><span class="row-title">Modul ${esc(m.name)}</span><span class="row-meta">Sender ${m.sender}${who(m.sender) ? ', ' + esc(who(m.sender)) : ''}</span></span><span class="row-end bel">${byOut(m).map(c => `<span title="Ausgang ${P.KEY[c].out}: Knopf ${P.KEY[c].kn} zündet Palette ${c}">Ausgang ${P.KEY[c].out}${knopf(P.KEY[c].kn)}${icon('next')}${key(c)}</span>`).join('')}</span></div>`)}</div>
+    <p class="small muted" style="margin-top:8px">Rund ist der Knopf auf dem Sender, eckig und farbig die Palette, die er zündet. Auf beiden Sendern stehen nur ${andList([...new Set(P.keys.map(k => k.kn))].sort())}. ${senderRows().map(r => `Sender ${r.sender} zündet damit die Paletten ${r.span}`).join(', ')}.${nJoint ? ` ${nJoint === 2 ? 'Zweimal' : nJoint === 1 ? 'Einmal' : 'Mehrmals'} drückt ihr beide im selben Moment: ${jointKnopfTxt()}.` : ''}</p>
     <h2>Reihenfolge der Knöpfe</h2>
     <p>Jeder drückt seine Knöpfe in dieser Reihenfolge, von links nach rechts. Gefüllte Knöpfe drückt ihr im selben Moment, jeder auf seinem Sender.</p>
     ${orderTable()}
-    <p class="small muted">Unter <a href="#/show">Show</a> wählt jeder in den Optionen (Zahnrad oben rechts) seinen Namen. Dann läuft im Ohr die eigene Tonspur: Sie sagt nur die eigenen Knöpfe an, mit dem Buchstaben, der auf dem Sender steht. Zeiten und Lieder stehen dort im Ablauf (Knopf mit den drei Strichen).</p>
+    <p class="small muted">Unter <a href="#/show">Show</a> wählt jeder in den Optionen (Zahnrad oben rechts) seinen Namen. Dann läuft im Ohr die eigene Tonspur: Sie sagt nur die eigenen Knöpfe an, mit dem Buchstaben, der auf dem Sender steht: ${esc(wieAlle())}. Zeiten und Lieder stehen dort im Ablauf (Knopf mit den drei Strichen).</p>
     <h2>Wo die Module stehen</h2>
-    <p>${P.modules.map((m, i) => `Modul ${m.id} ${i ? '' : 'steht '}zwischen ${byOut(m).join(' und ')}`).join(', ')}. Jeder Talon hängt mit seiner eigenen 5-m-Leitung direkt am Modul. Auf der <a href="#/plan">Platzkarte</a> sind die Module eingezeichnet, die Maße stehen in der Tabelle darunter.</p>
+    <p>${P.modules.map((m, i) => `Modul ${esc(m.name)} ${i ? '' : 'steht '}zwischen ${i ? '' : 'den Paletten '}${m.chs.slice().sort().join(' und ')}`).join(', ')}. Jeder Talon hängt mit seiner eigenen 5-m-Leitung direkt am Modul. Auf der <a href="#/plan">Platzkarte</a> sind die Module eingezeichnet, die Maße stehen in der Tabelle darunter.</p>
     <h2>Probe zu Hause</h2>
     <ol class="do">
       <li>Frische Batterien in Module und Sender einsetzen.</li>
       <li>Draußen einen Talon auf ein Anzündstück klemmen, das unter einem Stück Tapematch liegt. Wie im Bauplan: 1 cm vor dem Tapematch.</li>
       <li>Abstand nehmen und den Knopf etwa 1 s gedrückt halten.</li>
-      <li>Prüfen: Zündet er sicher? Wie lange dauert es, bis das Tapematch brennt? Die Zeit stoppen und aufschreiben. Der Plan rechnet dafür mit ${de(P.show.vorlauf_anz, 1)} s und insgesamt für alle Tasten mit ${de(P.show.vorlauf, 1)} s vom Knopfdruck bis zum ersten Schuss.</li>
-      <li>Die Belegung prüfen: Welcher Knopf schaltet welchen Ausgang? Module und Leitungen danach beschriften.</li>
+      <li>Prüfen: Zündet er sicher? Wie lange dauert es, bis das Tapematch brennt? Die Zeit stoppen und aufschreiben. Der Plan rechnet dafür mit ${de(P.show.vorlauf_anz, 1)} s und insgesamt bei allen Paletten mit ${de(P.show.vorlauf, 1)} s vom Knopfdruck bis zum ersten Schuss.</li>
+      <li>Die Belegung prüfen: Welcher Knopf schaltet welchen Ausgang? Danach die Module mit ${andList(P.modules.map(m => esc(m.name)))} beschriften und jede Leitung mit dem Buchstaben ihrer Palette.</li>
       <li>Reichweite prüfen: Am Abend sind es vom Publikum bis zu den Modulen rund 55 m.</li>
     </ol>
-    <p class="small muted">Weicht eure gestoppte Zeit vom Planwert ab, ändert sich im Plan nur dieser Vorlauf: Alle acht Tasten werden um denselben Betrag früher oder später gedrückt. Die Schnüre bleiben, wie sie sind.</p>
+    <p class="small muted">Weicht eure gestoppte Zeit vom Planwert ab, ändert sich im Plan nur dieser Vorlauf: Alle Knöpfe werden um denselben Betrag früher oder später gedrückt. Die Schnüre bleiben, wie sie sind.</p>
     <div class="note">Für Bedienung und Sicherheit der Anlage gilt die Anleitung des Herstellers. Steht dort etwas anderes als hier, gilt die Anleitung.</div>
     <h2>Am Aufbautag</h2>
     <ul class="dot">
@@ -389,7 +396,7 @@ const ART = {
       <li>Publikum, Paul und Michi stehen auf der Hälfte des Vereinsheims, mindestens ${de(P.site.publ, 0)} m von der Mittellinie weg. Bis zu den Batterien sind es dann 46 bis 55 m.</li>
       <li>Der Sperrbereich ist frei: keine Menschen, keine Tiere, keine Autos.</li>
       <li>Ein Eimer Wasser und ein Feuerlöscher stehen griffbereit.</li>
-      <li>Gedrückt wird nur, wenn der Sperrbereich frei ist. Im Zweifel fällt eine Taste aus.</li>
+      <li>Gedrückt wird nur, wenn der Sperrbereich frei ist. Im Zweifel bleibt ein Knopf ungedrückt, und seine Palette fällt aus.</li>
     </ul>
     <h2>Danach</h2>
     <ul class="dot">

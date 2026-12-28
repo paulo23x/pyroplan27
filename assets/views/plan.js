@@ -22,7 +22,7 @@ function mapSvg() {
   }
   for (const m of P.modules) { xs.push(m.pos[0]); zs.push(m.pos[2]); }
   const xmin = Math.min(...xs) - 0.55, xmax = Math.max(...xs) + 0.55, S = (W - LM - RM) / (xmax - xmin);
-  const CAP = 9, capY = k => y0 + (k.z - 0.4 - zTop) * S - 12;                       // Tastenkappe sitzt hinter der Palette
+  const CAP = 9, capY = k => y0 + (k.z - 0.4 - zTop) * S - 12;                       // der Buchstabe der Palette sitzt hinter ihr
   const zTop = Math.min(...P.keys.map(k => k.z)) - 0.4 - (12 + CAP + 5) / S, zBot = Math.max(...zs) + 0.45;
   const X = x => LM + (x - xmin) * S, Y = z => y0 + (z - zTop) * S;
   const yBot = Y(zBot), yM = yBot + 46, yP = yM + 52, H = Math.round(yP + 36), ax = X(0);
@@ -69,10 +69,10 @@ function mapSvg() {
   }
   for (const m of P.modules) {
     const px = X(m.pos[0]), py = Y(m.pos[2]), right = m.pos[0] > 0;
-    s += `<rect x="${r1(px - 3.5)}" y="${r1(py - 3.5)}" width="7" height="7" rx="1.3" fill="var(--ink)"/><text x="${r1(px + (right ? 7 : -7))}" y="${r1(py + 4)}" text-anchor="${right ? 'start' : 'end'}">M${m.id}</text>`;
+    s += `<rect x="${r1(px - 3.5)}" y="${r1(py - 3.5)}" width="7" height="7" rx="1.3" fill="var(--ink)"/><text x="${r1(px + (right ? 7 : -7))}" y="${r1(py + 4)}" text-anchor="${right ? 'start' : 'end'}">${esc(m.name)}</text>`;
   }
 
-  // Die acht Einheiten: Bodenreihe mit Nestern, Rohrbrett, Palette, Tastenkappe
+  // Die acht Einheiten: Bodenreihe mit Nestern, Rohrbrett, Palette und ihr Buchstabe
   for (const k of P.keys) {
     const px = X(k.x), bs = k.boards || [], rs = k.racks || [];
     let g = '', x0 = k.x - 0.6, x1 = k.x + 0.6, zf = k.z + 0.4;
@@ -98,10 +98,10 @@ function mapSvg() {
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Der Platz von oben: acht Paletten in einer Reihe, davor Rohrbretter und Bodenreihen, vier Module, unten das Publikum">${s}</svg>`;
 }
 
-/** Wer drückt wann, mit dem Partner bei gleichzeitigen Tasten. */
+/** Wer drückt welchen Knopf und wann. Drückt der andere Sender im selben Moment, steht er dabei. */
 function pressTxt(k) {
-  const mates = P.keys.filter(o => o.id !== k.id && Math.abs(o.press - k.press) < 0.01).map(o => o.id);
-  return `${esc(k.who)} drückt ${t0Txt(k.press0)}${mates.length ? ', zusammen mit ' + mates.join(' und ') : ''}`;
+  const mates = P.keys.filter(o => o.id !== k.id && Math.abs(o.press - k.press) < 0.01).map(o => esc(o.who || 'Sender ' + o.sender));
+  return `${esc(k.who)} drückt Knopf ${k.kn}, ${t0Txt(k.press0)}${mates.length ? ', zusammen mit ' + mates.join(' und ') : ''}`;
 }
 
 function unitRow(k, v) {
@@ -119,9 +119,9 @@ function measureTable() {
   const row = (a, b, c, d) => `<div>${a}</div><div>${b}</div><div>${c}${d ? `<small>${d}</small>` : ''}</div>`;
   const keyCell = k => `<span class="key sm" style="--k:${k.col};--ki:${k.ink}">${k.id}</span>`;
   return `<div class="mtab" role="table" aria-label="Maße zum Einmessen">
-    <div class="mh">Taste</div><div class="mh">quer</div><div class="mh">hinter der Mittellinie</div>
+    <div class="mh">Palette</div><div class="mh">quer</div><div class="mh">hinter der Mittellinie</div>
     ${leftToRight().map(k => row(keyCell(k), Math.abs(k.x) < 0.005 ? 'Mitte der Reihe' : xTxt(k.x), m1(k.z) + ' m', [esc(k.side), k.f2only ? 'nur F2' : ''].filter(Boolean).join(' · '))).join('')}
-    ${P.modules.map(m => row(`<span class="modsq">M${m.id}</span>`, xTxt(m.pos[0]), m1(m.pos[2]) + ' m', 'Modul für ' + m.chs.slice().sort().join(' und '))).join('')}
+    ${P.modules.map(m => row(`<span class="modsq">${esc(m.name)}</span>`, xTxt(m.pos[0]), m1(m.pos[2]) + ' m', 'Modul ' + esc(m.name) + ' für die Paletten ' + m.chs.slice().sort().join(' und '))).join('')}
   </div>`;
 }
 
@@ -137,7 +137,7 @@ export function mount({ view, setTop }) {
     const keys = byPress ? P.order.map(id => P.KEY[id]) : leftToRight();
     view.innerHTML = html`
     <div class="map">${mapSvg()}</div>
-    <p class="small muted" style="margin-top:8px">Zahlen oben: Meter links und rechts von der Mitte der Reihe. Zahlen links: Meter hinter der Mittellinie. Farbige Fläche = Palette, grauer Strich davor = Rohrbrett, farbige Punkte = Bodennester, schwarzes Quadrat = Modul. Eine Palette antippen öffnet ihren Bauplan.</p>
+    <p class="small muted" style="margin-top:8px">Zahlen oben: Meter links und rechts von der Mitte der Reihe. Zahlen links: Meter hinter der Mittellinie. Farbige Fläche = Palette, grauer Strich davor = Rohrbrett, farbige Punkte = Bodennester, schwarzes Quadrat = Modul (${P.modules.map(m => esc(m.name)).join(', ')}). Eine Palette antippen öffnet ihren Bauplan.</p>
     <div class="progress"><span>${d} von ${n} Schritten erledigt</span><div class="bar"><i style="width:${n ? Math.round(d / n * 100) : 0}%"></i></div></div>
     ${rateIsMeasured() ? '' : `<a class="note visco" href="#/material/rechner" style="display:block;text-decoration:none;margin-top:18px"><b>Vor dem ersten Schnitt: Visco testen.</b> Alle Längen rechnen noch mit dem Planwert von ${de(P.show.vs, 1)} s je cm. Zum Visco-Rechner.</a>`}
 
@@ -155,11 +155,11 @@ export function mount({ view, setTop }) {
     <div class="article"><ul class="dot">
       <li><b>Visco:</b> ${de(P.show.vs, 1)} s je Zentimeter (Planwert). Jedes Stück wird so geschnitten: Brennstrecke plus 4 cm zum Anlegen. Die Schnittlänge steht an jedem Stück.</li>
       <li><b>Tapematch:</b> verteilt das Feuer ohne eigenes Verzögerungsstück, ist aber nicht in null Zeit durch. Der Plan rechnet mit ${de(P.show.tm_s, 1)} s je Meter (Planwert vom 23.12.).</li>
-      <li><b>Vom Tastendruck bis zum ersten Schuss:</b> ${de(vl, 1)} s, für alle ${P.keys.length} Tasten gleich. Das sind ${de(P.show.vorlauf_anz, 1)} s für das Anzündstück unter dem Talon (1 cm Visco zwischen Talon und Strang), ${de(P.show.vorlauf_tm, 1)} s Laufzeit im Tapematch (im Mittel ${de(P.show.tm_weg, 1)} m vom Zünder bis zur Mitte der Teile, die den Akzent machen) und ${de(P.show.vorlauf_einheit, 1)} s feste Einheit für jedes Teil (festgelegt am 23.12.). Die Drückzeiten in der Show sind schon um diese ${de(vl, 1)} s vorgezogen.</li>
+      <li><b>Vom Knopfdruck bis zum ersten Schuss:</b> ${de(vl, 1)} s, bei allen ${P.keys.length} Paletten gleich. Das sind ${de(P.show.vorlauf_anz, 1)} s für das Anzündstück unter dem Talon (1 cm Visco zwischen Talon und Strang), ${de(P.show.vorlauf_tm, 1)} s Laufzeit im Tapematch (im Mittel ${de(P.show.tm_weg, 1)} m vom Zünder bis zur Mitte der Teile, die den Akzent machen) und ${de(P.show.vorlauf_einheit, 1)} s feste Einheit für jedes Teil (festgelegt am 23.12.). Die Drückzeiten in der Show sind schon um diese ${de(vl, 1)} s vorgezogen.</li>
       <li><b>Einheitlich:</b> Jede Verzögerung hat ihr eigenes Stück Visco, auch die kurzen. Was ohne Visco direkt am Tapematch hängt, kommt mit dem ersten Schuss: am Anfang eines Strangs ein paar Zehntel früher, am Ende ein paar Zehntel später, weil das Tapematch seine Laufzeit hat.</li>
       <li><b>Genau sitzen nur die ${P.keys.length} Momente, in denen gedrückt wird.</b> Alles, was an Visco hängt, ist Antwort oder Teppich und darf etwas früher oder später kommen.</li>
       <li><b>Am 30.12.:</b> 30 cm Probestück von der echten Rolle abbrennen und stoppen (Planwert 27 s). Den Wert im <a href="#/material/rechner">Visco-Rechner</a> eintragen, dann rechnet die App alle Längen neu.</li>
-      <li>Stoppt ihr beim Test eine andere Zeit vom Tastendruck bis zum ersten Schuss, wird nur diese eine Zahl im Plan geändert. Die Visco-Längen bleiben.</li>
+      <li>Stoppt ihr beim Test eine andere Zeit vom Knopfdruck bis zum ersten Schuss, wird nur diese eine Zahl im Plan geändert. Die Visco-Längen bleiben.</li>
     </ul></div>
 
     <h2 class="h2">Der ganze Tag</h2>

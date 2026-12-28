@@ -3,7 +3,7 @@
 import * as vault from '../crypto.js';
 import { $, $$, html, esc, de, done, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
-import { toast, refresh } from '../app.js';
+import { toast, refresh, openSheet } from '../app.js';
 import { KEYCOL } from '../data.js';
 
 let K = null;                                   // entschlüsselte Daten, nur im Arbeitsspeicher
@@ -17,12 +17,13 @@ const noteT = c => (c.p == null ? '' : c.pt || de(c.p, c.p % 1 ? 1 : 0));
 const SEGS = [['show', 'Show', '#/kasse'], ['abend', 'Abend', '#/kasse/abend'], ['kosten', 'Kosten', '#/kasse/kosten'], ['rang', 'Rangliste', '#/kasse/rang']];
 const ALT = { einkauf: 'show', budget: 'kosten', auswahl: 'rang', extra: 'abend' };   // Adressen früherer Fassungen
 
-/* ---------- Tasten ---------- */
+/* ---------- Paletten ---------- */
+// Die Buchstaben A bis H sind die Paletten. Gedrückt wird auf den Sendern nur A bis D, das steht unter Show.
 const chip = ch => { const c = (KEYCOL && KEYCOL[ch]) || []; return `<span class="key sm"${c[0] ? ` style="--k:${c[0]};--ki:${c[1]}"` : ''}>${esc(ch)}</span>`; };
-const keysT = k => (k ? (k.length > 1 ? 'Tasten ' : 'Taste ') + k.split('').join(', ') : '');
+const keysT = k => (k ? (k.length > 1 ? 'Paletten ' : 'Palette ') + k.split('').join(', ') : '');
 const nKeys = () => ((K.kosten && K.kosten.tasten) || []).length;
-/** Tasten als farbige Marken. Braucht ein Posten alle Tasten, steht das als Wort da. */
-const chips = k => (!k ? '' : k.length > 3 && k.length === nKeys() ? `<span class="pill">alle ${k.length} Tasten</span>` : `<span class="kk" role="img" aria-label="${keysT(k)}">${k.split('').map(chip).join('')}</span>`);
+/** Paletten als farbige Marken. Braucht ein Posten alle Paletten, steht das als Wort da. */
+const chips = k => (!k ? '' : k.length > 3 && k.length === nKeys() ? `<span class="pill">alle ${k.length} Paletten</span>` : `<span class="kk" role="img" aria-label="${keysT(k)}">${k.split('').map(chip).join('')}</span>`);
 
 /* ---------- Bilder ---------- */
 /** Lädt das verschlüsselte Bilderpaket einmal: 4 Bytes Kopflänge, Kopf als JSON, danach die Bilddaten am Stück. */
@@ -186,11 +187,20 @@ const cands = () => K.rang.concat(K.ohne || []);
 const cById = id => cands().find(c => c.id === id);
 function wagen() {
   const w = store.get('k.wagen', {}), out = {};
-  if (w && typeof w === 'object') for (const [id, n] of Object.entries(w)) if (n > 0 && cById(id)) out[id] = Math.min(9, Math.round(n));
+  if (w && typeof w === 'object') for (const [id, n] of Object.entries(w)) if (n > 0 && cById(id)) out[id] = Math.min(MAXN, Math.round(n));
   return out;
 }
 const wagenSum = w => Object.entries(w).reduce((a, [id, n]) => a + cById(id).price * n, 0);
 const wagenN = w => Object.values(w).reduce((a, n) => a + n, 0);
+const MAXN = 9;                                  // mehr als neun von einer Sorte nimmt der Warenkorb nicht
+/** Legt eins dazu oder nimmt eins weg. */
+function wagenStep(id, d) {
+  const w = wagen(), n = Math.max(0, Math.min(MAXN, (w[id] || 0) + d));
+  if (n) w[id] = n; else delete w[id];
+  store.set('k.wagen', w);
+}
+const vorschlag = () => Object.fromEntries(K.extra.tipps.filter(t => t.n).map(t => [t.id, t.n]));
+const istVorschlag = w => { const v = vorschlag(), ids = Object.keys(v); return ids.length === Object.keys(w).length && ids.every(id => w[id] === v[id]); };
 const geld = () => { const g = store.get('k.geld', null); return typeof g === 'number' && g >= 0 ? g : K.extra.geld.frei; };
 const TS = [['emp', 'Empfohlen'], ['note', 'Note'], ['wert', 'Viel fürs Geld'], ['preis', 'Günstig zuerst']];
 const tsCur = () => { const v = store.get('k.ts', 'emp'); return TS.some(t => t[0] === v) ? v : 'emp'; };
@@ -202,6 +212,8 @@ function sortTips(list) {
   return list;
 }
 
+const stepper = n => `<span class="stepper"><button type="button" data-step="-1" aria-label="eine weniger"${n ? '' : ' disabled'}>${icon('minus')}</button><output>${n}</output><button type="button" data-step="1" aria-label="eine mehr"${n < MAXN ? '' : ' disabled'}>${icon('plus')}</button></span>`;
+
 function tipCard(t, w) {
   const c = cById(t.id); if (!c) return '';
   const n = w[c.id] || 0, note = noteT(c).replace(' bis ', '–'), s = laden(c.shop);
@@ -211,7 +223,7 @@ function tipCard(t, w) {
     <div class="tip-main"><b>${esc(c.name)}</b>${c.facts ? `<small>${esc(c.facts)}</small>` : ''}${why ? `<p>${esc(why)}</p>` : ''}${tags ? `<span class="buy-meta">${tags}</span>` : ''}</div>
     <span class="tip-n${note ? (note.length > 3 ? ' long' : '') : ' none'}" aria-label="${note ? 'eure Note ' + esc(note) : 'ohne Note'}">${note ? esc(note) : '–'}</span>
     <div class="tip-foot">${badge(s, 'xs')}${c.gpe ? `<span class="tip-v">${de(c.gpe, 0)} g je ${EURO}</span>` : ''}<span class="price">${eur(c.price)}</span>
-      <span class="stepper"><button type="button" data-step="-1" aria-label="eine weniger"${n ? '' : ' disabled'}>${icon('minus')}</button><output>${n}</output><button type="button" data-step="1" aria-label="eine mehr">${icon('plus')}</button></span></div>
+      ${stepper(n)}</div>
   </div>`;
 }
 
@@ -224,19 +236,19 @@ function geldCard(w) {
     <b class="k-hero-n" id="g-frei">${de(g, 2)}<small>${EURO}</small></b>
     ${geldEdit ? `<form id="k-geld-form" autocomplete="off"><input id="k-geld-in" type="text" inputmode="decimal" enterkeyhint="done" aria-label="Geld übrig" value="${de(g, 2)}"><button class="btn sm" type="submit">Übernehmen</button>${own ? '<button class="btn sm line" type="button" id="k-geld-reset">Meine Rechnung</button>' : ''}</form>` : ''}
     ${own ? '<p>Eure eigene Zahl.</p>' : `<ul class="k-calc">${G.zeilen.map(([n, sub, v]) => `<li><span>${esc(n)}<small>${esc(sub)}</small></span><b>${v < 0 ? '−\u00a0' : ''}${eur(Math.abs(v))}</b></li>`).join('')}</ul><p>${esc(G.text)}</p>`}
-    <div class="k-split"><div><small>Im Wagen</small><b id="g-wagen">${eur(sum)}</b></div><div><small>Bleibt</small><b id="g-rest" class="${rest < 0 ? 'neg' : ''}">${eur(rest)}</b></div></div>
+    <div class="k-split"><button type="button" id="k-wagen" aria-label="Warenkorb ansehen"><small>Im Warenkorb${icon('next')}</small><b id="g-wagen">${eur(sum)}</b></button><div><small>Bleibt</small><b id="g-rest" class="${rest < 0 ? 'neg' : ''}">${eur(rest)}</b></div></div>
     <div class="bar${rest < 0 ? ' warn' : ''}"><i id="g-bar" style="width:${g > 0 ? Math.min(100, Math.round(sum / g * 100)) : 0}%"></i></div>
   </section>`;
 }
 
 function abendSeg() {
   const X = K.extra, w = wagen(), tips = X.tipps.filter(t => t.st !== 'rest'), rest = X.tipps.filter(t => t.st === 'rest'), mode = tsCur();
-  const nDa = X.da.reduce((a, g) => a + g.items.length, 0), same = JSON.stringify(w) === JSON.stringify(Object.fromEntries(X.tipps.filter(t => t.n).map(t => [t.id, t.n])));
+  const nDa = X.da.reduce((a, g) => a + g.items.length, 0), same = istVorschlag(w);
   return html`
     <h2 class="k-title">Außerhalb der 0-Uhr-Show</h2>
     <p class="lede">${esc(tx('extra_kopf'))}</p>
     ${geldCard(w)}
-    <div class="k-acts"><button class="btn" type="button" id="k-vorschlag"${same ? ' disabled' : ''}>${icon('star')} ${same ? 'Vorschlag ist im Wagen' : 'Meinen Vorschlag laden'}</button><button class="btn line" type="button" id="k-leer"${wagenN(w) ? '' : ' disabled'}>Leeren</button></div>
+    <div class="k-acts"><button class="btn" type="button" id="k-vorschlag"${same ? ' disabled' : ''}>${icon('star')} ${same ? 'Vorschlag ist geladen' : 'Meinen Vorschlag laden'}</button><button class="btn line" type="button" id="k-leer"${wagenN(w) ? '' : ' disabled'}>Leeren</button></div>
     <p class="small muted" style="margin-top:8px">${esc(X.wagen.text)}</p>
 
     <h2 class="h2">Schon da <small>${plural(nDa, 'Posten', 'Posten')}, nichts mehr zu bezahlen</small></h2>
@@ -246,7 +258,7 @@ function abendSeg() {
       <div class="tiles">${g.items.map(daTile)}</div>`)}
 
     <h2 class="h2">Kauftipps <small>${plural(tips.length, 'Batterie', 'Batterien')}</small></h2>
-    <p class="small muted">${esc(tx('extra_tipps'))} Plus und Minus legen in den Wagen, oben rechnet die App mit.</p>
+    <p class="small muted">${esc(tx('extra_tipps'))} Plus und Minus legen in den Warenkorb, oben rechnet die App mit.</p>
     <div class="chipsrow" id="k-ts">${TS.map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${mode === v}">${l}</button>`)}</div>
     <div class="tips">${sortTips(tips).map(t => tipCard(t, w))}</div>
     <details class="fold" id="k-fold"${foldOpen ? ' open' : ''}><summary><span>Alle weiteren Kandidaten <small>${rest.length}</small></span>${icon('down')}</summary>
@@ -255,10 +267,12 @@ function abendSeg() {
     <div class="pickbar cartbar" id="k-cart"${wagenN(w) ? '' : ' hidden'}>${cartBar(w)}</div>`;
 }
 
+/** Leiste unten: Anzahl, Summe und Rest. Die ganze Leiste ist ein Knopf und öffnet den Warenkorb. */
 function cartBar(w) {
   const sum = wagenSum(w), rest = geld() - sum;
-  return `${icon('cart')}<span class="cart-t"><b>${plural(wagenN(w), 'Teil', 'Teile')} · ${eur(sum)}</b><small class="${rest < 0 ? 'neg' : ''}">${rest < 0 ? eur(-rest) + ' zu viel' : 'bleibt ' + eur(rest)}</small></span><button class="btn sm" type="button" id="k-cart-share">${icon('share')} Liste</button>`;
+  return `<button type="button" class="cart-open" id="k-cart-open" aria-haspopup="dialog">${icon('cart')}<span class="cart-t"><b>${plural(wagenN(w), 'Teil', 'Teile')} · ${eur(sum)}</b><small class="${rest < 0 ? 'neg' : ''}">${restT(rest)}</small></span><span class="btn sm">Ansehen</span></button>`;
 }
+const restT = rest => (rest < 0 ? eur(-rest) + ' zu viel' : 'bleibt ' + eur(rest));
 
 /** Nach Plus oder Minus nur die Zahlen nachziehen, damit die Liste nicht springt. */
 function syncCart(view) {
@@ -268,29 +282,59 @@ function syncCart(view) {
     el.classList.toggle('on', n > 0);
     $('output', el).textContent = n;
     $('[data-step="-1"]', el).disabled = !n;
+    $('[data-step="1"]', el).disabled = n >= MAXN;
   });
   const set = (id, t) => { const el = $(id, view); if (el) el.textContent = t; };
   set('#g-wagen', eur(sum)); set('#g-rest', eur(rest));
   const r = $('#g-rest', view); if (r) r.className = rest < 0 ? 'neg' : '';
   const bar = $('#g-bar', view); if (bar) { bar.style.width = (g > 0 ? Math.min(100, Math.round(sum / g * 100)) : 0) + '%'; bar.parentNode.classList.toggle('warn', rest < 0); }
   const cart = $('#k-cart', view); if (cart) { cart.hidden = !wagenN(w); cart.innerHTML = cartBar(w); }
-  const same = JSON.stringify(w) === JSON.stringify(Object.fromEntries(K.extra.tipps.filter(t => t.n).map(t => [t.id, t.n])));
-  const v = $('#k-vorschlag', view); if (v) { v.disabled = same; v.innerHTML = icon('star') + ' ' + (same ? 'Vorschlag ist im Wagen' : 'Meinen Vorschlag laden'); }
+  const same = istVorschlag(w);
+  const v = $('#k-vorschlag', view); if (v) { v.disabled = same; v.innerHTML = icon('star') + ' ' + (same ? 'Vorschlag ist geladen' : 'Meinen Vorschlag laden'); }
   const l = $('#k-leer', view); if (l) l.disabled = !wagenN(w);
 }
 
+/** Der Warenkorb nach Laden: [[Ort, Laden, [[Kandidat, Anzahl], …]], …]. `ids` hält auch Zeilen, die gerade auf 0 stehen. */
+function cartGroups(w, ids) {
+  const by = new Map();
+  for (const id of ids || Object.keys(w)) { const c = cById(id); if (!c) continue; if (!by.has(c.wo || '')) by.set(c.wo || '', []); by.get(c.wo || '').push([c, w[id] || 0]); }
+  return [...by].map(([wo, list]) => [wo, laden(list[0][0].shop), list]);
+}
+const groupSum = list => list.reduce((a, [c, n]) => a + c.price * n, 0);
+const nurKasse = c => (c.tags || []).includes('kasse');
+
 function cartText() {
-  const w = wagen(), by = {};
-  for (const [id, n] of Object.entries(w)) { const c = cById(id); (by[c.wo] = by[c.wo] || []).push([c, n]); }
+  const w = wagen();
   const lines = ['Einkauf für den Abend, außerhalb der Show', ''];
-  for (const [wo, list] of Object.entries(by)) {
-    lines.push(wo + ':');
-    list.forEach(([c, n]) => lines.push('- ' + n + ' × ' + c.name + ', ' + eur(c.price * n) + ((c.tags || []).includes('kasse') ? ' (nur an der Kasse)' : '')));
+  for (const [wo, , list] of cartGroups(w)) {
+    lines.push((wo || 'Ohne Laden') + ':');
+    list.forEach(([c, n]) => lines.push('- ' + n + ' × ' + c.name + ', ' + eur(c.price * n) + (nurKasse(c) ? ' (nur an der Kasse)' : '')));
     lines.push('');
   }
   const sum = wagenSum(w);
-  lines.push('Zusammen: ' + eur(sum), 'Bleibt: ' + eur(geld() - sum));
+  const rest = geld() - sum;
+  lines.push('Zusammen: ' + eur(sum), rest < 0 ? 'Zu viel: ' + eur(-rest) : 'Bleibt: ' + eur(rest));
   return lines.join('\n');
+}
+
+/* ---------- Warenkorb ansehen ---------- */
+const cartRow = ([c, n]) => `<div class="cart-row${n ? '' : ' off'}" data-id="${esc(c.id)}">${thumb(c)}
+  <span class="cart-main"><b>${esc(c.name)}</b><small>je ${eur(c.price)}</small>${pills(c.tags) ? `<span class="buy-meta">${pills(c.tags)}</span>` : ''}</span>
+  <span class="cart-end"><span class="price">${n ? eur(c.price * n) : 'entfernt'}</span>${stepper(n)}</span></div>`;
+
+/** Inhalt des Blatts „Warenkorb“. Zeilen bleiben stehen, auch wenn sie auf 0 gehen: So lässt sich ein Tipper gleich zurücknehmen. */
+function cartSheet(ids) {
+  const w = wagen(), sum = wagenSum(w), g = geld(), rest = g - sum, groups = cartGroups(w, ids);
+  if (!groups.length) return html`
+    <p class="lede" style="margin-top:4px">Der Warenkorb ist leer.</p>
+    <p class="muted">Unter „Kauftipps“ legst du mit Plus etwas hinein. Oder du nimmst meinen Vorschlag und änderst ihn danach.</p>
+    <button class="btn" type="button" id="c-vorschlag" style="margin-top:16px">${icon('star')} Meinen Vorschlag laden</button>`;
+  return html`
+    <div class="cart-sum"><span><b id="c-n">${plural(wagenN(w), 'Teil', 'Teile')}</b><small>Geld übrig ${eur(g)}</small></span><span><b id="c-sum">${eur(sum)}</b><small id="c-rest" class="${rest < 0 ? 'neg' : ''}">${restT(rest)}</small></span></div>
+    ${groups.map(([wo, s, list]) => html`<div class="cart-group" data-wo="${esc(wo)}">${s ? badge(s, 'xs') : ''}<b>${esc(wo || 'Ohne Laden')}</b><span class="price">${eur(groupSum(list))}</span></div>
+      <div class="cart-rows">${list.map(cartRow)}</div>`)}
+    <div class="k-acts" style="margin-top:18px"><button class="btn" type="button" id="c-share">${icon('share')} Liste teilen</button><button class="btn line" type="button" id="c-leer">Leeren</button></div>
+    <p class="small muted" style="margin-top:8px">Plus und Minus ändern die Anzahl, hier und bei den Kauftipps. „Liste teilen“ gibt den Warenkorb als Text weiter.</p>`;
 }
 
 /* ---------- Kosten ---------- */
@@ -307,7 +351,7 @@ function kosten() {
       <div class="result"><span>Showwert</span><b>${eur(c.showwert)}</b></div></div>
     <p class="small muted" style="margin-top:10px">Neu gekauft wird für ${eur(c.neukauf)}. ${esc(tx('kosten_schnur'))}</p>
 
-    <h2 class="h2">Wert je Taste <small>in der Reihenfolge der Show</small></h2>
+    <h2 class="h2">Wert je Palette <small>in der Reihenfolge der Show</small></h2>
     <div class="kvs">${c.tasten.map(t => { const col = (KEYCOL && KEYCOL[t.ch]) || []; return `<div class="kv"${col[0] ? ` style="--k:${col[0]}"` : ''}>${chip(t.ch)}<span class="kv-main"><b>${esc(t.platz)}</b><small>${esc(t.who)} · ${plural(t.n, 'Teil', 'Teile')}</small></span><span class="price">${eur(t.wert)}</span><span class="bar"><i style="width:${Math.round(t.wert / max * 100)}%"></i></span></div>`; })}</div>
     <p class="small muted" style="margin-top:10px">${esc(tx('kosten_rest'))}</p>
 
@@ -393,6 +437,47 @@ export async function mount({ view, params, setTop }) {
     try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Liste kopiert.'); } }
     catch (x) { if (x && x.name !== 'AbortError') toast('Teilen geht hier nicht.'); }
   };
+  /** Leert den Warenkorb. Ein Tipper daneben lässt sich ein paar Sekunden lang zurückholen. */
+  const leeren = after => {
+    const old = wagen(); if (!wagenN(old)) return;
+    store.set('k.wagen', {}); syncCart(view); if (after) after();
+    toast('Warenkorb geleert.', 'Zurückholen', () => { store.set('k.wagen', old); if (!K) return; syncCart(view); if (after) after(); }, 7000);
+  };
+  /** Blatt „Warenkorb“: ansehen, Anzahl ändern, teilen, leeren. Die Seite dahinter rechnet mit. */
+  const openCart = () => {
+    let ids = Object.keys(wagen());
+    openSheet({
+      title: 'Warenkorb',
+      body: cartSheet(ids),
+      onMount(sheet) {
+        sheet.classList.add('cart');
+        const box = $('.sheet-body', sheet);
+        const draw = () => { if (!sheet.isConnected) return; ids = Object.keys(wagen()); const y = box.scrollTop; box.innerHTML = cartSheet(ids); box.scrollTop = y; };
+        /** Nach Plus oder Minus nur die Zahlen nachziehen: Die Zeilen bleiben stehen, auch die mit 0. */
+        const sync = () => {
+          const w = wagen(), sum = wagenSum(w), rest = geld() - sum;
+          $$('.cart-row', box).forEach(el => {
+            const c = cById(el.dataset.id), n = w[c.id] || 0;
+            el.classList.toggle('off', !n);
+            $('output', el).textContent = n; $('.price', el).textContent = n ? eur(c.price * n) : 'entfernt';
+            $('[data-step="-1"]', el).disabled = !n; $('[data-step="1"]', el).disabled = n >= MAXN;
+          });
+          const heads = $$('.cart-group', box);
+          cartGroups(w, ids).forEach(([wo, , list]) => { const h = heads.find(el => el.dataset.wo === wo); if (h) $('.price', h).textContent = eur(groupSum(list)); });
+          $('#c-n', box).textContent = plural(wagenN(w), 'Teil', 'Teile'); $('#c-sum', box).textContent = eur(sum);
+          const r = $('#c-rest', box); r.textContent = restT(rest); r.className = rest < 0 ? 'neg' : '';
+          $('#c-share', box).disabled = $('#c-leer', box).disabled = !wagenN(w);
+        };
+        sheet.addEventListener('click', e => {
+          const t = e.target, step = t.closest('[data-step]');
+          if (step) { wagenStep(step.closest('.cart-row').dataset.id, Number(step.dataset.step)); sync(); syncCart(view); return; }
+          if (t.closest('#c-share')) { share(cartText()); return; }
+          if (t.closest('#c-vorschlag')) { store.set('k.wagen', vorschlag()); syncCart(view); draw(); return; }
+          if (t.closest('#c-leer')) leeren(draw);
+        });
+      },
+    });
+  };
   const onClick = async e => {
     const t = e.target;
     const go = t.closest('[data-go]'); if (go) { location.hash = go.dataset.go; return; }
@@ -401,16 +486,12 @@ export async function mount({ view, params, setTop }) {
     const rf = t.closest('#k-rf button'); if (rf) { store.set('k.rf', rf.dataset.v); keep(render); return; }
     const ts = t.closest('#k-ts button'); if (ts) { store.set('k.ts', ts.dataset.v); keep(render); return; }
     const step = t.closest('[data-step]');
-    if (step) {
-      const id = step.closest('.tip').dataset.id, w = wagen(), n = Math.max(0, Math.min(9, (w[id] || 0) + Number(step.dataset.step)));
-      if (n) w[id] = n; else delete w[id];
-      store.set('k.wagen', w); syncCart(view); return;
-    }
-    if (t.closest('#k-vorschlag')) { store.set('k.wagen', Object.fromEntries(K.extra.tipps.filter(x => x.n).map(x => [x.id, x.n]))); syncCart(view); toast('Mein Vorschlag liegt im Wagen.'); return; }
-    if (t.closest('#k-leer')) { store.set('k.wagen', {}); syncCart(view); return; }
+    if (step) { wagenStep(step.closest('.tip').dataset.id, Number(step.dataset.step)); syncCart(view); return; }
+    if (t.closest('#k-vorschlag')) { store.set('k.wagen', vorschlag()); syncCart(view); toast('Mein Vorschlag liegt im Warenkorb.'); return; }
+    if (t.closest('#k-leer')) { leeren(); return; }
+    if (t.closest('#k-cart-open') || t.closest('#k-wagen')) { openCart(); return; }
     if (t.closest('#k-geld-edit')) { geldEdit = !geldEdit; keep(render); if (geldEdit) { const inp = $('#k-geld-in', view); if (inp) { inp.focus(); inp.select(); } } return; }
     if (t.closest('#k-geld-reset')) { store.del('k.geld'); geldEdit = false; keep(render); return; }
-    if (t.closest('#k-cart-share')) { share(cartText()); return; }
     if (t.closest('#k-share')) share(shopText(curShop()));
   };
   const onSubmit = e => {

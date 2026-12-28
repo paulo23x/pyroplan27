@@ -1,7 +1,7 @@
 /* Pyroplan 27
    Gestaltung: wie ein gezeichneter Bauplan. Papier und Tinte, eine Schriftfamilie (Barlow, an DIN angelehnt),
    Haarlinien statt Karten, Maße groß und in Tabellenziffern. Farbe trägt nur Bedeutung:
-   Rot = Visco, Ocker = Tapematch, Tastenfarbe = Taste, Kupfer = aktiv. Grün (--ok) steht nur noch für „passt“. */
+   Rot = Visco, Ocker = Tapematch, Farbe der Palette = Palette, Kupfer = aktiv. Grün (--ok) steht nur noch für „passt“. */
 
 @font-face { font-family: "Barlow"; font-weight: 400; font-display: swap; src: url(fonts/barlow-latin-400-normal.woff2) format("woff2"); }
 @font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url(fonts/barlow-latin-500-normal.woff2) format("woff2"); }
@@ -260,7 +260,8 @@ img { max-width: 100%; display: block; }
 .ring.press .arc { stroke: var(--warn); }
 .ring-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .ring-nr { font: 600 17px/1 var(--fc); letter-spacing: .02em; color: var(--ink-2); margin-bottom: 9px; min-height: 17px; }
-.ring-keys { display: flex; gap: 10px; margin-bottom: 8px; }
+.ring-keys { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.ring-wie { font: 600 27px/1 var(--fc); letter-spacing: .01em; white-space: nowrap; }
 .ring-time { font: 600 76px/0.95 var(--fc); font-variant-numeric: tabular-nums; }
 .ring-time small { font-size: 34px; color: var(--ink-2); font-weight: 500; }
 .ring-label { font-size: 15px; color: var(--ink-2); margin-top: 6px; }
@@ -274,8 +275,10 @@ img { max-width: 100%; display: block; }
 .hand.now small { color: #fff; }
 .hand.off { opacity: .32; }
 .ring-time .ic.huge { width: 84px; height: 84px; stroke-width: 1.5; }
-.timeline { position: relative; height: 34px; margin: 2px 0 4px; }
-.timeline .tl { position: absolute; left: 0; right: 0; top: 23px; height: 3px; background: var(--line); border-radius: 2px; }
+/* Zeitleiste: eine Reihe Knöpfe über dem Balken. Bei „Beide Sender“ zwei Reihen (.two), je Sender eine, links der Name. */
+.timeline { --g: 0px; position: relative; height: 34px; margin: 2px 0 4px; }
+.timeline.two { --g: 46px; height: 56px; margin-bottom: 6px; }
+.timeline .tl { position: absolute; left: var(--g); right: 0; top: 23px; height: 3px; background: var(--line); border-radius: 2px; }
 .timeline .tl i { display: block; height: 100%; background: var(--ink); border-radius: 2px; }
 .timeline .tk { position: absolute; top: 0; transform: translateX(-50%); }
 .timeline .tk::after { content: ""; position: absolute; left: 50%; top: 20px; width: 1.5px; height: 9px; background: var(--ink-2); }
@@ -486,7 +489,7 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 /* === Show Finale (Helfer D) === */
 .run { border-top: 1px solid var(--line); margin-top: 10px; }
 .run-row { display: flex; align-items: flex-start; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-.run-keys { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; flex: none; width: 69px; padding-top: 1px; }
+.run-keys { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; flex: none; width: 32px; padding-top: 1px; }
 .run-main { flex: 1; min-width: 0; }
 .run-main b { display: block; font: 600 19px/1.2 var(--fc); }
 .run-main span { display: block; color: var(--ink-2); font-size: 14.5px; line-height: 1.35; margin-top: 2px; }
@@ -500,13 +503,25 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .ordtab .ob b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; border: 1.5px solid var(--ink); font: 600 21px/1 var(--fc); }
 .ordtab .ob.mit b { background: var(--ink); color: var(--bg); }
 .ordtab .ob small { font: 500 12.5px/1.2 var(--f); color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-/* Knopf am Sender (rund), im Unterschied zur Taste des Plans (eckig, farbig) */
+/* Knopf auf dem Sender (A bis D): rund. Gefüllt, wenn beide im selben Moment drücken, sonst nur der Rand. Die eckigen farbigen Marken sind die Paletten. */
 .key.knopf { border-radius: 50%; background: var(--ink); color: var(--bg); }
+.key.knopf.solo { background: none; color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.key.xl.knopf, .ring .key.knopf { background: var(--ink); color: var(--bg); box-shadow: none; }
+/* Belegung der Module: je Ausgang eine Zeile „Ausgang 1 · Knopf › Palette“ */
+.row-end.bel { flex-direction: column; align-items: flex-end; gap: 6px; }
+.row-end.bel > span { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.row-end.bel .ic { width: 16px; height: 16px; margin: 0 -2px; }
 #tline { cursor: pointer; }
 #top #show-list { margin-right: -8px; }
 .timeline .tk2 { width: 0; transform: none; }
 .timeline .tk2::after { left: 0; margin-left: -0.75px; }
 .timeline .tk2 .tkl { position: absolute; top: 0; left: 0; transform: translateX(-50%); display: flex; gap: 2px; white-space: nowrap; }
+.timeline .tk2.r1 { top: 31px; }
+.timeline .tk2.r1::after { top: -8px; }
+.timeline .tk2 .key { background-color: var(--bg); }
+.timeline .tk2 .key:not(.solo) { background-color: var(--ink); }
+.tl-who { position: absolute; left: 0; top: 0; width: 42px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 13.5px/22px var(--fc); color: var(--ink-2); }
+.tl-who.r1 { top: 31px; }
 
 /* === Kasse Finale (Helfer C) === */
 .kk { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; }
@@ -717,7 +732,9 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .k-calc small { display: block; font-size: 12.5px; opacity: .72; }
 .k-calc b { font: 600 17px var(--fc); white-space: nowrap; }
 .k-split { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.k-split div { padding: 9px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, .13); }
+.k-split > * { padding: 9px 12px 8px; border-radius: 12px; background: rgba(255, 255, 255, .13); text-align: left; color: inherit; }
+.k-split button:active { background: rgba(255, 255, 255, .22); }
+.k-split small .ic { width: 13px; height: 13px; stroke-width: 2.4; vertical-align: -2px; margin-left: 2px; }
 .k-split small { display: block; font-size: 12px; opacity: .78; text-transform: uppercase; letter-spacing: .05em; }
 .k-split b { font: 600 25px var(--fc); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .k-geld .neg { color: #ffa093; }
@@ -752,11 +769,33 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .stepper .ic { width: 19px; height: 19px; stroke-width: 2.3; }
 .stepper output { text-align: center; font: 600 19px var(--fc); font-variant-numeric: tabular-nums; }
 .tip.on .stepper { box-shadow: none; background: var(--ok); color: #fff; }
-.cartbar > .ic { color: var(--ok); flex: none; }
+/* Die ganze Leiste ist ein Knopf: Sie öffnet den Warenkorb. */
+.cartbar { padding: 0; }
+.cart-open { display: flex; align-items: center; gap: 8px; width: 100%; padding: 9px 9px 9px 15px; border-radius: inherit; text-align: left; }
+.cart-open:active { opacity: .82; }
+.cart-open > .ic { color: var(--ok); flex: none; }
 .cart-t { flex: 1; min-width: 0; display: grid; }
 .cart-t b { font: 600 17.5px var(--fc); white-space: nowrap; }
 .cart-t small { font-size: 13.5px; color: var(--ink-2); }
 .cart-t small.neg { color: var(--warn); }
+/* Blatt „Warenkorb“ */
+.cart-sum { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 12px 14px 11px; border-radius: 14px; background: var(--stage); }
+.cart-sum span { display: grid; gap: 3px; }
+.cart-sum span + span { text-align: right; }
+.cart-sum b { font: 600 25px/1.1 var(--fc); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cart-sum small { font-size: 13.5px; color: var(--ink-2); }
+.cart-sum small.neg { color: var(--warn); font-weight: 600; }
+.cart-group { display: flex; align-items: center; gap: 8px; margin-top: 18px; padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.cart-group b { flex: 1; min-width: 0; font: 600 16.5px/1.2 var(--fs); }
+.cart-group .price { color: var(--ink-2); }
+.cart-row { display: grid; grid-template-columns: 56px 1fr auto; gap: 0 12px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line-2); }
+.cart-main { min-width: 0; display: grid; gap: 2px; }
+.cart-main b { font: 600 16px/1.22 var(--f); overflow-wrap: break-word; -webkit-hyphens: auto; hyphens: auto; }
+.cart-main small { color: var(--ink-2); font: 500 14px/1.3 var(--fc); letter-spacing: .01em; }
+.cart-main .buy-meta { margin-top: 2px; }
+.cart-end { display: grid; justify-items: end; gap: 6px; }
+.cart-row.off .th, .cart-row.off .cart-main { opacity: .45; }
+.cart-row.off .price { color: var(--ink-3); font: 400 14px var(--f); }
 
 .rk.pic summary { grid-template-columns: 44px 52px 1fr 20px; gap: 10px; }
 .rk.pic .th { width: 52px; height: 52px; }

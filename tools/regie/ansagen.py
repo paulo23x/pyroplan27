@@ -8,7 +8,10 @@ import json
 
 ZAHL = {5: 'Fünf', 4: 'Vier', 3: 'Drei', 2: 'Zwei', 1: 'Eins'}
 ZAEHLEN_AB = 5                                   # die Stimme zählt die letzten fünf Sekunden vor dem Piepton
-KNOPF = {'A': 'A wie Alpha', 'B': 'B wie Bravo', 'C': 'C wie Charlie', 'D': 'D wie Dora'}
+# So heißen die vier Knöpfe, auf beiden Sendern gleich. tools/plan_3_5.py schreibt die Wörter in den Plan (regie.wie),
+# damit die App dasselbe zeigt, was die Stimme sagt.
+WIE = {'A': 'Alpha', 'B': 'Bravo', 'C': 'Charlie', 'D': 'Dora'}
+KNOPF = {k: f'{k} wie {w}' for k, w in WIE.items()}
 
 
 def spuren(namen):

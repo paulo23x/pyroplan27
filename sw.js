@@ -1,13 +1,13 @@
 // Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = 'a861bea02e', APP = '3.4';
+const VERSION = '57cdd011ec', APP = '3.5';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
 // Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
 const CORE = {
- "assets/app.css": "d4926794c715241d",
- "assets/app.js": "3bc376872c87ca5a",
+ "assets/app.css": "584c4603d8303fd1",
+ "assets/app.js": "478f5f93f3c2cd6e",
  "assets/crypto.js": "4d1640cde7b98dfb",
- "assets/data.js": "180d2a00c287644d",
+ "assets/data.js": "1a2672b60187aec1",
  "assets/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
  "assets/fonts/barlow-condensed-latin-600-normal.woff2": "215a93c696f44203",
  "assets/fonts/barlow-latin-400-normal.woff2": "b0a8ad37ac45f5fb",
@@ -16,18 +16,18 @@ const CORE = {
  "assets/fonts/barlow-semi-condensed-latin-600-normal.woff2": "f158417e9207b536",
  "assets/icons.js": "f837bb3c88f38cb0",
  "assets/lib.js": "71b2c9eb7e7ef731",
- "assets/scene.js": "5ded60f05408c1f2",
- "assets/steps.js": "66e3ab234167cc78",
+ "assets/scene.js": "fb493a98f2f9c97a",
+ "assets/steps.js": "5a4016a8078a6e9b",
  "assets/update.js": "4229bbe03678f8d5",
- "assets/views/kasse.js": "9ad3bd85b81e5aaf",
- "assets/views/material.js": "9914acff0143e79f",
- "assets/views/plan.js": "88f696009f2dcc43",
- "assets/views/show.js": "6d2f447fed578738",
- "assets/views/station.js": "5071860d65a8ddaa",
- "assets/views/wissen.js": "26ddad48c5b58fba",
+ "assets/views/kasse.js": "8c2c62ecc0551408",
+ "assets/views/material.js": "1c89192124f9c7db",
+ "assets/views/plan.js": "a2edf98c5fe5511d",
+ "assets/views/show.js": "f38dbc57721a4461",
+ "assets/views/station.js": "57d837e79cc70293",
+ "assets/views/wissen.js": "2ceaaa06c405a68c",
  "data/kasse.bin": "4d858650f335cc94",
  "data/locks.json": "06d78ff077cd4625",
- "data/plan.json": "955d78f791dba2aa",
+ "data/plan.json": "cab4ee585e867e90",
  "icons/apple-touch-icon.png": "69b782074bb1d16b",
  "icons/icon-192.png": "18d69f21e396ad92",
  "icons/icon-512.png": "757d36975de05d18",
