@@ -68,16 +68,16 @@ const COVER = k => ({
   sel: selF(k.fuses.filter(f => f.kind !== 'lead')), dir: 'iso',
 });
 const LEAD = k => ({
-  id: 'lead', title: 'Talon-Leitung legen', sum: `zu Modul ${k.mod}, noch nicht einstecken`,
-  body: `<p>Die Leitung (5 m) vom Verteiler zu <b>Modul ${k.mod}</b> legen. Der Weg ist ${de(k.lead, 1)} m, den Rest als Schlaufe am Modul ablegen.</p><p><b>Noch nichts einstecken</b> und noch keinen Talon aufsetzen.</p>`,
+  id: 'lead', title: 'Talon-Leitung legen', sum: `zu Modul ${esc(k.modn)}, noch nicht einstecken`,
+  body: `<p>Die Leitung (5 m) vom Verteiler zu <b>Modul ${esc(k.modn)}</b> legen. Der Weg ist ${de(k.lead, 1)} m, den Rest als Schlaufe am Modul ablegen.</p><p><b>Noch nichts einstecken</b> und noch keinen Talon aufsetzen.</p>`,
   sel: ['f:' + k.id + '-lead', 'm:' + k.mod, 't', 'p*'], dir: 'top', frame: ['f:' + k.id + '-lead', 'm:' + k.mod],
-  tags: [{ at: [P.MOD[k.mod].pos[0], 0.08, P.MOD[k.mod].pos[2]], text: 'Modul ' + k.mod, cls: 'z' }, { at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Verteiler', cls: 'z' }],
+  tags: [{ at: [P.MOD[k.mod].pos[0], 0.08, P.MOD[k.mod].pos[2]], text: 'Modul ' + k.modn, cls: 'z' }, { at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Verteiler', cls: 'z' }],
 });
 const TALON = k => ({
-  id: 'talon', title: 'Ganz zum Schluss: Talon setzen', sum: `Ausgang ${k.out} an Modul ${k.mod}`, last: true,
+  id: 'talon', title: 'Ganz zum Schluss: Talon setzen', sum: `Ausgang ${k.out} an Modul ${esc(k.modn)}`, last: true,
   body: `<p>Erst wenn <b>alle Stationen fertig</b> sind, beide Anlagen aus sind und die Sender beim Publikum liegen.</p>
-    <p>Anzündstück (5 cm Visco) 2 cm unter den Anfang des Strangs kleben. Talon auf das freie Ende klemmen, und zwar <b>1 cm vor dem Strang</b>. Leitung in <b>Ausgang ${k.out}</b> von <b>Modul ${k.mod}</b> stecken.</p>
-    <p class="muted small">Der eine Zentimeter Visco zwischen Talon und Strang brennt ${sec(P.show.vorlauf_anz)}. Er ist im Vorlauf von ${sec(P.show.vorlauf)} eingerechnet, deshalb bei allen acht Tasten gleich setzen.</p>
+    <p>Anzündstück (5 cm Visco) 2 cm unter den Anfang des Strangs kleben. Talon auf das freie Ende klemmen, und zwar <b>1 cm vor dem Strang</b>. Leitung in <b>Ausgang ${k.out}</b> von <b>Modul ${esc(k.modn)}</b> stecken. Das ist bei ${esc(k.who || 'Sender ' + k.sender)} der Knopf <b>${esc(k.wie)}</b>.</p>
+    <p class="muted small">Der eine Zentimeter Visco zwischen Talon und Strang brennt ${sec(P.show.vorlauf_anz)}. Er ist im Vorlauf von ${sec(P.show.vorlauf)} eingerechnet, deshalb bei allen acht Paletten gleich setzen.</p>
     <p>Danach geht niemand mehr ins Feld.</p>`,
   sel: ['t', 'f:' + k.id + '-lead', ...selF(k.tmF.filter(f => f.role === 'main' && !f.par))], dir: 'iso', frame: ['t'], zoom: 0.5,
   tags: [{ at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Talon ' + k.id, cls: 'z' }],
@@ -221,7 +221,7 @@ const cache = {};
 export function stepsOf(keyId) {
   return unitSteps(P.KEY[keyId]);
 }
-/** Kennungen aller Schritte einer Taste (fürs Abhaken und Zählen). */
+/** Kennungen aller Schritte einer Palette (fürs Abhaken und Zählen). */
 export function stepIds(keyId) {
   if (!cache[keyId]) cache[keyId] = stepsOf(keyId).map(s => keyId + ':' + s.id);
   return cache[keyId];

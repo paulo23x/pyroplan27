@@ -492,7 +492,7 @@ function environment(renderer) {
 }
 
 /**
- * Baut das 3D-Bild einer Taste (Palette oder Bodenreihe) in den Container.
+ * Baut das 3D-Bild einer Einheit (Palette mit Rohrbrett und Bodenreihe) in den Container.
  * Liefert Funktionen für Hervorhebung, Ansicht und Beschriftung.
  */
 export async function createStage(container, keyId, opts = {}) {

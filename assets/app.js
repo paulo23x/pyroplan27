@@ -19,7 +19,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '3.4';
+export const VERSION = '3.5';
 /* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
 const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
 store.set('version', VERSION);
@@ -30,7 +30,7 @@ if (store.get('planrev') !== PLAN_REV) {
   if (Object.keys(store.get('done', {})).length) store.set('done', {});
   store.set('planrev', PLAN_REV);
 }
-/* Version 2.1: Auf der Palette von Taste G stehen andere Teile mit anderen Längen. Nur deren Haken einmal leeren, alle anderen bleiben stehen. */
+/* Version 2.1: Auf der Palette G stehen andere Teile mit anderen Längen. Nur deren Haken einmal leeren, alle anderen bleiben stehen. */
 const PLAN_REV_G = 'g-2';
 if (store.get('planrev.g') !== PLAN_REV_G) {
   const d = store.get('done', {}), weg = Object.keys(d).filter(id => id.startsWith('G:') || id.startsWith('cut:G-P-'));

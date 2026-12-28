@@ -19,7 +19,8 @@ Jede Spur ist so lang wie die Show. Zeit in der Spur ist Showzeit, der Piepton b
 | Drückzeit | Piepton, 1 s lang: drücken und halten, bis er aufhört |
 
 Jedes Zählwort liegt so, dass sein Vokal genau auf der vollen Sekunde einsetzt. Die Knöpfe heißen in den Ansagen
-A wie Alpha, B wie Bravo, C wie Charlie, D wie Dora. Stimme 1 spricht für Zünderkit 1, Stimme 2 für Zünderkit 2.
+A wie Alpha, B wie Bravo, C wie Charlie, D wie Dora, auf beiden Sendern: Die Paletten E bis H zündet Sender 2 mit seinen
+Knöpfen A bis D. Stimme 1 spricht für Zünderkit 1, Stimme 2 für Zünderkit 2.
 
 Lautstärke: Jeder Satz wird auf dieselbe Lautheit gebracht (−15 LUFS nach ITU-R BS.1770, so laut wie die Spuren vor
 Version 3.4). Die fünf Zählwörter werden gemeinsam ausgesteuert, gemessen an ihrer betonten Silbe, damit keines leiser
@@ -27,7 +28,8 @@ klingt als die anderen. Der Piepton ist deutlich lauter als die Stimme.
 
 ## Dateien
 
-- `ansagen.py`: alle Texte je Spur. Hier wird geändert, was gesagt wird.
+- `ansagen.py`: alle Texte je Spur. Hier wird geändert, was gesagt wird. Die Wörter der Knöpfe stehen dort einmal (`WIE`);
+  `../plan_3_5.py` schreibt sie in den Plan, damit die App dasselbe zeigt, was die Stimme sagt.
 - `stimmen/1/`, `stimmen/2/`: je Satz ein fertig gesprochener Clip, dazu `zahl5` bis `zahl1` und `index.json` (Text zu Datei).
   `referenz.flac` ist die Sprechprobe der Stimme, `stimme.json` nennt ihre Beschreibung und den Text der Probe.
 - `build_regie.py`: baut aus den Clips die drei Spuren und schreibt `ablauf.json` (was wann in welcher Spur liegt).

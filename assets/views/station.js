@@ -34,7 +34,7 @@ function ignLine(it) {
 export function itemSheet(it, k, onShow) {
   const v = viOf(it), feed = feedOf(it), chain = feed ? ancestors(feed) : [];
   const dur = it.end - it.vis, tilt = tiltNote(it);
-  const rows = [`<li>${fzChip('ta', '', 'Talon ' + k.id)} <span class="muted small">${esc(k.who || '')}, Sender ${k.sender}, Knopf ${k.kn}</span></li>`]
+  const rows = [`<li>${fzChip('ta', '', 'Talon ' + k.id)} <span class="muted small">${esc(k.who || '')}, Sender ${k.sender}, Knopf ${esc(k.wie)}</span></li>`]
     .concat(chain.map(f => `<li>${f.kind === 'vi' ? fzChip('vi', f.lab, cmT(viCm(f)) + ', ' + sec(f.dsec)) : fzChip('tm', '', esc(fuseName(f)) + ', ' + lenT(f.len))}</li>`))
     .concat([`<li><b>${esc(it.short)}</b></li>`]);
   openSheet({
@@ -71,7 +71,7 @@ function fuseSheet(f, k, onShow) {
         : `<div><dt>Länge</dt><dd>${lenT(f.len)}</dd></div><div><dt>Sorte</dt><dd>Tapematch</dd></div>`}
       </dl>
       ${f.kind === 'vi' ? `<p style="margin-top:12px">Liegt ${par ? 'nach „' + esc(fuseName(par)) + '“' : 'am Strang'} und steckt vorn und hinten je 2 cm unter dem Tapematch. Etikett <b>${esc(f.lab)}</b> aufkleben.</p>` : ''}
-      ${f.kind === 'lead' ? `<p style="margin-top:12px">Von Modul ${k.mod}, Ausgang ${k.out}, zum Verteiler der Station. Der Talon wird erst ganz zum Schluss aufgesetzt.</p>` : ''}
+      ${f.kind === 'lead' ? `<p style="margin-top:12px">Von Modul ${esc(k.modn)}, Ausgang ${k.out}, zum Verteiler der Palette. Der Talon wird erst ganz zum Schluss aufgesetzt.</p>` : ''}
       ${its.length ? `<p style="margin-top:12px">Zündet: ${esc(namesTilt(its))}.</p>` : ''}
       ${f.kind === 'vi' && !rateIsMeasured() ? `<p class="note visco">Gerechnet mit ${de(rate(), 2)} s je cm (Planwert). Nach der Testbrennung passt die App alle Längen an.</p>` : ''}
       ${onShow ? `<button class="btn line" type="button" id="show-in-3d" style="margin-top:14px">Im Bild zeigen</button>` : ''}`,
@@ -107,8 +107,8 @@ export async function mount({ view, params, setTop }) {
     </div>
     <div class="pane" id="pane">
       <div class="press">
-        <p class="press-who"><b>Taste ${k.id} · ${esc(k.who || '')}</b> · Sender ${k.sender}, Knopf ${k.kn} · Modul ${k.mod}, Ausgang ${k.out}</p>
-        <p class="press-when">drücken <b>${t0Txt(k.press0)}</b> <span>(Showzeit ${mmss(k.press, 1)})</span>${mates.map(o => `<span class="press-mate">gleichzeitig mit ${o.id} (${esc(o.who || '')})</span>`)}</p>
+        <p class="press-who"><b>${esc(k.who || 'Sender ' + k.sender)} drückt Knopf ${esc(k.wie)}</b> · Sender&nbsp;${k.sender} · Modul&nbsp;${esc(k.modn)}, Ausgang&nbsp;${k.out}</p>
+        <p class="press-when">drücken <b>${t0Txt(k.press0)}</b> <span>(Showzeit ${mmss(k.press, 1)})</span>${mates.map(o => `<span class="press-mate">gleichzeitig mit ${esc(o.who || 'Sender ' + o.sender)}: Knopf ${o.kn}, Palette ${o.id}</span>`)}</p>
         <p class="press-pos">Lage: ${k.pos}</p>
       </div>
       <dl class="facts">
@@ -147,7 +147,7 @@ export async function mount({ view, params, setTop }) {
     else if (on('tm') && layers) k.tmF.forEach(f => { if (f.len >= 0.15) out.push(tmTag(f)); });
     if (layers && on('z') && !on('vi') && !on('tm')) {
       const mo = P.MOD[k.mod];
-      out.push({ at: [mo.pos[0], 0.08, mo.pos[2]], text: 'Modul ' + k.mod, cls: 'z' }, { at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Talon ' + k.id, cls: 'z' });
+      out.push({ at: [mo.pos[0], 0.08, mo.pos[2]], text: 'Modul ' + k.modn, cls: 'z' }, { at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Talon ' + k.id, cls: 'z' });
     }
     return out;
   }
@@ -273,7 +273,7 @@ export async function mount({ view, params, setTop }) {
       <p class="small muted" style="margin:14px 0 0">Die Kette zum Nachbauen, vom Verteiler aus, Zone für Zone. Eine Zeile antippen zeigt das Stück im Bild, das Kästchen hakt es ab.</p>
       <p class="zlegend"><span class="fz vi">Visco <span>verzögert, Schnittlänge in cm</span></span><span class="fz tm">Tapematch <span>ohne Verzögerung, ${de(P.show.tm_s, 1)} s je Meter</span></span></p>
       ${blocks}
-      <div class="zgroup"><b>Summe Taste ${k.id}</b><span id="zdone">${done.count(all)} von ${all.length} abgehakt</span></div>
+      <div class="zgroup"><b>Summe Palette ${k.id}</b><span id="zdone">${done.count(all)} von ${all.length} abgehakt</span></div>
       <dl class="facts two zsum">
         <div><dt>Visco</dt><dd class="vi-num">${k.vi.length ? cmT(viSum) + ` <small>in ${plural(k.vi.length, 'Stück', 'Stücken')}</small>` : 'keins'}</dd></div>
         <div><dt>Tapematch</dt><dd>${de(k.tm, 2)} <small>m in ${plural(k.tmF.length, 'Stück', 'Stücken')}</small></dd></div>
