@@ -1,5 +1,5 @@
 // Plandaten laden, verknüpfen und alles ableiten, was die Ansichten brauchen.
-import { store, de, lenT, esc, mmss } from './lib.js';
+import { store, de, lenT, esc, mmss, sec } from './lib.js';
 
 export const P = { ready: false };
 
@@ -106,7 +106,9 @@ export const orderTable = () => `<div class="ordtab">${senderOrder().map(r =>
 /* ---------- Visco: Brenndauer und Längen ---------- */
 export const ZUGABE = 4;       // cm je Stück zum Überlappen (2 cm vorn, 2 cm hinten)
 export const PROBE_CM = 30;    // Länge des Probestücks
-export const ANZ_CM = 5;       // Anzündstück unter dem Talon
+export const ANZ_CM = 5;       // Anzündstück unter dem Talon: Schnittlänge, hier kommt keine Zugabe dazu
+export const ANZ_IN = 2;       // davon liegen so viele cm unter dem Anfang des Strangs
+export const ANZ_FREI = 1;     // so viele cm Visco bleiben zwischen Talon und Strang frei. Ihre Brennzeit ist show.vorlauf_anz
 
 /** Sekunden je Zentimeter: gemessen oder Planwert. */
 export const rate = () => { const r = store.get('rate', null); return r && r.v > 0 ? r.v : P.show.vs; };
@@ -133,6 +135,28 @@ export function viscoTotals(r = rate()) {
   const anz = P.mat.anz * ANZ_CM;
   return { cm, pieces: P.mat.vi_pieces, anz, probe: PROBE_CM, total: cm + anz + PROBE_CM, extraTm, short, perKey };
 }
+
+/* ---------- Talon und Anzündstück: derselbe Wortlaut und dieselbe Zeichnung an jeder Stelle ---------- */
+/** Lage als Satzteil: „2 cm unter dem Anfang des Strangs, 1 cm frei bis zum Talon“. */
+export const anzLage = () => `${ANZ_IN} cm unter dem Anfang des Strangs, ${ANZ_FREI} cm frei bis zum Talon`;
+/** Brennzeit des freien Stücks als Satzteil: „brennt 0,9 s, im Vorlauf von 5,8 s schon eingerechnet“. */
+export const anzZeit = () => `brennt ${sec(P.show.vorlauf_anz)}, im Vorlauf von ${sec(P.show.vorlauf)} schon eingerechnet`;
+/** Der Hinweis in ganzen Sätzen: Das freie Stück verzögert, und niemand muss das ausgleichen. */
+export const anzNote = () => `<b>Der freie Zentimeter ist auch eine Verzögerung:</b> Er brennt ${sec(P.show.vorlauf_anz)}. Diese Zeit steckt schon im Vorlauf von ${sec(P.show.vorlauf)} vom Knopfdruck bis zum ersten Schuss, und die Drückzeiten sind um den Vorlauf vorgezogen. Also nichts ausgleichen, nur bei allen acht Paletten gleich setzen.`;
+/** Zeichnung mit Maßen: Talon, freies Stück, Anfang des Strangs. */
+export const anzFig = () => `<figure class="fig"><svg viewBox="0 0 300 138" role="img" aria-label="Das Anzündstück ist ${ANZ_CM} cm lang: ${ANZ_IN} cm liegen im Anfang des Strangs, ${ANZ_FREI} cm bleibt frei, auf dem Rest klemmt der Talon">
+    <style>.fig .d{stroke:var(--ink-3);stroke-width:.8;fill:none}.fig .o{stroke:var(--ink);stroke-width:1;fill:none}</style>
+    <path class="d" d="M72 20v8M222 20v8M72 24H222"/><text x="147" y="18" text-anchor="middle">Anzündstück ${ANZ_CM} cm</text>
+    <text x="98" y="58" text-anchor="middle">Talon</text><text x="294" y="58" text-anchor="end">Anfang des Strangs</text>
+    <path d="M64 77H6M64 85H6" stroke="var(--ink-2)" stroke-width="1.5" fill="none"/><text x="6" y="108">Leitung zum Modul</text>
+    <rect x="162" y="70" width="132" height="22" rx="2" fill="var(--tm)" opacity=".9"/>
+    <path d="M168 81h120" stroke="#1a1a1a" stroke-width="3" stroke-dasharray="1 3" opacity=".5"/>
+    <rect x="64" y="66" width="68" height="30" rx="5" fill="var(--raise)" stroke="var(--ink)" stroke-width="1.3"/>
+    <path d="M72 81H222" stroke="var(--visco)" stroke-width="7" stroke-linecap="round"/>
+    <rect class="o" x="154" y="64" width="76" height="34" rx="3" stroke-dasharray="3 2.5"/>
+    <path class="d" d="M132 112v8M162 112v8M132 116H162"/><text x="147" y="131" text-anchor="middle">${ANZ_FREI} cm</text>
+    <path class="d" d="M222 112v8M162 116H222"/><text x="192" y="131" text-anchor="middle">${ANZ_IN} cm</text>
+  </svg><figcaption>${ANZ_IN} cm liegen im Anfang des Strangs, ${ANZ_FREI} cm bleibt frei, auf dem Rest klemmt der Talon. Gestrichelt: die Stelle, die mit Klebeband umwickelt wird.</figcaption></figure>`;
 
 /* ---------- Zündweg ---------- */
 const virtPar = f => f.role === 'main' && /-P$/.test(f.zone || '');

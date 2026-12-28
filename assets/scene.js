@@ -642,7 +642,7 @@ export async function createStage(container, keyId, opts = {}) {
       el.className = 'tag ' + (t.cls || '');
       el.textContent = t.text;
       tagLayer.append(el);
-      return { el, at: new THREE.Vector3(t.at[0], t.at[1], t.at[2]), w: 0, h: 0, first: t.cls === 'vi' };
+      return { el, at: new THREE.Vector3(t.at[0], t.at[1], t.at[2]), w: 0, h: 0, first: t.cls === 'vi' && !t.late };      // late: rotes Schild, das den Stücken der Kette den Vortritt lässt
     });
     tags.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
     invalidate();
@@ -738,7 +738,7 @@ export async function createStage(container, keyId, opts = {}) {
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera); ray.params.Line = { threshold: 0.02 };
     const hits = ray.intersectObjects(pick, false).filter(h => h.object.visible && (h.object.material !== ghost || !focusSet));
-    const hit = hits.find(h => /^[bf]:/.test(h.object.userData.sel)) || hits[0];
+    const hit = hits.find(h => /^[bf]:|^t$/.test(h.object.userData.sel)) || hits[0];      // Teile, Schnüre und der Talon gehen vor Palette und Brett
     opts.onPick(hit ? hit.object.userData.sel : null);
   });
 

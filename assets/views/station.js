@@ -1,8 +1,8 @@
 // Eine Palette im Fokus: 3D-Bild mit Filter, darunter wer wann drückt, dann Schritte, Teile und die Zündschnur als Kette zum Nachbauen.
-import { P, KIND, viCm, viBurn, cmT, viOf, feedOf, ancestors, fuseName, namesOf, thumb, rate, rateIsMeasured, zTxt, t0Txt, ANZ_CM } from '../data.js';
+import { P, KIND, viCm, viBurn, cmT, viOf, feedOf, ancestors, fuseName, namesOf, thumb, rate, rateIsMeasured, zTxt, t0Txt, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig } from '../data.js';
 import { $, $$, html, esc, de, mmss, sec, lenT, done, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
-import { stepsOf, mid, namesTilt, nestOff, tiltNote } from '../steps.js';
+import { stepsOf, mid, namesTilt, nestOff, tiltNote, talonTags } from '../steps.js';
 import { openSheet } from '../app.js';
 
 /** Ebenen im Bild, in der Reihenfolge der Filterleiste. Die Kennungen kennt auch scene.js (setLayers). */
@@ -34,7 +34,8 @@ function ignLine(it) {
 export function itemSheet(it, k, onShow) {
   const v = viOf(it), feed = feedOf(it), chain = feed ? ancestors(feed) : [];
   const dur = it.end - it.vis, tilt = tiltNote(it);
-  const rows = [`<li>${fzChip('ta', '', 'Talon ' + k.id)} <span class="muted small">${esc(k.who || '')}, Sender ${k.sender}, Knopf ${esc(k.wie)}</span></li>`]
+  const rows = [`<li>${fzChip('ta', '', 'Talon ' + k.id)} <span class="muted small">${esc(k.who || '')}, Sender ${k.sender}, Knopf ${esc(k.wie)}</span></li>`,
+    `<li>${fzChip('vi', 'Anzündstück', cmT(ANZ_CM) + ', ' + sec(P.show.vorlauf_anz))} <span class="muted small">im Vorlauf eingerechnet</span></li>`]
     .concat(chain.map(f => `<li>${f.kind === 'vi' ? fzChip('vi', f.lab, cmT(viCm(f)) + ', ' + sec(f.dsec)) : fzChip('tm', '', esc(fuseName(f)) + ', ' + lenT(f.len))}</li>`))
     .concat([`<li><b>${esc(it.short)}</b></li>`]);
   openSheet({
@@ -59,19 +60,41 @@ export function itemSheet(it, k, onShow) {
   });
 }
 
+/** Der Talon einer Palette mit seinem Anzündstück und seiner Leitung: im Bild angetippt oder aus der Liste geöffnet. */
+function talonSheet(k, onShow) {
+  openSheet({
+    title: 'Talon-Zünder ' + k.id,
+    body: html`
+      <dl class="facts">
+        <div><dt>Anzündstück</dt><dd class="vi-num">${cmT(ANZ_CM)}</dd></div>
+        <div><dt>frei bis zum Talon</dt><dd>${cmT(ANZ_FREI)}</dd></div>
+        <div><dt>brennt</dt><dd>${de(P.show.vorlauf_anz, 1)} <small>s</small></dd></div>
+      </dl>
+      <p style="margin-top:12px">Das Anzündstück ist ${ANZ_CM} cm Visco. Das ist schon die Schnittlänge, es kommt nichts dazu. ${ANZ_IN} cm liegen unter dem Anfang des Strangs, der Talon klemmt auf dem freien Ende, <b>${ANZ_FREI} cm vor dem Strang</b>.</p>
+      ${anzFig()}
+      <p class="note visco">${anzNote()}</p>
+      <dl class="facts two">
+        <div><dt>Leitung</dt><dd>5 <small>m</small></dd></div>
+        <div><dt>Weg zum Modul</dt><dd>${de(k.lead, 1)} <small>m</small></dd></div>
+      </dl>
+      <p style="margin-top:12px">Die Leitung läuft von Modul ${esc(k.modn)}, Ausgang ${k.out}, zum Verteiler der Palette. Das ist bei ${esc(k.who || 'Sender ' + k.sender)} der Knopf ${esc(k.wie)}. Der Talon wird erst ganz zum Schluss aufgesetzt.</p>
+      ${onShow ? `<button class="btn line" type="button" id="show-in-3d" style="margin-top:14px">Im Bild zeigen</button>` : ''}`,
+    onMount(sheet, close) { const b = sheet.querySelector('#show-in-3d'); if (b) b.addEventListener('click', () => { close(); onShow(); }); },
+  });
+}
+
 function fuseSheet(f, k, onShow) {
+  if (f.kind === 'lead') { talonSheet(k, onShow); return; }
   const its = (f.items || []).map(id => P.ITEM[id]);
   const par = f.par ? P.FUSE[f.par] : null;
   openSheet({
-    title: esc(f.kind === 'lead' ? 'Talon-Leitung ' + k.id : fuseName(f)),
+    title: esc(fuseName(f)),
     body: html`
       <dl class="facts ${f.kind === 'vi' ? '' : 'two'}">
         ${f.kind === 'vi' ? `<div><dt>Schnittlänge</dt><dd class="vi-num">${cmT(viCm(f))}</dd></div><div><dt>brennt</dt><dd>${cmT(viBurn(f))}</dd></div><div><dt>Verzögerung</dt><dd>${de(f.dsec, 1)} <small>s</small></dd></div>`
-        : f.kind === 'lead' ? `<div><dt>Leitung</dt><dd>5 <small>m</small></dd></div><div><dt>Weg zum Modul</dt><dd>${de(k.lead, 1)} <small>m</small></dd></div>`
         : `<div><dt>Länge</dt><dd>${lenT(f.len)}</dd></div><div><dt>Sorte</dt><dd>Tapematch</dd></div>`}
       </dl>
       ${f.kind === 'vi' ? `<p style="margin-top:12px">Liegt ${par ? 'nach „' + esc(fuseName(par)) + '“' : 'am Strang'} und steckt vorn und hinten je 2 cm unter dem Tapematch. Etikett <b>${esc(f.lab)}</b> aufkleben.</p>` : ''}
-      ${f.kind === 'lead' ? `<p style="margin-top:12px">Von Modul ${esc(k.modn)}, Ausgang ${k.out}, zum Verteiler der Palette. Der Talon wird erst ganz zum Schluss aufgesetzt.</p>` : ''}
       ${its.length ? `<p style="margin-top:12px">Zündet: ${esc(namesTilt(its))}.</p>` : ''}
       ${f.kind === 'vi' && !rateIsMeasured() ? `<p class="note visco">Gerechnet mit ${de(rate(), 2)} s je cm (Planwert). Nach der Testbrennung passt die App alle Längen an.</p>` : ''}
       ${onShow ? `<button class="btn line" type="button" id="show-in-3d" style="margin-top:14px">Im Bild zeigen</button>` : ''}`,
@@ -83,6 +106,7 @@ export async function mount({ view, params, setTop }) {
   const k = P.KEY[(params[0] || '').toUpperCase()];
   if (!k) { location.hash = '#/plan'; return null; }
   const steps = stepsOf(k.id);
+  const talonStep = steps.find(s => s.last);      // sein Bild dient auch, wenn der Talon in der Zündschnur-Liste angetippt wird
   const mates = P.keys.filter(o => o.id !== k.id && Math.abs(o.press - k.press) < 0.05);
   const viSum = k.vi.reduce((s, f) => s + viCm(f), 0);
   setTop({
@@ -128,7 +152,7 @@ export async function mount({ view, params, setTop }) {
   let stage = null, disposed = false, tagsOn = store.get('tags', true), seg = lastSeg;
   let layers = null;      // Filter im Bild: null = keiner, sonst die Menge der sichtbaren Ebenen
   let whole = false;      // „Alles“ ist angetippt: alles fest zu sehen, auch wenn ein Schritt offen ist. Gilt bis zum nächsten Schritt.
-  let pin = null;         // in "Teile" und "Zündschnur": das angetippte Teil oder Stück, { it } oder { f }
+  let pin = null;         // in "Teile" und "Zündschnur": das angetippte Teil oder Stück, { it } oder { f }, beim Talon mit Anzündstück { t }
   let open = Math.max(0, steps.findIndex(s => !done.has(k.id + ':' + s.id)));
   if (steps.every(s => done.has(k.id + ':' + s.id))) open = -1;
   $('#tags', view).setAttribute('aria-pressed', tagsOn);
@@ -142,12 +166,14 @@ export async function mount({ view, params, setTop }) {
   /** Schilder, wenn kein Schritt eigene setzt: an jedem sichtbaren Visco-Stück ein rotes Schild mit Etikett und Schnittlänge.
       Das Etikett steht immer dabei, damit eine Länge auch bei dicht stehenden Schildern eindeutig zu ihrem Stück gehört. */
   function defaultTags(focus) {
-    const out = [];
+    const out = [], [anz, talon] = talonTags(k), zOnly = layers && on('z') && !on('vi') && !on('tm');
     if (on('vi') && k.vi.length) k.vi.forEach(v => { if (!focus || focus.has('f:' + v.id)) out.push(viTag(v)); });
     else if (on('tm') && layers) k.tmF.forEach(f => { if (f.len >= 0.15) out.push(tmTag(f)); });
-    if (layers && on('z') && !on('vi') && !on('tm')) {
+    /* Auch das Anzündstück ist Visco: Wo die Visco-Längen stehen und der Talon zu sehen ist, steht seine Länge dabei. */
+    if (on('z') && (on('vi') || zOnly) && (!focus || focus.has('t'))) out.push(anz);
+    if (zOnly) {
       const mo = P.MOD[k.mod];
-      out.push({ at: [mo.pos[0], 0.08, mo.pos[2]], text: 'Modul ' + k.modn, cls: 'z' }, { at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Talon ' + k.id, cls: 'z' });
+      out.push({ at: [mo.pos[0], 0.08, mo.pos[2]], text: 'Modul ' + k.modn, cls: 'z' }, talon);
     }
     return out;
   }
@@ -163,6 +189,7 @@ export async function mount({ view, params, setTop }) {
       const f = pin.f;
       return { focus: ['f:' + f.id, 'p*', 'r*', 'n*', ...(f.items || []).map(id => 'b:' + id)], tags: [f.kind === 'vi' ? viTag(f) : tmTag(f)] };
     }
+    if (pin && pin.t) return { focus: talonStep.sel, tags: talonStep.tags };
     if (s && !whole) return { focus: s.sel, tags: s.tags && s.tags.length ? s.tags : defaultTags(new Set(s.sel)) };
     return { focus: null, tags: defaultTags(null) };
   }
@@ -173,12 +200,13 @@ export async function mount({ view, params, setTop }) {
     const sc = picture(), s = curStep();
     stage.setLayers(layers ? Object.fromEntries(LAYERS.map(([l]) => [l, layers.has(l)])) : null);
     stage.setFocus(sc.focus);
-    stage.setTags(tagsOn ? sc.tags.filter(t => on(TAG_LAYER[t.cls] || 'teile')) : []);
+    stage.setTags(tagsOn ? sc.tags.filter(t => on(t.layer || TAG_LAYER[t.cls] || 'teile')) : []);
     if (move === 'step' && s) { stage.view(s.dir || 'iso', s.frame || s.sel, instant, s.zoom); setDirBtn(s.dir || 'iso'); }
+    else if (move === 'pin' && pin && pin.t) stage.view('iso', talonStep.frame, instant, talonStep.zoom);
     else if (move === 'pin' && pin) stage.view(pin.it ? 'iso' : null, pin.it ? ['b:' + pin.it.id] : ['f:' + pin.f.id, ...(pin.f.items || []).map(id => 'b:' + id)], instant, pin.it ? 0 : 0.3);
     else if (move === 'all') stage.view(null, null, instant);
     else if (move === 'step') { stage.view('iso', null, instant); setDirBtn('iso'); }
-    if (move === 'pin' && pin && pin.it) setDirBtn('iso');
+    if (move === 'pin' && pin && (pin.it || pin.t)) setDirBtn('iso');
   }
   /** Leiste über dem Bild: Der erste Knopf nennt, was gerade hervortritt (Schritt oder angetipptes Teil). „Alles“ ist nur gedrückt, wenn wirklich alles fest zu sehen ist. */
   function syncFilter() {
@@ -204,7 +232,8 @@ export async function mount({ view, params, setTop }) {
     if (!layers.size) layers = null;
     apply(null);
   }
-  const markRows = p => $$('[data-row]', body).forEach(r => r.classList.toggle('on', !!p && r.dataset.row === (p.it ? 'b:' + p.it.id : 'f:' + p.f.id)));
+  const rowOf = p => (p.it ? 'b:' + p.it.id : p.t ? 't' : 'f:' + p.f.id);
+  const markRows = p => $$('[data-row]', body).forEach(r => r.classList.toggle('on', !!p && r.dataset.row === rowOf(p)));
   function setPin(p) {
     pin = p;
     if (p) layers = null;
@@ -213,6 +242,7 @@ export async function mount({ view, params, setTop }) {
   }
   const focusItem = it => setPin({ it });
   const focusFuse = f => setPin({ f });
+  const focusTalon = () => setPin({ t: true });
 
   function renderSteps() {
     const allDone = steps.every(s => done.has(k.id + ':' + s.id)), nx = nextKeyOf(k);
@@ -273,13 +303,17 @@ export async function mount({ view, params, setTop }) {
       <p class="small muted" style="margin:14px 0 0">Die Kette zum Nachbauen, vom Verteiler aus, Zone für Zone. Eine Zeile antippen zeigt das Stück im Bild, das Kästchen hakt es ab.</p>
       <p class="zlegend"><span class="fz vi">Visco <span>verzögert, Schnittlänge in cm</span></span><span class="fz tm">Tapematch <span>ohne Verzögerung, ${de(P.show.tm_s, 1)} s je Meter</span></span></p>
       ${blocks}
+      <div class="zgroup"><b>Talon-Zünder ${k.id}</b><span>kommt ganz zum Schluss</span></div>
+      <div class="zrow vi" data-row="t">
+        <span class="zcheck" aria-hidden="true"><i class="ztal"></i></span>
+        <button class="zmain" type="button" data-talon="show"><span class="ztxt"><span class="zlab"><i>Visco</i> Anzündstück</span><small>${anzLage()}. Der freie Zentimeter ${anzZeit()}</small></span><span class="zlen">${ANZ_CM}<small> cm</small></span></button></div>
       <div class="zgroup"><b>Summe Palette ${k.id}</b><span id="zdone">${done.count(all)} von ${all.length} abgehakt</span></div>
       <dl class="facts two zsum">
         <div><dt>Visco</dt><dd class="vi-num">${k.vi.length ? cmT(viSum) + ` <small>in ${plural(k.vi.length, 'Stück', 'Stücken')}</small>` : 'keins'}</dd></div>
         <div><dt>Tapematch</dt><dd>${de(k.tm, 2)} <small>m in ${plural(k.tmF.length, 'Stück', 'Stücken')}</small></dd></div>
       </dl>
       <p class="small muted" style="margin-top:12px">Dazu 1 Talon-Zünder mit 5 m Leitung und ein Anzündstück aus ${ANZ_CM} cm Visco. Die Schnittlänge ist die Brennstrecke plus 4 cm zum Überlappen. ${rateIsMeasured() ? 'Die Visco-Längen rechnen mit eurem Messwert von ' + de(rate(), 2) + ' s je cm.' : 'Die Visco-Längen rechnen mit dem Planwert von ' + de(rate(), 2) + ' s je cm.'} <a href="#/material/rechner">Zum Visco-Rechner</a></p>`;
-    if (pin && pin.f) $$('[data-row]', body).forEach(r => r.classList.toggle('on', r.dataset.row === 'f:' + pin.f.id));
+    markRows(pin);
   }
   function renderSeg() {
     lastSeg = seg; pin = null;
@@ -294,8 +328,8 @@ export async function mount({ view, params, setTop }) {
     const segBtn = t.closest('.seg button'); if (segBtn) { seg = segBtn.dataset.seg; whole = false; renderSeg(); apply('step'); return; }
     const vb = t.closest('#views button');
     if (vb && stage) {
-      const s = curStep(), sel = layers ? null : pin ? (pin.it ? ['b:' + pin.it.id] : ['f:' + pin.f.id]) : s && !whole ? (s.frame || s.sel) : null;
-      stage.view(vb.dataset.v, sel, false, s && !layers && !pin && !whole ? s.zoom : 0); setDirBtn(vb.dataset.v); return;
+      const s = curStep(), sel = layers ? null : pin ? (pin.it ? ['b:' + pin.it.id] : pin.t ? talonStep.frame : ['f:' + pin.f.id]) : s && !whole ? (s.frame || s.sel) : null;
+      stage.view(vb.dataset.v, sel, false, layers ? 0 : pin ? (pin.t ? talonStep.zoom : 0) : s && !whole ? s.zoom : 0); setDirBtn(vb.dataset.v); return;
     }
     if (t.closest('#tags')) { tagsOn = !tagsOn; store.set('tags', tagsOn); $('#tags', view).setAttribute('aria-pressed', tagsOn); apply(null); return; }
     const dn = t.closest('[data-done]');
@@ -313,6 +347,11 @@ export async function mount({ view, params, setTop }) {
       done.set(cut.dataset.cut, isOn); cut.setAttribute('aria-checked', isOn);
       const row = cut.closest('.zrow'); if (row) row.classList.toggle('done', isOn);
       const zd = $('#zdone', body); if (zd) { const all = k.fuses.filter(f => f.kind !== 'lead').map(cutId); zd.textContent = done.count(all) + ' von ' + all.length + ' abgehakt'; }
+      return;
+    }
+    const tal = t.closest('[data-talon]');
+    if (tal) {      // in der Zündschnur-Liste zeigt die Zeile den Talon im Bild, im Schritt öffnet sie das Blatt dazu
+      if (tal.dataset.talon === 'show') setPin(pin && pin.t ? null : { t: true }); else talonSheet(k, focusTalon);
       return;
     }
     const sh = t.closest('[data-show]');
@@ -337,6 +376,7 @@ export async function mount({ view, params, setTop }) {
       if (!sel) return;
       if (sel.startsWith('b:')) itemSheet(P.ITEM[sel.slice(2)], k);
       else if (sel.startsWith('f:')) fuseSheet(P.FUSE[sel.slice(2)], k);
+      else if (sel === 't') talonSheet(k);
     },
   })).then(st => {
     if (disposed) { st.dispose(); return; }
