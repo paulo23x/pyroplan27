@@ -1,11 +1,11 @@
 // Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = 'db030d39e5', APP = '3.6';
+const VERSION = '3e084f8750', APP = '3.7';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
 // Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
 const CORE = {
  "assets/app.css": "31001ee5b97d004a",
- "assets/app.js": "38c87ad1aa0b9fca",
+ "assets/app.js": "e0b65500cf7c4015",
  "assets/crypto.js": "4d1640cde7b98dfb",
  "assets/data.js": "e43a0b0697dfb502",
  "assets/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
@@ -16,7 +16,7 @@ const CORE = {
  "assets/fonts/barlow-semi-condensed-latin-600-normal.woff2": "f158417e9207b536",
  "assets/icons.js": "f837bb3c88f38cb0",
  "assets/lib.js": "71b2c9eb7e7ef731",
- "assets/scene.js": "f5051a2f84696a89",
+ "assets/scene.js": "9308c031c8d3a771",
  "assets/steps.js": "9b7002478216f8bf",
  "assets/update.js": "4229bbe03678f8d5",
  "assets/views/kasse.js": "8c2c62ecc0551408",
@@ -27,7 +27,7 @@ const CORE = {
  "assets/views/wissen.js": "7bca731fa91eb911",
  "data/kasse.bin": "4d858650f335cc94",
  "data/locks.json": "06d78ff077cd4625",
- "data/plan.json": "cab4ee585e867e90",
+ "data/plan.json": "8e850a077cccc9b1",
  "icons/apple-touch-icon.png": "69b782074bb1d16b",
  "icons/icon-192.png": "18d69f21e396ad92",
  "icons/icon-512.png": "757d36975de05d18",
@@ -54,6 +54,7 @@ const EXTRA = {
  "img/teile/bujny-plum.webp": "50d6ededcefa82d9",
  "img/teile/bujny-strobe.webp": "bb2267d2db7032d7",
  "img/teile/corolla-blue.webp": "8a48998aa2411c8e",
+ "img/teile/dumbum-50-mm.webp": "29170ee8e673fc34",
  "img/teile/el-titanio.webp": "f127f24ab6ec7979",
  "img/teile/faecher-roemische-lichter.webp": "df8ab10fe7bd34e8",
  "img/teile/faecher-single-shot.webp": "f475ad0a0a9da832",
@@ -73,6 +74,7 @@ const EXTRA = {
  "img/teile/neon-zwerg.webp": "5506cda797dd1557",
  "img/teile/pyroshow-2000.webp": "474b1a162582c4a2",
  "img/teile/red-crossette.webp": "380f57321a100118",
+ "img/teile/screaming-gold-100.webp": "d3a5ef91eaf7c8b2",
  "img/teile/sharp.webp": "db6bcfbdc9b40007",
  "img/teile/silber-fontaene.webp": "3c40c8d92c5717d6",
  "img/teile/snowblind-z-1.webp": "a263413bbe0ad595",

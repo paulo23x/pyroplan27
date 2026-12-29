@@ -19,7 +19,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '3.6';
+export const VERSION = '3.7';
 /* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
 const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
 store.set('version', VERSION);
@@ -64,6 +64,15 @@ if (store.get('planrev.de') !== PLAN_REV_DE) {
     || ['D', 'E'].some(k => id.startsWith('cut:' + k + '-P-')) || cuts.includes(id));
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.de', PLAN_REV_DE);
+}
+/* Version 3.7: Ersatz nach dem Einkauf. Screaming Gold 100 auf Palette C, Dumbum 50 mm auf Palette F, dort rückt die mittlere Reihe
+   nach hinten. Nur die Haken dieser Schritte und der zwei Stücke Tapematch mit neuer Länge einmal leeren. */
+const PLAN_REV_CF = 'cf-1';
+if (store.get('planrev.cf') !== PLAN_REV_CF) {
+  const d = store.get('done', {}), ids = ['C:f.boxes', 'C:f.cover', 'F:f.boxes', 'F:f.fz-P', 'F:f.cover', 'cut:F-P-c2', 'cut:F-P-c4'];
+  const weg = ids.filter(id => id in d);
+  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
+  store.set('planrev.cf', PLAN_REV_CF);
 }
 /* Version 3.0: Das Rohrbrett von B steht wieder wie bis 2.8, so ist es gebaut (für den Abstand zum Garten rückt das Team das Brett nach innen).
    Die Umstellung aus 2.9 ist zurückgenommen, dabei wird kein Haken geleert. Geräte, die 2.9 nie geöffnet haben, behalten alle Haken. */
