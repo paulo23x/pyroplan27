@@ -1,5 +1,5 @@
 // Material: Bedarf an Zündschnur, was zu Hause vorzubauen ist, Visco-Rechner mit Testbrennung, Zuschnittliste.
-import { P, viCm, viBurn, cmT, viscoTotals, rate, rateIsMeasured, fuseName, namesOf, tiltTxt, PROBE_CM, ANZ_CM } from '../data.js';
+import { P, viCm, viBurn, cmT, viscoTotals, rate, rateIsMeasured, fuseName, namesOf, tiltTxt, PROBE_CM, ANZ_CM, anzLage, anzZeit } from '../data.js';
 import { $, html, esc, de, sec, lenT, done, store, plural } from '../lib.js';
 import { icon } from '../icons.js';
 import { toast } from '../app.js';
@@ -68,6 +68,7 @@ function overview() {
     <section class="meter">
       <div class="meter-top"><span class="meter-name" style="--x:1">Talon-Zünder</span><span class="big">${m.talon}<small>Stück</small></span></div>
       <p style="margin-top:8px">Einer je Palette, mit 5 m Leitung. Vorrat ${m.stock.talon5} Stück.</p>
+      <p style="margin-top:6px">Jeder klemmt auf einem Anzündstück aus ${ANZ_CM} cm Visco: ${anzLage()}. Der freie Zentimeter ${anzZeit()}.</p>
     </section>
 
     <h2 class="h2">Je Palette <small>Tapematch und Visco</small></h2>
@@ -209,7 +210,7 @@ function cuts() {
         }).join('');
     })}
     ${isVi ? `<div class="cutgroup">Außerdem<span>${cmT(P.mat.anz * ANZ_CM + PROBE_CM)}</span></div>
-      ${row('cut:anz', P.mat.anz + ' Anzündstücke', 'eins je Palette, kommt erst ganz zum Schluss dran', P.mat.anz + ' × ' + cmT(ANZ_CM))}
+      ${row('cut:anz', P.mat.anz + ' Anzündstücke', `eins je Talon, kommt erst ganz zum Schluss dran. ${ANZ_CM} cm sind schon die Schnittlänge: ${anzLage()}. Der freie Zentimeter ${anzZeit()}`, P.mat.anz + ' × ' + cmT(ANZ_CM))}
       ${row('cut:probe', 'Probestück', 'für die Testbrennung im Visco-Rechner', cmT(PROBE_CM))}` : ''}`;
 }
 

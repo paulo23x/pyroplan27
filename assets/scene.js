@@ -82,7 +82,7 @@ const PACK = {
   'Scorpio': ['#3b2a6e', '#16102e', '#f2c14a'], 'Flash': ['#f0f0f2', '#b9bcc4', '#15171c'], 'Kilo One': ['#2b2d31', '#0e0f11', '#ff7a1a'],
   'Solar Flare': ['#e8791a', '#7a2f08', '#fff3c8'], 'Untamed Warrior': ['#5b1f1a', '#210b09', '#f0c36a'], 'Nebula': ['#3a2a8c', '#120c3a', '#bfe6ff'],
   'Brokat-Pastell': ['#e7b8c8', '#a8798c', '#3a1f2a'], 'Fingerspitzengefühl': ['#1f6f6a', '#0a2c2a', '#eaf7d0'],
-  'Pyroshow 2000': ['#16222c', '#05090d', '#5fd4f2'],
+  'Pyroshow 2000': ['#16222c', '#05090d', '#5fd4f2'], 'Screaming Gold 100': ['#c99a1e', '#4a3206', '#fff6d6'], 'Dumbum 50 mm': ['#d8201c', '#3a0606', '#ffffff'],
 };
 const packOf = it => PACK[it.short] || ['#6f6250', '#3b3328', '#ffffff'];
 
@@ -642,7 +642,7 @@ export async function createStage(container, keyId, opts = {}) {
       el.className = 'tag ' + (t.cls || '');
       el.textContent = t.text;
       tagLayer.append(el);
-      return { el, at: new THREE.Vector3(t.at[0], t.at[1], t.at[2]), w: 0, h: 0, first: t.cls === 'vi' };
+      return { el, at: new THREE.Vector3(t.at[0], t.at[1], t.at[2]), w: 0, h: 0, first: t.cls === 'vi' && !t.late };      // late: rotes Schild, das den Stücken der Kette den Vortritt lässt
     });
     tags.forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });
     invalidate();
@@ -738,7 +738,7 @@ export async function createStage(container, keyId, opts = {}) {
     ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
     ray.setFromCamera(ndc, camera); ray.params.Line = { threshold: 0.02 };
     const hits = ray.intersectObjects(pick, false).filter(h => h.object.visible && (h.object.material !== ghost || !focusSet));
-    const hit = hits.find(h => /^[bf]:/.test(h.object.userData.sel)) || hits[0];
+    const hit = hits.find(h => /^[bf]:|^t$/.test(h.object.userData.sel)) || hits[0];      // Teile, Schnüre und der Talon gehen vor Palette und Brett
     opts.onPick(hit ? hit.object.userData.sel : null);
   });
 

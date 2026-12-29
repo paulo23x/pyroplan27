@@ -613,6 +613,7 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .zrow.vi .zlen small { font-size: 15px; font-weight: 600; }
 .zrow.done .zlab, .zrow.done .ztxt small { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
 .zrow.done .zlen { opacity: .5; }
+.zcheck .ztal { width: 10px; height: 10px; border-radius: 2px; background: var(--ink); }      /* Talon: dasselbe Zeichen wie in der Legende */
 .zinfo { margin: 0; padding: 9px 0 10px 13px; border-bottom: 1px solid var(--line-2); box-shadow: inset 4px 0 0 var(--tm); color: var(--ink-2); font-size: 15px; }
 .zsum { margin-top: 2px; }
 .part.on { background: var(--accent-soft); box-shadow: 0 0 0 6px var(--accent-soft); border-radius: 4px; }
@@ -620,6 +621,9 @@ body:has(.pickbar) .toast { bottom: calc(var(--sab) + 158px); }
 .part.vrow { box-shadow: inset 4px 0 0 var(--visco); padding-left: 12px; background: rgba(224, 17, 31, .06); }
 .part.vrow .fz.vi { font-size: 18px; color: var(--visco); }
 .part.vrow .fz.vi span { color: var(--visco); font-weight: 600; }
+.part[data-fuse], .part[data-talon] { cursor: pointer; }
+/* Zeichnung zum Anzündstück im Schritt „Talon setzen“: eingerückt wie der Text, deshalb mit Rahmen statt randlos */
+.step-body .fig { margin: 4px 0 12px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
 .step-body .zh { display: flex; align-items: center; gap: 9px; margin: 14px 0 0; font-weight: 600; }
 .step-body .zh .pn { width: 22px; height: 22px; border-radius: 11px; background: var(--ink); color: var(--bg); font: 600 13.5px/22px var(--fc); text-align: center; flex: none; }
 .stage .tag.below::after { top: auto; bottom: 100%; }

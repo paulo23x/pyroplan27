@@ -1,5 +1,5 @@
 // Wissen: Handgriffe und Regeln, kurz erklärt. Jedes Thema ist eine eigene Seite.
-import { P, viBurn, rate, tiltTxt, orderTable, jointPairs, jointKnopfTxt, wieAlle } from '../data.js';
+import { P, viBurn, rate, tiltTxt, orderTable, jointPairs, jointKnopfTxt, wieAlle, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig } from '../data.js';
 import { html, esc, de, done, plural } from '../lib.js';
 import { icon } from '../icons.js';
 
@@ -109,7 +109,7 @@ const dayIds = () => DAY.flatMap((g, gi) => g[2].map((s, i) => `day2:${gi}.${i}`
 const TOPICS = [
   ['ablauf', 'Ablauf am Aufbautag', () => `${done.count(dayIds())} von ${dayIds().length} erledigt`],
   ['legende', 'Plan lesen', () => 'Farben, Etiketten und Begriffe'],
-  ['verbinden', 'Visco und Tapematch verbinden', () => 'Überlappung, Klebestelle, kurze Stücke'],
+  ['verbinden', 'Visco und Tapematch verbinden', () => 'Überlappung, Klebestelle, Talon, kurze Stücke'],
   ['faecher', 'Fächer bauen', () => `${P.mat.fans + P.mat.rfans} Fächer auf Brettchen`],
   ['rohre', 'Bujny und Rohre befestigen', () => `${P.mat.bujny} Rohre auf ${P.keys.reduce((s, k) => s + (k.racks || []).length, 0)} Rohrbrettern`],
   ['batterien', 'Batterien sichern und kippen', () => 'Stand, Richtung, Keil, Zündschnur'],
@@ -134,7 +134,7 @@ const ART = {
     <div class="defs">
       <div>${fz('vi', 'Visco')}<p>Im Plan immer rot gezeichnet, die Schnur selbst ist grün. Sie brennt langsam und gleichmäßig: ${de(rate(), 2)} s je Zentimeter. Jedes Stück ist eine Pause im Ablauf.</p></div>
       <div>${fz('tm', 'Tapematch')}<p>Flaches Band, brennt in einem Wimpernschlag durch. Es verteilt das Feuer ohne Verzögerung.</p></div>
-      <div>${fz('ta', 'Talon')}<p>Der elektrische Anzünder der Zündanlage. Einer je Palette, er sitzt am Verteiler.</p></div>
+      <div>${fz('ta', 'Talon')}<p>Der elektrische Anzünder der Zündanlage. Einer je Palette, er sitzt am Verteiler und klemmt auf einem Anzündstück aus ${ANZ_CM} cm Visco, ${ANZ_FREI} cm vor dem Strang. <a href="#/wissen/verbinden">So sitzt er</a></p></div>
     </div>
     <h2>Etiketten</h2>
     <p>Jedes Visco-Stück trägt ein Etikett auf Kreppband, das im Plan genauso heißt.</p>
@@ -155,7 +155,7 @@ const ART = {
       <dt>Kette</dt><dd>Visco und Tapematch im Wechsel: Jedes Visco verzögert alles, was danach kommt</dd>
       <dt>Sammler</dt><dd>Kurzes Tapematch hinter einem Visco, das mehrere Teile gleichzeitig zündet</dd>
       <dt>Querband</dt><dd>Kurzes Tapematch quer über die Zündschnüre eines Fächers</dd>
-      <dt>Anzündstück</dt><dd>5 cm Visco unter dem Anfang eines Strangs, darauf klemmt der Talon</dd>
+      <dt>Anzündstück</dt><dd>${ANZ_CM} cm Visco, darauf klemmt der Talon: ${anzLage()}. Der freie Zentimeter ${anzZeit()}</dd>
       <dt>Rohrbrett</dt><dd>Brett 90 cm vor der Palettenmitte, nur für Rohre und Fächer</dd>
       <dt>Bodenreihe</dt><dd>Die Linie 1,40 m vor der Palettenmitte, an der die Nester stehen</dd>
       <dt>Nest</dt><dd>Ein Brett mit allen Bodenteilen, die an derselben Stelle stehen</dd>
@@ -180,6 +180,15 @@ const ART = {
     <a class="btn line" href="#/material/zuschnitt">Zur Zuschnittliste</a>
     <h2>Zündschnur einer Batterie anschließen</h2>
     <p>Die Schutzkappe erst jetzt abnehmen. Die Zündschnur der Batterie 2 cm in das Tapematch legen und umwickeln, genau wie beim Visco. Nicht knicken und nicht unter Zug setzen.</p>
+    <h2>Talon und Anzündstück</h2>
+    <p>Jede Palette hat einen Talon. Er klemmt nicht auf dem Tapematch, sondern auf einem kurzen Stück Visco, dem Anzündstück. Beides kommt erst ganz zum Schluss dran, wenn alle Stationen fertig sind.</p>
+    ${anzFig()}
+    <ol class="do">
+      <li>Anzündstück schneiden: ${ANZ_CM} cm Visco, eins je Palette. Das ist schon die Schnittlänge, es kommt nichts dazu.</li>
+      <li>Den Anfang des Strangs öffnen und das Anzündstück ${ANZ_IN} cm tief auf den Kern legen. Band schließen und fest umwickeln.</li>
+      <li>Den Talon auf das freie Ende klemmen, und zwar ${ANZ_FREI} cm vor dem Strang.</li>
+    </ol>
+    <p class="note visco">${anzNote()}</p>
     <h2>Sehr kurze Stücke</h2>
     <p>${plural(short, 'Stück brennt', 'Stücke brennen')} nur 1 bis 3 cm. Dort liegen die beiden Tapematch-Enden fast aneinander, und die Flamme kann überspringen. Dann kommt der Effekt bis zu 2,7 s zu früh.</p>
     ${fig('sperre', 'Beide Enden rundum zukleben und ein Stück Alufolie dazwischen falten. Das Visco geht durch ein kleines Loch.')}
@@ -363,7 +372,7 @@ const ART = {
     <h2>Probe zu Hause</h2>
     <ol class="do">
       <li>Frische Batterien in Module und Sender einsetzen.</li>
-      <li>Draußen einen Talon auf ein Anzündstück klemmen, das unter einem Stück Tapematch liegt. Wie im Bauplan: 1 cm vor dem Tapematch.</li>
+      <li>Draußen einen Talon auf ein Anzündstück (${ANZ_CM} cm Visco) klemmen, das ${ANZ_IN} cm unter einem Stück Tapematch liegt. Wie im Bauplan: ${ANZ_FREI} cm vor dem Tapematch.</li>
       <li>Abstand nehmen und den Knopf etwa 1 s gedrückt halten.</li>
       <li>Prüfen: Zündet er sicher? Wie lange dauert es, bis das Tapematch brennt? Die Zeit stoppen und aufschreiben. Der Plan rechnet dafür mit ${de(P.show.vorlauf_anz, 1)} s und insgesamt bei allen Paletten mit ${de(P.show.vorlauf, 1)} s vom Knopfdruck bis zum ersten Schuss.</li>
       <li>Die Belegung prüfen: Welcher Knopf schaltet welchen Ausgang? Danach die Module mit ${andList(P.modules.map(m => esc(m.name)))} beschriften und jede Leitung mit dem Buchstaben ihrer Palette.</li>

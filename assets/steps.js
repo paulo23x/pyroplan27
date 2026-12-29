@@ -1,7 +1,7 @@
 // Bauschritte je Palette, aus den Plandaten erzeugt. Jeder Schritt sagt, was zu tun ist,
 // welche Teile dazugehören, was im 3D-Bild hervortritt und was dort beschriftet wird.
 // Bauform: Palette, 90 cm davor ein Rohrbrett, 1,40 m davor die Bodenreihe mit ihren Nestern.
-import { P, viCm, viBurn, cmT, xTxt, zTxt, namesOf, thumb, fuseName, tiltTxt } from './data.js';
+import { P, viCm, viBurn, cmT, xTxt, zTxt, namesOf, thumb, fuseName, tiltTxt, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig } from './data.js';
 import { de, lenT, esc, sec, done } from './lib.js';
 
 export const mid = f => { const a = f.pts, i = Math.floor((a.length - 1) / 2), p = a[i], q = a[Math.min(i + 1, a.length - 1)]; return [(p[0] + q[0]) / 2, Math.max(p[1], q[1]) + 0.02, (p[2] + q[2]) / 2]; };
@@ -55,6 +55,12 @@ export const viTags = z => z.vi.map(v => ({ at: mid(v), text: v.lab + '  ' + cmT
 const tmTag = f => ({ at: mid(f), text: lenT(f.len), cls: 'tm' });
 const mainRow = (f, its) => `<div class="part" data-fuse="${f.id}"><span class="part-main">${esc(fuseName(f))}${its && its.length ? `<small>zündet sofort: ${esc(namesTilt(its))}</small>` : ''}</span><span class="part-end">${fz('tm', '', lenT(f.len))}</span></div>`;
 
+/** Das Anzündstück unter dem Talon als rote Zeile wie jedes Visco-Stück. Antippen öffnet das Blatt zum Talon. */
+const anzRow = () => `<div class="part vrow" data-talon="sheet"><span class="part-main">${fz('vi', 'Anzündstück', cmT(ANZ_CM))}<small>${anzLage()}. Der freie Zentimeter ${anzZeit()}</small></span></div>`;
+/** Schilder am Talon: sein Name und, rot wie jedes Visco, die Schnittlänge des Anzündstücks. Beide gehören zur Ebene der Zünder.
+    Wird es im Bild eng, bekommen erst die Stücke der Kette ihren Platz (late). */
+export const talonTags = k => { const at = [k.V[0], k.V[1] + 0.03, k.V[2]]; return [{ at, text: 'Anzündstück  ' + cmT(ANZ_CM), cls: 'vi', layer: 'z', late: true }, { at, text: 'Talon ' + k.id, cls: 'z' }]; };
+
 const TXT_TM = '<p>Tapematch wie Klebeband über die Zündschnüre der Teile kleben, die sofort zünden. Von der Rolle abrollen und erst am Ende des Stücks schneiden.</p>';
 const TXT_VI = '<p>In dieser Reihenfolge vom Strang aus. Jedes Visco-Stück liegt direkt vor seinem Ziel und steckt vorn und hinten je 2 cm unter dem Tapematch. Klebestellen fest andrücken.</p>';
 const TXT_COLL = '<p class="muted small">Der Sammler ist das Stück Tapematch nach dem Visco. Er läuft über die Zündschnüre aller Teile, die gleichzeitig kommen. Ist ein Visco-Stück länger als der Weg bis zu seinem Ziel, zeigt das Bild es als Zickzack.</p>';
@@ -74,13 +80,15 @@ const LEAD = k => ({
   tags: [{ at: [P.MOD[k.mod].pos[0], 0.08, P.MOD[k.mod].pos[2]], text: 'Modul ' + k.modn, cls: 'z' }, { at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Verteiler', cls: 'z' }],
 });
 const TALON = k => ({
-  id: 'talon', title: 'Ganz zum Schluss: Talon setzen', sum: `Ausgang ${k.out} an Modul ${esc(k.modn)}`, last: true,
+  id: 'talon', title: 'Ganz zum Schluss: Talon setzen', sum: `Anzündstück ${cmT(ANZ_CM)}, Ausgang ${k.out} an Modul ${esc(k.modn)}`, last: true,
   body: `<p>Erst wenn <b>alle Stationen fertig</b> sind, beide Anlagen aus sind und die Sender beim Publikum liegen.</p>
-    <p>Anzündstück (5 cm Visco) 2 cm unter den Anfang des Strangs kleben. Talon auf das freie Ende klemmen, und zwar <b>1 cm vor dem Strang</b>. Leitung in <b>Ausgang ${k.out}</b> von <b>Modul ${esc(k.modn)}</b> stecken. Das ist bei ${esc(k.who || 'Sender ' + k.sender)} der Knopf <b>${esc(k.wie)}</b>.</p>
-    <p class="muted small">Der eine Zentimeter Visco zwischen Talon und Strang brennt ${sec(P.show.vorlauf_anz)}. Er ist im Vorlauf von ${sec(P.show.vorlauf)} eingerechnet, deshalb bei allen acht Paletten gleich setzen.</p>
+    <div class="parts">${anzRow()}</div>
+    <p>Anzündstück (${ANZ_CM} cm Visco, das ist schon die Schnittlänge) ${ANZ_IN} cm unter den Anfang des Strangs kleben. Talon auf das freie Ende klemmen, und zwar <b>${ANZ_FREI} cm vor dem Strang</b>. Leitung in <b>Ausgang ${k.out}</b> von <b>Modul ${esc(k.modn)}</b> stecken. Das ist bei ${esc(k.who || 'Sender ' + k.sender)} der Knopf <b>${esc(k.wie)}</b>.</p>
+    ${anzFig()}
+    <p class="note visco">${anzNote()}</p>
     <p>Danach geht niemand mehr ins Feld.</p>`,
   sel: ['t', 'f:' + k.id + '-lead', ...selF(k.tmF.filter(f => f.role === 'main' && !f.par))], dir: 'iso', frame: ['t'], zoom: 0.5,
-  tags: [{ at: [k.V[0], k.V[1] + 0.03, k.V[2]], text: 'Talon ' + k.id, cls: 'z' }],
+  tags: talonTags(k),
 });
 
 function unitSteps(k) {
