@@ -81,12 +81,12 @@ if (store.get('planrev.bf') !== PLAN_REV_BF) {
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.bf', PLAN_REV_BF);
 }
-/* Version 3.9: Fünf Mosaik am rechten Rand von Palette D, mit eigenem Visco-Stück. Nur die Haken dieser Schritte einmal leeren. */
-const PLAN_REV_D = 'd-1';
-if (store.get('planrev.d') !== PLAN_REV_D) {
-  const d = store.get('done', {}), weg = ['D:f.boxes', 'D:f.fz-P', 'D:f.cover'].filter(id => id in d);
+/* Version 3.9: Fünf Mosaik zwischen den Reihen von Palette C, mit eigenem Visco-Stück. Nur die Haken dieser Schritte einmal leeren. */
+const PLAN_REV_C = 'c-1';
+if (store.get('planrev.c') !== PLAN_REV_C) {
+  const d = store.get('done', {}), weg = ['C:f.boxes', 'C:f.fz-P', 'C:f.cover'].filter(id => id in d);
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
-  store.set('planrev.d', PLAN_REV_D);
+  store.set('planrev.c', PLAN_REV_C);
 }
 /* Version 3.0: Das Rohrbrett von B steht wieder wie bis 2.8, so ist es gebaut (für den Abstand zum Garten rückt das Team das Brett nach innen).
    Die Umstellung aus 2.9 ist zurückgenommen, dabei wird kein Haken geleert. Geräte, die 2.9 nie geöffnet haben, behalten alle Haken. */

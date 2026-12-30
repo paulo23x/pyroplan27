@@ -1,11 +1,11 @@
 // Pyroplan 27: hält die App ohne Netz verfügbar und bringt neue Versionen aufs Gerät.
 // Diese Datei wird von tools/build_sw.py erzeugt. Nicht von Hand ändern.
-const VERSION = '60ec21c605', APP = '3.9';
+const VERSION = '586d979760', APP = '3.9';
 const CACHE = 'pp27-' + VERSION, MEDIA = 'pp27-media-22d45bf4';
 // Jede Datei mit ihrer Prüfsumme (Anfang von SHA-256). Erst der Kern, dann die großen Dateien.
 const CORE = {
  "assets/app.css": "31001ee5b97d004a",
- "assets/app.js": "0abd52f235fc3e11",
+ "assets/app.js": "b80d0aba1188af55",
  "assets/crypto.js": "4d1640cde7b98dfb",
  "assets/data.js": "f06d1bf68899849b",
  "assets/fonts/barlow-condensed-latin-500-normal.woff2": "460f141ec8f6c9a1",
@@ -17,17 +17,17 @@ const CORE = {
  "assets/icons.js": "f837bb3c88f38cb0",
  "assets/lib.js": "71b2c9eb7e7ef731",
  "assets/scene.js": "c2a36fb525971751",
- "assets/steps.js": "3f1fe104750ed89b",
+ "assets/steps.js": "5a9f516432043719",
  "assets/update.js": "4229bbe03678f8d5",
  "assets/views/kasse.js": "8c2c62ecc0551408",
  "assets/views/material.js": "e0ab7be6b086b972",
  "assets/views/plan.js": "fe56b85b005b14a5",
  "assets/views/show.js": "fe592f75de6ccfc8",
- "assets/views/station.js": "956fc5ef6b9cba59",
+ "assets/views/station.js": "7b5e3521463cbae5",
  "assets/views/wissen.js": "73f34f63b0ce08af",
  "data/kasse.bin": "4d858650f335cc94",
  "data/locks.json": "06d78ff077cd4625",
- "data/plan.json": "3d0c252d2f553d72",
+ "data/plan.json": "ec2cf725a6dd9134",
  "icons/apple-touch-icon.png": "69b782074bb1d16b",
  "icons/icon-192.png": "18d69f21e396ad92",
  "icons/icon-512.png": "757d36975de05d18",

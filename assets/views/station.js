@@ -9,7 +9,7 @@ import { openSheet } from '../app.js';
 const LAYERS = [['tm', 'Tapematch'], ['vi', 'Visco'], ['z', 'Zünder'], ['teile', 'Batterien'], ['bau', 'Paletten']];
 /** Welche Ebene ein Schild braucht, damit es stehen bleibt. */
 const TAG_LAYER = { vi: 'vi', tm: 'tm', n: 'teile', z: 'z' };
-const ROW_NAME = { vorn: 'vordere Reihe', Mitte: 'mittlere Reihe', hinten: 'hintere Reihe', Rand: 'am rechten Rand', Kette: 'an der Kette', 'am Querstrang': 'direkt am Querstrang' };
+const ROW_NAME = { vorn: 'vordere Reihe', Mitte: 'mittlere Reihe', hinten: 'hintere Reihe', dazwischen: 'zwischen den Reihen', Kette: 'an der Kette', 'am Querstrang': 'direkt am Querstrang' };
 let lastSeg = 'steps';
 
 const fzChip = (cls, label, val) => `<span class="fz ${cls}">${label ? esc(label) + ' ' : ''}<span>${val}</span></span>`;
