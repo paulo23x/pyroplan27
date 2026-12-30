@@ -326,7 +326,7 @@ const ART = {
     <h2>Funken fernhalten</h2>
     <ul class="dot">
       <li>Alle Bodenteile stehen auf Brett oder Blech, nie direkt auf dem Rasen.</li>
-      <li>Alles, was später drankommt, bis auf die Öffnung mit Alufolie abdecken, auch die Schnüre daneben. Sonst zünden die Funken der großen Fontänen zu früh.</li>
+      <li>Alles, was später drankommt, bis auf die Öffnung mit Alufolie abdecken, auch die Schnüre daneben. Sonst zünden die Funken der Fontänen zu früh.</li>
       ${big.length ? `<li>Die großen Fontänen (XXL-Vulkan, bei ${andList(big)}) stehen mindestens 1,2 m von jedem Nest weg, das nach ihnen brennt.</li>` : ''}
     </ul>
     <a class="btn line" href="#/plan/${most.id}">${most.title} im Bild</a>`;
@@ -341,7 +341,7 @@ const ART = {
       <li>Rohröffnungen, Fächer und Fontänen bleiben frei.</li>
       <li>In der Bodenreihe alles, was später drankommt, bis auf die Öffnung abdecken.</li>
     </ol>
-    <div class="note warn"><b>Besonders gründlich in den Bodenreihen:</b> Dort brennen Fontänen und Bengalfeuer lange direkt neben Nestern, die erst später drankommen. Die großen Fontänen (XXL-Vulkan) stehen mindestens 1,2 m von jedem Nest weg, das nach ihnen brennt.</div>
+    <div class="note warn"><b>Besonders gründlich in den Bodenreihen:</b> Dort brennen Fontänen und Bengalfeuer lange direkt neben Nestern, die erst später drankommen.${P.items.some(i => /XXL/.test(i.short)) ? ' Die großen Fontänen (XXL-Vulkan) stehen mindestens 1,2 m von jedem Nest weg, das nach ihnen brennt.' : ''}</div>
     <h2>Nässe</h2>
     <ul class="dot">
       <li>Visco verträgt Feuchtigkeit. Tapematch, Klebestellen und Kartons nicht.</li>

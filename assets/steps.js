@@ -128,7 +128,7 @@ function unitSteps(k) {
   if (zr && zr.its.length) {
     const rackIts = zr.its, r0 = (k.racks || [])[0], rEnd = r0 ? (k.s > 0 ? r0.x1 : r0.x0) : k.x;
     const cx = r0 && r0.cx ? Math.round(Math.abs(r0.cx) * 100) : 0;
-    const cxTxt = cx ? `. Das Brett liegt nicht mittig: seine Mitte ist <b>${cx} cm nach ${r0.cx < 0 ? 'links' : 'rechts'}</b> gegen die Palettenmitte versetzt, damit die großen Fontänen (XXL-Vulkan) 1,2 m Abstand haben.` : ', mittig vor der Palette.';
+    const cxTxt = cx ? `. Das Brett liegt nicht mittig: seine Mitte ist <b>${cx} cm nach ${r0.cx < 0 ? 'links' : 'rechts'}</b> gegen die Palettenmitte versetzt${P.items.some(i => /XXL/.test(i.short)) ? ', damit die großen Fontänen (XXL-Vulkan) 1,2 m Abstand haben' : ', mit Abstand zu den Fontänen außen'}.` : ', mittig vor der Palette.';
     steps.push({
       id: 'rack', title: 'Rohrbrett bestücken', sum: namesOf(rackIts, 3) + (cx ? `, ${cx} cm nach ${r0.cx < 0 ? 'links' : 'rechts'} versetzt` : ''),
       body: `<p>Rohrbrett ${lenN(k.rackLen)}, 14\u00a0cm tief. Die Mitte liegt <b>90 cm vor der Palettenmitte</b> (zum Publikum hin)${cxTxt}</p>

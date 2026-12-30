@@ -29,7 +29,7 @@ Die Tonspuren mit Musik lassen sich auch ohne den Schlüsselspeicher von `tools/
 
 ## Nach einer Änderung
 
-1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp), `python3 tools/plan_3_3.py` (Finale auf D und E, Wzór auf G früher), `python3 tools/plan_3_4.py` (neue Ansagen, Zählen ab fünf, Film der Show) `python3 tools/plan_3_5.py` (Wörter der Knöpfe, Namen der Module) und `python3 tools/plan_3_7.py` (Ersatz nach dem Einkauf: Screaming Gold 100 auf C, Dumbum 50 mm auf F), solange der Quelldatensatz das nicht enthält
+1. Bei geändertem Plan: `python3 tools/build_data.py`, danach `python3 tools/plan_3_2.py` (Godny und Sharp), `python3 tools/plan_3_3.py` (Finale auf D und E, Wzór auf G früher), `python3 tools/plan_3_4.py` (neue Ansagen, Zählen ab fünf, Film der Show) `python3 tools/plan_3_5.py` (Wörter der Knöpfe, Namen der Module), `python3 tools/plan_3_7.py` (Ersatz nach dem Einkauf: Screaming Gold 100 auf C, Dumbum 50 mm auf F) und `python3 tools/plan_3_8.py` (Silber-Fontänen statt XXL-Vulkane auf B und F), solange der Quelldatensatz das nicht enthält
 2. Bei geänderten Drückzeiten: `python3 tools/regie/build_regie.py` baut die drei Tonspuren neu, danach `python3 tools/plan_3_4.py` und `python3 tools/regie/check_regie.py`. Neue Sätze oder Namen brauchen erst neue Sprachclips (siehe `tools/regie/README.md`). Ändern sich dabei die Wörter der Knöpfe, danach auch `python3 tools/plan_3_5.py`, damit die App dieselben Wörter zeigt. Danach die Fassung mit Musik neu mischen, verschließen und einbauen (ebenda)
 3. Bei geänderten geschützten Inhalten: `tools/seal.py` (siehe Kopf der Datei)
 4. Immer: `python3 tools/build_sw.py`, dann committen und auf `main` pushen. GitHub Pages veröffentlicht von dort.
