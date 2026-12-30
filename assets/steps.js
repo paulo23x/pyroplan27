@@ -1,7 +1,7 @@
 // Bauschritte je Palette, aus den Plandaten erzeugt. Jeder Schritt sagt, was zu tun ist,
 // welche Teile dazugehören, was im 3D-Bild hervortritt und was dort beschriftet wird.
 // Bauform: Palette, 90 cm davor ein Rohrbrett, 1,40 m davor die Bodenreihe mit ihren Nestern.
-import { P, viCm, viBurn, cmT, xTxt, zTxt, namesOf, thumb, fuseName, tiltTxt, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig } from './data.js';
+import { P, viCm, viBurn, cmT, xTxt, zTxt, namesOf, thumb, fuseName, tiltTxt, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig, einheitNote } from './data.js';
 import { de, lenT, esc, sec, done } from './lib.js';
 
 export const mid = f => { const a = f.pts, i = Math.floor((a.length - 1) / 2), p = a[i], q = a[Math.min(i + 1, a.length - 1)]; return [(p[0] + q[0]) / 2, Math.max(p[1], q[1]) + 0.02, (p[2] + q[2]) / 2]; };
@@ -19,7 +19,7 @@ const lenN = m => lenT(m).replace(' ', '\u00a0');
 const partRow = (it, n, extra, right) => `<button class="part" type="button" data-item="${it.id}">${n ? `<span class="pn">${n}</span>` : ''}<img class="thumb" src="${thumb(it)}" alt="" loading="lazy"><span class="part-main">${esc(it.short)}${extra ? `<small>${extra}</small>` : ''}</span>${right ? `<span class="part-end">${right}</span>` : ''}</button>`;
 const fz = (cls, label, val) => `<span class="fz ${cls}">${label ? esc(label) + ' ' : ''}<span>${val}</span></span>`;
 const faceTxt = it => ({ F: 'Zündschnur nach vorn', B: 'Zündschnur nach hinten', L: 'Zündschnur zur Kette', S: 'Zündschnur zur Außenseite' }[it.face] || '');
-const rowTxt = it => ({ vorn: 'vordere Reihe', Mitte: 'mittlere Reihe', hinten: 'hintere Reihe' }[it.row] || '');
+const rowTxt = it => ({ vorn: 'vordere Reihe', Mitte: 'mittlere Reihe', hinten: 'hintere Reihe', dazwischen: 'zwischen den Reihen' }[it.row] || '');
 /** „auf Keil, 25° nach rechts“ für gekippte Batterien, „geneigt, 25° nach links“ für kleine Fontänen im Strauß. */
 export const tiltNote = it => (it.tilt ? (it.kind === 'box' ? 'auf Keil, ' : 'geneigt, ') + tiltTxt(it) : '');
 /** Lage eines Nests quer zur Palette, vom Publikum aus gesehen. */
@@ -109,13 +109,14 @@ function unitSteps(k) {
   const boxes = zp.its, tilted = boxes.filter(i => i.tilt);
   const edge = k.x + k.s * 0.6, fromEdge = it => Math.round(Math.abs(it.pos[0] - edge) * 100) + ' cm';      // Rand an der Seite des Verteilers
   const rowF = boxes.filter(i => i.row === 'vorn'), rowM = boxes.filter(i => i.row === 'Mitte');
+  const zw = boxes.filter(i => i.row === 'dazwischen');
   const midGap = rowF.length && rowM.length ? Math.round((Math.min(...rowF.map(i => i.pos[2] - i.d / 2)) - Math.max(...rowM.map(i => i.pos[2] + i.d / 2))) * 100) : 0;
   const rowsTxt = k.nrows >= 3 ? `Vordere Reihe vom <b>${side} Rand</b> aus (dort ist der Verteiler), die mittlere Reihe von der anderen Seite zurück, die hintere Reihe wieder vom ${side} Rand aus.`
     : k.nrows === 2 ? `Vordere Reihe vom <b>${side} Rand</b> aus (dort ist der Verteiler), dann die hintere Reihe von der anderen Seite zurück.`
     : `Eine Reihe an der Vorderkante, vom <b>${side} Rand</b> aus (dort ist der Verteiler).`;
   steps.push({
     id: 'boxes', title: 'Batterien stellen', sum: namesOf(boxes, 3),
-    body: `<p>${rowsTxt} Die Nummern sind die Reihenfolge der Zündkette. Die vordere Reihe steht ${m} cm hinter der Vorderkante${k.nrows > 1 ? ', die hintere ' + m + ' cm vor der Hinterkante' : ''}${midGap > 0 ? ', die mittlere ' + midGap + ' cm hinter dem tiefsten Karton der vorderen Reihe' : ''}.</p>
+    body: `<p>${rowsTxt} Die Nummern sind die Reihenfolge der Zündkette. Die vordere Reihe steht ${m} cm hinter der Vorderkante${k.nrows > 1 ? ', die hintere ' + m + ' cm vor der Hinterkante' : ''}${midGap > 0 ? ', die mittlere ' + midGap + ' cm hinter dem tiefsten Karton der vorderen Reihe' : ''}.${zw.length ? ` Dazu ${esc(namesOf(zw))} in die Lücke zwischen den beiden Reihen, von links nach rechts. Diese am besten vor der hinteren Reihe stellen und anschließen, später kommt man schlecht an ihre Schnüre.` : ''}</p>
       <p class="muted small">Die Zahl rechts ist der Abstand vom ${side} Rand der Palette bis zur Mitte des Kartons.</p>
       <div class="parts">${boxes.map((it, i) => partRow(it, i + 1, [rowTxt(it), faceTxt(it), tiltNote(it)].filter(Boolean).join(', '), `<span class="len">${fromEdge(it)}</span>`)).join('')}</div>
       <p>Die orange Kante im Bild zeigt, wo die Zündschnur herauskommt. Kartons mit Klebeband oder einem Gurt gegen Umkippen sichern.</p>
@@ -144,11 +145,13 @@ function unitSteps(k) {
   const mainP = P.FUSE[k.id + '-P-m'];
   const pathTxt = k.nrows >= 3 ? 'an der Vorderkante entlang, außen herum hinter die vordere Reihe und zurück, dann außen herum an die Hinterkante'
     : k.nrows === 2 ? 'an der Vorderkante entlang, außen herum nach hinten und an der Hinterkante zurück' : 'an der Vorderkante entlang';
+  const zwV = zp.vi.find(v => zw.some(i => v.items.includes(i.id)));
   const directP = (zp.chain.find(c => c.k === 0) || { items: [] }).items.map(id => P.ITEM[id]);
   steps.push({
     id: 'fz-P', title: zp.vi.length ? 'Tapematch und Visco auf der Palette' : 'Tapematch auf der Palette',
     sum: (mainP ? 'Strang ' + lenT(mainP.len) : '') + (zp.vi.length ? ', Visco ' + zp.vi.map(v => cmT(viCm(v))).join(', ') : ''),
-    body: `<p>Der Verteiler ist die vordere <b>${sideN} Ecke</b> der Palette. Von dort läuft die Zündschnur ${pathTxt}.</p>
+    body: `<p>Der Verteiler ist die vordere <b>${sideN} Ecke</b> der Palette. Von dort läuft die Zündschnur ${pathTxt}.${zwV ? ` Das Stück <b>${esc(zwV.lab)}</b> zweigt hinter der vorderen Reihe ab, sein Sammler läuft zwischen den beiden Reihen entlang.` : ''}</p>
+      <p class="note">${einheitNote()}</p>
       <div class="parts">${mainP ? mainRow(mainP, directP) : ''}${chainRows(zp)}</div>
       ${TXT_TM}${zp.vi.length ? TXT_VI + TXT_COLL : ''}`,
     sel: ['p', ...selF(zp.fuses), ...selI(zp.its)], dir: 'top', frame: ['p'],

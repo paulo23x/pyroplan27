@@ -15,15 +15,15 @@ let ui = null;      // Zeichenfläche, solange die Ansicht offen ist
 const app = () => document.getElementById('app');
 const opt = {
   get who() { return store.get('who', 0); },             // 0 = beide Sender, sonst 1 oder 2
-  get track() { return store.get('track', 'ansagen'); },   // ansagen | musik
+  get track() { return musikAlt ? 'ansagen' : store.get('track', 'ansagen'); },   // ansagen | musik
   get sound() { return store.get('sound', true); },
 };
 const HINT_OPEN = 'Mit Musik läuft die Showmusik leise mit. So hört ihr sofort, ob Ohr und Anlage gleich laufen.';
-/* Die Spuren mit Musik in media/ sind vor Version 3.4 gemischt: alte Stimme, zählt ab drei. Sobald tools/seal.py neu gemischte
-   Spuren verschließt, heißen die Dateien anders, und der Hinweis verschwindet von selbst. */
-const MUSIK_VOR_3_4 = ['media/musik-62745fd134.bin', 'media/musik1-49903d942a.bin', 'media/musik2-639c425aec.bin'];
-const HINT_ALT = ' Die Fassung mit Musik hat noch die alte Stimme und zählt erst ab drei. Der Piepton kommt zur selben Zeit.';
-let musikAlt = false;
+/* Die Spuren mit Musik in media/ sind vor Version 3.4 gemischt. Seit 3.9 wird 0,9 s früher gedrückt, ihr Piepton käme also zu spät.
+   Deshalb laufen bis zum Einbau neuer Spuren nur die Ansagen. Neu eingebaute Dateien heißen anders, dann ist die Wahl von selbst wieder da. */
+const MUSIK_ALT = ['media/musik-62745fd134.bin', 'media/musik1-49903d942a.bin', 'media/musik2-639c425aec.bin'];
+const HINT_ALT = 'Die Fassung mit Musik ist gerade aus: Ihr Piepton käme 0,9 s zu spät, weil die Drückzeiten seit Version 3.9 früher liegen. Sie kommt zurück, sobald sie neu eingebaut ist.';
+let musikAlt = true;       // bis feststeht, welche Dateien eingebaut sind
 const now = () => (Date.now() - E.t0) / 1000;
 const pad2 = n => String(n).padStart(2, '0');
 const hms = s => { s = Math.ceil(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + pad2(m) : m) + ':' + pad2(s % 60); };
@@ -114,7 +114,7 @@ function arm(at) {
 export async function mount({ view, setTop }) {
   const R = P.regie, END = R.len, C = 2 * Math.PI * 46;
   const COUNT = R.count || 3;      // ab so vielen Sekunden vor dem Piepton zählt die Stimme herunter
-  vault.fileOf('musik').then(f => { musikAlt = MUSIK_VOR_3_4.includes(f); }).catch(() => {});
+  vault.fileOf('musik').then(f => { musikAlt = MUSIK_ALT.includes(f); if (!musikAlt && ui) ui.enter(); }).catch(() => {});
   const cues = R.cues.map(c => ({ t: c.t, keys: c.keys.split('') }));
   const senderOf = k => P.KEY[k].sender;
   const senders = [...new Set(P.keys.map(k => k.sender))].sort();
@@ -286,8 +286,8 @@ export async function mount({ view, setTop }) {
         <div class="choice" id="o-who">${[[0, 'Beide Sender'], [1, esc(whoOf(1)) + ' · 1'], [2, esc(whoOf(2)) + ' · 2']].map(([v, l]) => `<button type="button" data-v="${v}" aria-pressed="${who === v}">${l}</button>`).join('')}</div>
         <p class="small muted" style="margin:6px 0 0">Mit deinem Namen zeigt das Handy nur deine Knöpfe, und im Ohr läuft deine eigene Tonspur. Mit „Beide Sender“ kommen die Knöpfe von euch beiden, die Ansage nennt dann, wer drückt.</p>
         <p class="small muted" style="margin-top:16px">Tonspur im Ohr</p>
-        <div class="choice" id="o-track"><button type="button" data-v="ansagen" aria-pressed="${track === 'ansagen'}">Nur Ansagen</button><button type="button" data-v="musik" aria-pressed="${track === 'musik'}">Mit Musik</button></div>
-        <p class="small muted" style="margin:6px 0 10px" id="o-hint">${(teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.') + (musikAlt ? HINT_ALT : '')}</p>
+        <div class="choice" id="o-track"><button type="button" data-v="ansagen" aria-pressed="${track === 'ansagen'}">Nur Ansagen</button>${musikAlt ? '' : `<button type="button" data-v="musik" aria-pressed="${track === 'musik'}">Mit Musik</button>`}</div>
+        <p class="small muted" style="margin:6px 0 10px" id="o-hint">${musikAlt ? HINT_ALT : teamOpen ? HINT_OPEN : 'Die Fassung mit Musik öffnet das Team-Passwort. Die Ansagen laufen immer.'}</p>
         <form class="pw" id="o-pw" autocomplete="off" hidden><input type="password" placeholder="Team-Passwort" aria-label="Team-Passwort" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"><button class="btn sm" type="submit">Öffnen</button></form>
         <p class="err" id="o-err" role="alert" hidden></p>
         <button class="opt" type="button" role="switch" aria-checked="${opt.sound}" id="o-sound"><span class="opt-main">Ton abspielen<small>Ansagen, Countdown und Piepton über Ohrhörer</small></span><span class="switch"></span></button>
@@ -319,7 +319,7 @@ export async function mount({ view, setTop }) {
           btn.disabled = true; err.hidden = true;
           try { await vault.unlock(field.value); } catch (x) { /* ohne Netz: Meldung unten */ }
           btn.disabled = false;
-          if (vault.has('team')) { pw.hidden = true; $('#o-hint', sheet).textContent = HINT_OPEN + (musikAlt ? HINT_ALT : ''); setTrack('musik'); toast('Tonspur mit Musik ist frei.'); }
+          if (vault.has('team')) { pw.hidden = true; $('#o-hint', sheet).textContent = HINT_OPEN; setTrack('musik'); toast('Tonspur mit Musik ist frei.'); }
           else { err.hidden = false; err.textContent = navigator.onLine ? 'Das Passwort passt nicht.' : 'Für das erste Öffnen braucht die App einmal Netz.'; field.select(); }
         });
         sheet.addEventListener('click', e => {

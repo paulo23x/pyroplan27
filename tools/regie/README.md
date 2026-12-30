@@ -114,6 +114,6 @@ Dieser Weg braucht den privaten Schlüsselspeicher von `tools/seal.py` nicht. De
 aber auch nicht: Wer später `tools/seal.py` laufen lässt, gibt dort die drei neu gemischten Spuren als `--musik`, `--musik1`
 und `--musik2` an. Sonst verschließt es die alte Spur noch einmal und lässt die Spuren je Sender weg.
 
-Solange `media/` noch die Spuren von vor Version 3.4 enthält (zählen ab drei, Knöpfe als Anton, Berta, Cäsar, Dora), sagt die
-App das in den Optionen der Show. Der Hinweis hängt an den drei Dateinamen in `assets/views/show.js` und verschwindet von
+Solange `media/` noch die Spuren von vor Version 3.4 enthält, bietet die App „Mit Musik“ nicht an: Seit Version 3.9 wird 0,9 s früher
+gedrückt, ihr Piepton käme zu spät. Die Sperre hängt an den drei Dateinamen in `assets/views/show.js` (`MUSIK_ALT`) und verschwindet von
 selbst, sobald neue Spuren eingebaut sind.

@@ -3,12 +3,12 @@
  "beep": 1.0,
  "zaehlen_ab": 5,
  "cues": {
-  "BF": 21.8,
-  "C": 103.3,
-  "G": 171.12,
-  "D": 312.02,
-  "AE": 383.14,
-  "H": 402.44
+  "BF": 20.9,
+  "C": 102.4,
+  "G": 170.22,
+  "D": 311.12,
+  "AE": 382.24,
+  "H": 401.54
  },
  "spuren": {
   "": [
@@ -34,337 +34,337 @@
     "art": "intro"
    },
    {
-    "t": 11.8,
-    "end": 14.362,
+    "t": 10.9,
+    "end": 13.462,
     "text": "Gleich beide, Knopf B wie Bravo.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 16.652,
-    "end": 17.194,
+    "t": 15.752,
+    "end": 16.294,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 17.658,
-    "end": 18.255,
+    "t": 16.758,
+    "end": 17.355,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 18.7,
-    "end": 19.152,
+    "t": 17.8,
+    "end": 18.252,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 19.652,
-    "end": 20.164,
+    "t": 18.752,
+    "end": 19.264,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 20.776,
-    "end": 21.228,
+    "t": 19.876,
+    "end": 20.328,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 21.8,
-    "end": 22.8,
+    "t": 20.9,
+    "end": 21.9,
     "text": "PIEP BF",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 73.3,
-    "end": 77.202,
+    "t": 72.4,
+    "end": 76.302,
     "text": "In dreißig Sekunden: Paul, Knopf C wie Charlie.",
     "v": 1,
     "art": "30"
    },
    {
-    "t": 93.3,
-    "end": 95.762,
+    "t": 92.4,
+    "end": 94.862,
     "text": "Gleich Paul, Knopf C wie Charlie.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 98.152,
-    "end": 98.694,
+    "t": 97.252,
+    "end": 97.794,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 99.158,
-    "end": 99.755,
+    "t": 98.258,
+    "end": 98.855,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 100.2,
-    "end": 100.652,
+    "t": 99.3,
+    "end": 99.752,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 101.152,
-    "end": 101.664,
+    "t": 100.252,
+    "end": 100.764,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 102.276,
-    "end": 102.728,
+    "t": 101.376,
+    "end": 101.828,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 103.3,
-    "end": 104.3,
+    "t": 102.4,
+    "end": 103.4,
     "text": "PIEP C",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 141.12,
-    "end": 144.312,
+    "t": 140.22,
+    "end": 143.412,
     "text": "In dreißig Sekunden: Michi, Knopf C wie Charlie.",
     "v": 2,
     "art": "30"
    },
    {
-    "t": 161.12,
-    "end": 163.362,
+    "t": 160.22,
+    "end": 162.462,
     "text": "Gleich Michi, Knopf C wie Charlie.",
     "v": 2,
     "art": "gleich"
    },
    {
-    "t": 165.99,
-    "end": 166.522,
+    "t": 165.09,
+    "end": 165.622,
     "text": "#5",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 166.966,
-    "end": 167.438,
+    "t": 166.066,
+    "end": 166.538,
     "text": "#4",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 168.022,
-    "end": 168.434,
+    "t": 167.122,
+    "end": 167.534,
     "text": "#3",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 168.966,
-    "end": 169.398,
+    "t": 168.066,
+    "end": 168.498,
     "text": "#2",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 170.092,
-    "end": 170.534,
+    "t": 169.192,
+    "end": 169.634,
     "text": "#1",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 171.12,
-    "end": 172.12,
+    "t": 170.22,
+    "end": 171.22,
     "text": "PIEP G",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 252.02,
-    "end": 255.392,
+    "t": 251.12,
+    "end": 254.492,
     "text": "Noch eine Minute bis Paul, Knopf D wie Dora.",
     "v": 1,
     "art": "min"
    },
    {
-    "t": 282.02,
-    "end": 285.502,
+    "t": 281.12,
+    "end": 284.602,
     "text": "In dreißig Sekunden: Paul, Knopf D wie Dora.",
     "v": 1,
     "art": "30"
    },
    {
-    "t": 302.02,
-    "end": 304.242,
+    "t": 301.12,
+    "end": 303.342,
     "text": "Gleich Paul, Knopf D wie Dora.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 306.872,
-    "end": 307.414,
+    "t": 305.972,
+    "end": 306.514,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 307.878,
-    "end": 308.475,
+    "t": 306.978,
+    "end": 307.575,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 308.92,
-    "end": 309.372,
+    "t": 308.02,
+    "end": 308.472,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 309.872,
-    "end": 310.384,
+    "t": 308.972,
+    "end": 309.484,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 310.996,
-    "end": 311.448,
+    "t": 310.096,
+    "end": 310.548,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 312.02,
-    "end": 313.02,
+    "t": 311.12,
+    "end": 312.12,
     "text": "PIEP D",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 353.14,
-    "end": 356.752,
+    "t": 352.24,
+    "end": 355.852,
     "text": "In dreißig Sekunden: beide, Knopf A wie Alpha.",
     "v": 1,
     "art": "30"
    },
    {
-    "t": 357.152,
-    "end": 361.144,
+    "t": 356.252,
+    "end": 360.244,
     "text": "Zwanzig Sekunden danach Michi, Knopf D wie Dora, der Schlussschlag.",
     "v": 2,
     "art": "30"
    },
    {
-    "t": 373.14,
-    "end": 375.352,
+    "t": 372.24,
+    "end": 374.452,
     "text": "Gleich beide, Knopf A wie Alpha.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 377.992,
-    "end": 378.534,
+    "t": 377.092,
+    "end": 377.634,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 378.998,
-    "end": 379.595,
+    "t": 378.098,
+    "end": 378.695,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 380.04,
-    "end": 380.492,
+    "t": 379.14,
+    "end": 379.592,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 380.992,
-    "end": 381.504,
+    "t": 380.092,
+    "end": 380.604,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 382.116,
-    "end": 382.568,
+    "t": 381.216,
+    "end": 381.668,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 383.14,
-    "end": 384.14,
+    "t": 382.24,
+    "end": 383.24,
     "text": "PIEP AE",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 392.44,
-    "end": 395.302,
+    "t": 391.54,
+    "end": 394.402,
     "text": "Gleich Michi, Knopf D wie Dora, der Schlussschlag.",
     "v": 2,
     "art": "gleich"
    },
    {
-    "t": 397.31,
-    "end": 397.842,
+    "t": 396.41,
+    "end": 396.942,
     "text": "#5",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 398.286,
-    "end": 398.758,
+    "t": 397.386,
+    "end": 397.858,
     "text": "#4",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 399.342,
-    "end": 399.754,
+    "t": 398.442,
+    "end": 398.854,
     "text": "#3",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 400.286,
-    "end": 400.718,
+    "t": 399.386,
+    "end": 399.818,
     "text": "#2",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 401.412,
-    "end": 401.854,
+    "t": 400.512,
+    "end": 400.954,
     "text": "#1",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 402.44,
-    "end": 403.44,
+    "t": 401.54,
+    "end": 402.54,
     "text": "PIEP H",
     "v": 0,
     "art": "piep"
@@ -400,232 +400,232 @@
     "art": "intro"
    },
    {
-    "t": 11.8,
-    "end": 14.952,
+    "t": 10.9,
+    "end": 14.052,
     "text": "Gleich Knopf B wie Bravo, zusammen mit Michi.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 16.652,
-    "end": 17.194,
+    "t": 15.752,
+    "end": 16.294,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 17.658,
-    "end": 18.255,
+    "t": 16.758,
+    "end": 17.355,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 18.7,
-    "end": 19.152,
+    "t": 17.8,
+    "end": 18.252,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 19.652,
-    "end": 20.164,
+    "t": 18.752,
+    "end": 19.264,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 20.776,
-    "end": 21.228,
+    "t": 19.876,
+    "end": 20.328,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 21.8,
-    "end": 22.8,
+    "t": 20.9,
+    "end": 21.9,
     "text": "PIEP BF",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 73.3,
-    "end": 77.302,
+    "t": 72.4,
+    "end": 76.402,
     "text": "In dreißig Sekunden: Knopf C wie Charlie.",
     "v": 1,
     "art": "30"
    },
    {
-    "t": 93.3,
-    "end": 95.042,
+    "t": 92.4,
+    "end": 94.142,
     "text": "Gleich Knopf C wie Charlie.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 98.152,
-    "end": 98.694,
+    "t": 97.252,
+    "end": 97.794,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 99.158,
-    "end": 99.755,
+    "t": 98.258,
+    "end": 98.855,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 100.2,
-    "end": 100.652,
+    "t": 99.3,
+    "end": 99.752,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 101.152,
-    "end": 101.664,
+    "t": 100.252,
+    "end": 100.764,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 102.276,
-    "end": 102.728,
+    "t": 101.376,
+    "end": 101.828,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 103.3,
-    "end": 104.3,
+    "t": 102.4,
+    "end": 103.4,
     "text": "PIEP C",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 252.02,
-    "end": 254.462,
+    "t": 251.12,
+    "end": 253.562,
     "text": "Noch eine Minute bis Knopf D wie Dora.",
     "v": 1,
     "art": "min"
    },
    {
-    "t": 282.02,
-    "end": 284.912,
+    "t": 281.12,
+    "end": 284.012,
     "text": "In dreißig Sekunden: Knopf D wie Dora.",
     "v": 1,
     "art": "30"
    },
    {
-    "t": 302.02,
-    "end": 303.762,
+    "t": 301.12,
+    "end": 302.862,
     "text": "Gleich Knopf D wie Dora.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 306.872,
-    "end": 307.414,
+    "t": 305.972,
+    "end": 306.514,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 307.878,
-    "end": 308.475,
+    "t": 306.978,
+    "end": 307.575,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 308.92,
-    "end": 309.372,
+    "t": 308.02,
+    "end": 308.472,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 309.872,
-    "end": 310.384,
+    "t": 308.972,
+    "end": 309.484,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 310.996,
-    "end": 311.448,
+    "t": 310.096,
+    "end": 310.548,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 312.02,
-    "end": 313.02,
+    "t": 311.12,
+    "end": 312.12,
     "text": "PIEP D",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 353.14,
-    "end": 357.452,
+    "t": 352.24,
+    "end": 356.552,
     "text": "In dreißig Sekunden: Knopf A wie Alpha, zusammen mit Michi.",
     "v": 1,
     "art": "30"
    },
    {
-    "t": 373.14,
-    "end": 376.102,
+    "t": 372.24,
+    "end": 375.202,
     "text": "Gleich Knopf A wie Alpha, zusammen mit Michi.",
     "v": 1,
     "art": "gleich"
    },
    {
-    "t": 377.992,
-    "end": 378.534,
+    "t": 377.092,
+    "end": 377.634,
     "text": "#5",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 378.998,
-    "end": 379.595,
+    "t": 378.098,
+    "end": 378.695,
     "text": "#4",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 380.04,
-    "end": 380.492,
+    "t": 379.14,
+    "end": 379.592,
     "text": "#3",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 380.992,
-    "end": 381.504,
+    "t": 380.092,
+    "end": 380.604,
     "text": "#2",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 382.116,
-    "end": 382.568,
+    "t": 381.216,
+    "end": 381.668,
     "text": "#1",
     "v": 1,
     "art": "zahl"
    },
    {
-    "t": 383.14,
-    "end": 384.14,
+    "t": 382.24,
+    "end": 383.24,
     "text": "PIEP AE",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 385.64,
-    "end": 389.172,
+    "t": 384.74,
+    "end": 388.272,
     "text": "Das war dein letzter Knopf. Michi drückt noch den Schlussschlag.",
     "v": 1,
     "art": "nach"
@@ -661,232 +661,232 @@
     "art": "intro"
    },
    {
-    "t": 11.8,
-    "end": 14.762,
+    "t": 10.9,
+    "end": 13.862,
     "text": "Gleich Knopf B wie Bravo, zusammen mit Paul.",
     "v": 2,
     "art": "gleich"
    },
    {
-    "t": 16.67,
-    "end": 17.202,
+    "t": 15.77,
+    "end": 16.302,
     "text": "#5",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 17.646,
-    "end": 18.118,
+    "t": 16.746,
+    "end": 17.218,
     "text": "#4",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 18.702,
-    "end": 19.114,
+    "t": 17.802,
+    "end": 18.214,
     "text": "#3",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 19.646,
-    "end": 20.078,
+    "t": 18.746,
+    "end": 19.178,
     "text": "#2",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 20.772,
-    "end": 21.214,
+    "t": 19.872,
+    "end": 20.314,
     "text": "#1",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 21.8,
-    "end": 22.8,
+    "t": 20.9,
+    "end": 21.9,
     "text": "PIEP BF",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 111.12,
-    "end": 113.492,
+    "t": 110.22,
+    "end": 112.592,
     "text": "Noch eine Minute bis Knopf C wie Charlie.",
     "v": 2,
     "art": "min"
    },
    {
-    "t": 141.12,
-    "end": 143.962,
+    "t": 140.22,
+    "end": 143.062,
     "text": "In dreißig Sekunden: Knopf C wie Charlie.",
     "v": 2,
     "art": "30"
    },
    {
-    "t": 161.12,
-    "end": 162.632,
+    "t": 160.22,
+    "end": 161.732,
     "text": "Gleich Knopf C wie Charlie.",
     "v": 2,
     "art": "gleich"
    },
    {
-    "t": 165.99,
-    "end": 166.522,
+    "t": 165.09,
+    "end": 165.622,
     "text": "#5",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 166.966,
-    "end": 167.438,
+    "t": 166.066,
+    "end": 166.538,
     "text": "#4",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 168.022,
-    "end": 168.434,
+    "t": 167.122,
+    "end": 167.534,
     "text": "#3",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 168.966,
-    "end": 169.398,
+    "t": 168.066,
+    "end": 168.498,
     "text": "#2",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 170.092,
-    "end": 170.534,
+    "t": 169.192,
+    "end": 169.634,
     "text": "#1",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 171.12,
-    "end": 172.12,
+    "t": 170.22,
+    "end": 171.22,
     "text": "PIEP G",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 323.14,
-    "end": 326.312,
+    "t": 322.24,
+    "end": 325.412,
     "text": "Noch eine Minute bis Knopf A wie Alpha, zusammen mit Paul.",
     "v": 2,
     "art": "min"
    },
    {
-    "t": 353.14,
-    "end": 356.732,
+    "t": 352.24,
+    "end": 355.832,
     "text": "In dreißig Sekunden: Knopf A wie Alpha, zusammen mit Paul.",
     "v": 2,
     "art": "30"
    },
    {
-    "t": 357.132,
-    "end": 360.424,
+    "t": 356.232,
+    "end": 359.524,
     "text": "Zwanzig Sekunden danach Knopf D wie Dora, der Schlussschlag.",
     "v": 2,
     "art": "30"
    },
    {
-    "t": 373.14,
-    "end": 375.972,
+    "t": 372.24,
+    "end": 375.072,
     "text": "Gleich Knopf A wie Alpha, zusammen mit Paul.",
     "v": 2,
     "art": "gleich"
    },
    {
-    "t": 378.01,
-    "end": 378.542,
+    "t": 377.11,
+    "end": 377.642,
     "text": "#5",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 378.986,
-    "end": 379.458,
+    "t": 378.086,
+    "end": 378.558,
     "text": "#4",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 380.042,
-    "end": 380.454,
+    "t": 379.142,
+    "end": 379.554,
     "text": "#3",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 380.986,
-    "end": 381.418,
+    "t": 380.086,
+    "end": 380.518,
     "text": "#2",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 382.112,
-    "end": 382.554,
+    "t": 381.212,
+    "end": 381.654,
     "text": "#1",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 383.14,
-    "end": 384.14,
+    "t": 382.24,
+    "end": 383.24,
     "text": "PIEP AE",
     "v": 0,
     "art": "piep"
    },
    {
-    "t": 392.44,
-    "end": 394.862,
+    "t": 391.54,
+    "end": 393.962,
     "text": "Gleich Knopf D wie Dora, der Schlussschlag.",
     "v": 2,
     "art": "gleich"
    },
    {
-    "t": 397.31,
-    "end": 397.842,
+    "t": 396.41,
+    "end": 396.942,
     "text": "#5",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 398.286,
-    "end": 398.758,
+    "t": 397.386,
+    "end": 397.858,
     "text": "#4",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 399.342,
-    "end": 399.754,
+    "t": 398.442,
+    "end": 398.854,
     "text": "#3",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 400.286,
-    "end": 400.718,
+    "t": 399.386,
+    "end": 399.818,
     "text": "#2",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 401.412,
-    "end": 401.854,
+    "t": 400.512,
+    "end": 400.954,
     "text": "#1",
     "v": 2,
     "art": "zahl"
    },
    {
-    "t": 402.44,
-    "end": 403.44,
+    "t": 401.54,
+    "end": 402.54,
     "text": "PIEP H",
     "v": 0,
     "art": "piep"

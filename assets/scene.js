@@ -76,7 +76,7 @@ const PACK = {
   'Funken-Finale': ['#b0121b', '#560910', '#ffd25a'], 'Potok': ['#1a4f9a', '#0c2550', '#ffffff'], 'Discovery': ['#14306a', '#081530', '#ffd24a'],
   'Kameleon': ['#1f7f40', '#0c3a1c', '#ffb878'], 'Wzór': ['#efeee9', '#cbc6b6', '#b3101f'], 'Godny': ['#c8102e', '#650818', '#ffffff'],
   'Fermata 100A': ['#12606a', '#062a2e', '#f0d27a'], 'El Titanio': ['#5a6b32', '#232a14', '#eef2dc'], 'Lametta Luder': ['#c9a227', '#73560c', '#1a1408'],
-  'Flashback': ['#5a1a7a', '#230a32', '#ffe14a'], 'Yang': ['#f0f0ee', '#bcbcb8', '#141414'], 'Yin': ['#1c1c1e', '#050506', '#f2f2f2'], 'Big Bang': ['#d4581a', '#63230a', '#fff2c0'],
+  'Flashback': ['#5a1a7a', '#230a32', '#ffe14a'], 'Yang': ['#f0f0ee', '#bcbcb8', '#141414'], 'Yin': ['#1c1c1e', '#050506', '#f2f2f2'], 'Mosaik': ['#1d6fb8', '#0a2744', '#ffd84a'], 'Big Bang': ['#d4581a', '#63230a', '#fff2c0'],
   'Gatlinga 570': ['#c9a227', '#6b4f0a', '#1a1408'], 'Wilk': ['#27364a', '#0c141f', '#cfe3ff'], 'Lemon Crossette': ['#e6d21f', '#8f7f0a', '#1b1a08'],
   'Red Crossette': ['#c2201d', '#5c0c0b', '#ffe9c0'], 'Akira': ['#b01646', '#4a0a1e', '#ffd9e6'], 'Kanji': ['#1b1b1f', '#7a0f14', '#f2e6c8'],
   'Scorpio': ['#3b2a6e', '#16102e', '#f2c14a'], 'Flash': ['#f0f0f2', '#b9bcc4', '#15171c'], 'Kilo One': ['#2b2d31', '#0e0f11', '#ff7a1a'],
