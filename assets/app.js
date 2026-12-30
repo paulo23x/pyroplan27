@@ -74,7 +74,7 @@ if (store.get('planrev.cf') !== PLAN_REV_CF) {
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.cf', PLAN_REV_CF);
 }
-/* Version 3.8: Silber-Fontänen statt der XXL-Vulkane auf B und F. Nur die Haken der Bodennester dieser Paletten einmal leeren. */
+/* Version 3.8: Yin, Yang und Silber-Fontänen statt der XXL-Vulkane auf B und F. Nur die Haken der Bodennester dieser Paletten einmal leeren. */
 const PLAN_REV_BF = 'bf-1';
 if (store.get('planrev.bf') !== PLAN_REV_BF) {
   const d = store.get('done', {}), weg = ['B:f.nests', 'F:f.nests'].filter(id => id in d);
