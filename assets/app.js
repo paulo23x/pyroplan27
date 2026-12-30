@@ -19,7 +19,7 @@ const VIEWS = {
   wissen: () => import('./views/wissen.js'),
   kasse: () => import('./views/kasse.js'),
 };
-export const VERSION = '3.8';
+export const VERSION = '3.9';
 /* Zuletzt gelaufene Version auf diesem Gerät. Bis 2.7 wurde sie nicht gemerkt, dann verrät nur der gemerkte Planstand, dass die App schon lief. */
 const wasVersion = store.get('version', store.get('planrev') ? 'älter' : null);
 store.set('version', VERSION);
@@ -80,6 +80,13 @@ if (store.get('planrev.bf') !== PLAN_REV_BF) {
   const d = store.get('done', {}), weg = ['B:f.nests', 'F:f.nests'].filter(id => id in d);
   if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
   store.set('planrev.bf', PLAN_REV_BF);
+}
+/* Version 3.9: Fünf Mosaik am rechten Rand von Palette D, mit eigenem Visco-Stück. Nur die Haken dieser Schritte einmal leeren. */
+const PLAN_REV_D = 'd-1';
+if (store.get('planrev.d') !== PLAN_REV_D) {
+  const d = store.get('done', {}), weg = ['D:f.boxes', 'D:f.fz-P', 'D:f.cover'].filter(id => id in d);
+  if (weg.length) { weg.forEach(id => delete d[id]); store.set('done', d); }
+  store.set('planrev.d', PLAN_REV_D);
 }
 /* Version 3.0: Das Rohrbrett von B steht wieder wie bis 2.8, so ist es gebaut (für den Abstand zum Garten rückt das Team das Brett nach innen).
    Die Umstellung aus 2.9 ist zurückgenommen, dabei wird kein Haken geleert. Geräte, die 2.9 nie geöffnet haben, behalten alle Haken. */

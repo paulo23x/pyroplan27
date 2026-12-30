@@ -1,5 +1,5 @@
 // Wissen: Handgriffe und Regeln, kurz erklärt. Jedes Thema ist eine eigene Seite.
-import { P, viBurn, rate, tiltTxt, orderTable, jointPairs, jointKnopfTxt, wieAlle, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig } from '../data.js';
+import { P, viBurn, rate, tiltTxt, orderTable, jointPairs, jointKnopfTxt, wieAlle, ANZ_CM, ANZ_IN, ANZ_FREI, anzLage, anzZeit, anzNote, anzFig, einheitNote } from '../data.js';
 import { html, esc, de, done, plural } from '../lib.js';
 import { icon } from '../icons.js';
 
@@ -180,6 +180,7 @@ const ART = {
     <a class="btn line" href="#/material/zuschnitt">Zur Zuschnittliste</a>
     <h2>Zündschnur einer Batterie anschließen</h2>
     <p>Die Schutzkappe erst jetzt abnehmen. Die Zündschnur der Batterie 2 cm in das Tapematch legen und umwickeln, genau wie beim Visco. Nicht knicken und nicht unter Zug setzen.</p>
+    <p class="note">${einheitNote()}</p>
     <h2>Talon und Anzündstück</h2>
     <p>Jede Palette hat einen Talon. Er klemmt nicht auf dem Tapematch, sondern auf einem kurzen Stück Visco, dem Anzündstück. Beides kommt erst ganz zum Schluss dran, wenn alle Stationen fertig sind.</p>
     ${anzFig()}

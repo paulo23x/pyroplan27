@@ -139,10 +139,12 @@ export function viscoTotals(r = rate()) {
 /* ---------- Talon und Anzündstück: derselbe Wortlaut und dieselbe Zeichnung an jeder Stelle ---------- */
 /** Lage als Satzteil: „2 cm unter dem Anfang des Strangs, 1 cm frei bis zum Talon“. */
 export const anzLage = () => `${ANZ_IN} cm unter dem Anfang des Strangs, ${ANZ_FREI} cm frei bis zum Talon`;
-/** Brennzeit des freien Stücks als Satzteil: „brennt 0,9 s, im Vorlauf von 5,8 s schon eingerechnet“. */
+/** Brennzeit des freien Stücks als Satzteil: „brennt 0,9 s, im Vorlauf von 6,7 s schon eingerechnet“. */
 export const anzZeit = () => `brennt ${sec(P.show.vorlauf_anz)}, im Vorlauf von ${sec(P.show.vorlauf)} schon eingerechnet`;
 /** Der Hinweis in ganzen Sätzen: Das freie Stück verzögert, und niemand muss das ausgleichen. */
 export const anzNote = () => `<b>Der freie Zentimeter ist auch eine Verzögerung:</b> Er brennt ${sec(P.show.vorlauf_anz)}. Diese Zeit steckt schon im Vorlauf von ${sec(P.show.vorlauf)} vom Knopfdruck bis zum ersten Schuss, und die Drückzeiten sind um den Vorlauf vorgezogen. Also nichts ausgleichen, nur bei allen acht Paletten gleich setzen.`;
+/** Die eigene Zündschnur der Teile: So lang ist sie im Plan bis zum Effekt gerechnet. */
+export const einheitNote = () => `<b>ZÜNDSCHNUR BIS ZUM EFFEKT: ${P.show.einheit_cm} CM!</b> Mit so viel eigener Zündschnur rechnet der Plan bei jedem Teil, das sind ${sec(P.show.vorlauf_einheit)}. Jeder Zentimeter mehr bringt das Teil ${sec(P.show.vs)} später. Nie kürzen.`;
 /** Zeichnung mit Maßen: Talon, freies Stück, Anfang des Strangs. */
 export const anzFig = () => `<figure class="fig"><svg viewBox="0 0 300 138" role="img" aria-label="Das Anzündstück ist ${ANZ_CM} cm lang: ${ANZ_IN} cm liegen im Anfang des Strangs, ${ANZ_FREI} cm bleibt frei, auf dem Rest klemmt der Talon">
     <style>.fig .d{stroke:var(--ink-3);stroke-width:.8;fill:none}.fig .o{stroke:var(--ink);stroke-width:1;fill:none}</style>
